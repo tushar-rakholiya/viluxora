@@ -30,9 +30,28 @@ export async function sendAccountOtpEmail(
   <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#3f3558;max-width:480px">
     <p>Hi,</p>
     ${intro}
-    <p style="font-size:28px;letter-spacing:0.3em;font-weight:700;margin:24px 0">${code}</p>
+    <p style="font-size:28px;letter-spacing:0.3em;font-weight:700;margin:24px 0;color:#111111">${code}</p>
     <p style="font-size:13px;color:#6b5b8c">This code expires in <strong>15 minutes</strong>. If you didn’t request this, you can ignore this email.</p>
   </div>`;
+
+  const textLines = isLocked
+    ? [
+        "We paused sign-in for this email after several failed password attempts.",
+        "Use this code to verify it is you and set a new password:",
+        "",
+        `Code: ${code}`,
+        "",
+        "This code expires in 15 minutes. If you did not request this, you can ignore this email.",
+      ]
+    : [
+        "You asked to reset your Vi.Luxora password.",
+        "Use this code to continue:",
+        "",
+        `Code: ${code}`,
+        "",
+        "This code expires in 15 minutes. If you did not request this, you can ignore this email.",
+      ];
+  const text = ["Hi,", "", ...textLines].join("\n");
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -45,6 +64,7 @@ export async function sendAccountOtpEmail(
       to: [to],
       subject,
       html,
+      text,
     }),
   });
 
