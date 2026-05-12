@@ -1,0 +1,4 @@
+# Never upload local env to Vercel (CLI deploy). Use Vercel Project → Settings → Environment Variables.
+.env
+.env.*
+!.env.example
