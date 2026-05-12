@@ -7,10 +7,12 @@ import { useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { Button } from "@/components/ui/Button";
 import { vxPageShellAuth } from "@/lib/storefront-classes";
+import { useAutofillInteractionUnlock } from "@/lib/use-autofill-interaction-unlock";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { bind } = useAutofillInteractionUnlock();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,25 +66,33 @@ export function LoginForm() {
         <p className="mt-2 text-sm text-[#3f3558]/65">
           Sign in to track orders and checkout faster.
         </p>
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} autoComplete="off" className="mt-8 space-y-4">
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Email</span>
             <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("login-email", {
+                type: "email",
+                required: true,
+                value: email,
+                onChange: (e) => setEmail(e.target.value),
+                autoComplete: "off",
+                autoCapitalize: "none",
+                spellCheck: false,
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Password</span>
             <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("login-password", {
+                type: "password",
+                required: true,
+                value: password,
+                onChange: (e) => setPassword(e.target.value),
+                autoComplete: "off",
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           <div className="text-right">

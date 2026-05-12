@@ -6,9 +6,11 @@ import { useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { vxPageShellAuth } from "@/lib/storefront-classes";
 import { messageFromApiJson } from "@/lib/client-api-error";
+import { useAutofillInteractionUnlock } from "@/lib/use-autofill-interaction-unlock";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { bind } = useAutofillInteractionUnlock();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -75,47 +77,60 @@ export default function RegisterPage() {
           Create your customer account. Orders and addresses stay saved securely. Each email can only have
           one account (we store your email in lowercase).
         </p>
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} autoComplete="off" className="mt-8 space-y-4">
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Name</span>
             <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("reg-name", {
+                required: true,
+                value: name,
+                onChange: (e) => setName(e.target.value),
+                autoComplete: "off",
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Email</span>
             <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("reg-email", {
+                type: "email",
+                required: true,
+                value: email,
+                onChange: (e) => setEmail(e.target.value),
+                autoComplete: "off",
+                autoCapitalize: "none",
+                spellCheck: false,
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Mobile number</span>
             <input
-              type="tel"
-              required
-              autoComplete="tel"
-              placeholder="e.g. 9876543210 or +91 98765 43210"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("reg-phone", {
+                type: "tel",
+                required: true,
+                autoComplete: "off",
+                placeholder: "e.g. 8401047370",
+                value: phone,
+                onChange: (e) => setPhone(e.target.value),
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Password (min 8 characters)</span>
             <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]"
+              {...bind("reg-password", {
+                type: "password",
+                required: true,
+                minLength: 8,
+                value: password,
+                onChange: (e) => setPassword(e.target.value),
+                autoComplete: "new-password",
+                className: "mt-1 w-full rounded-xl border border-white/50 bg-white/50 px-4 py-2.5 text-[#3f3558]",
+              })}
             />
           </label>
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
