@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useCallback, useMemo, useState } from "react";
+import { compressReviewPhotoFile } from "@/lib/review-image-compress";
 
 export type ReviewDto = {
   id: string;
@@ -62,17 +63,22 @@ export function ProductReviews({
           displayName: displayName.trim(),
           anonymous,
           featureRequested,
-          image,
+          ...(image ? { image } : {}),
         }),
       });
       const data = (await res.json()) as { error?: string; review?: ReviewDto; message?: string };
       if (!res.ok) {
-        const err =
-          typeof data.error === "string"
-            ? data.error
-            : Array.isArray((data as any)?.error?.email)
+        const errObj = data.error;
+        let err =
+          typeof errObj === "string"
+            ? errObj
+            : Array.isArray((errObj as { email?: unknown })?.email)
               ? "Please enter a valid email."
               : "Could not save review.";
+        if (errObj && typeof errObj === "object" && !Array.isArray(errObj) && "image" in errObj) {
+          const im = (errObj as { image?: unknown }).image;
+          if (Array.isArray(im) && typeof im[0] === "string") err = im[0];
+        }
         setMsg(err);
         setSubmitting(false);
         return;
@@ -293,20 +299,30 @@ export function ProductReviews({
                 <div className="rounded-xl border border-dashed border-black/25 p-8 text-center">
                   <input
                     type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="mx-auto max-w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#2B2B2B] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+                    onChange={async (e) => {
+                      const input = e.target;
+                      const f = input.files?.[0];
+                      setMsg(null);
                       if (!f) return;
-                      if (f.size > 1_500_000) {
-                        setMsg("Please upload an image under 1.5MB.");
+                      if (f.size > 12_000_000) {
+                        setMsg("Please choose an image under 12MB.");
                         return;
                       }
-                      const reader = new FileReader();
-                      reader.onload = () => setImage(String(reader.result));
-                      reader.readAsDataURL(f);
+                      try {
+                        const dataUrl = await compressReviewPhotoFile(f);
+                        setImage(dataUrl);
+                      } catch {
+                        setMsg(
+                          "Could not use this image. Try a JPG or PNG under a few MB, or continue without a photo.",
+                        );
+                        setImage(null);
+                      }
+                      input.value = "";
                     }}
                   />
-                  {image ? <p className="mt-2 text-xs text-[#2B2B2B]/60">Photo added.</p> : null}
+                  {image ? <p className="mt-2 text-xs text-emerald-700">Photo ready to send.</p> : null}
                 </div>
                 {msg ? <p className="mt-2 text-sm text-red-600">{msg}</p> : null}
                 <div className="mt-6 flex items-center justify-between">

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { productReviewSchema } from "@/lib/validators";
 import { getSession } from "@/lib/auth-helpers";
@@ -28,7 +29,7 @@ export async function GET(_req: Request, { params }: Params) {
     });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ error: "Failed" }, { status: 500 });
+    return NextResponse.json({ error: "Could not load reviews." }, { status: 500 });
   }
 }
 
@@ -88,14 +89,24 @@ export async function POST(req: Request, { params }: Params) {
       message: "Thanks! Your review was submitted and will appear after approval.",
     });
   } catch (e: unknown) {
-    const code = typeof e === "object" && e && "code" in e ? String((e as { code?: string }).code) : "";
-    if (code === "P2002") {
-      return NextResponse.json(
-        { error: "A review for this product already exists for this email." },
-        { status: 409 }
-      );
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      if (e.code === "P2002") {
+        return NextResponse.json(
+          { error: "A review for this product already exists for this email." },
+          { status: 409 }
+        );
+      }
+      if (e.code === "P2000") {
+        return NextResponse.json(
+          { error: "Photo is too large. Try a smaller image or submit without a photo." },
+          { status: 400 }
+        );
+      }
     }
     console.error(e);
-    return NextResponse.json({ error: "Failed" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not save your review. If you added a photo, try a smaller JPG/PNG or skip the photo." },
+      { status: 500 }
+    );
   }
 }

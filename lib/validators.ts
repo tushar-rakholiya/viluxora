@@ -164,7 +164,10 @@ export const productReviewSchema = z.object({
   email: z.string().email(),
   displayName: z.string().max(200).optional().default(""),
   anonymous: z.boolean().optional().default(false),
-  image: z.string().max(2_000_000).optional(),
+  image: z.preprocess(
+    (v) => (v === null || v === "" ? undefined : v),
+    z.string().max(2_000_000).optional(),
+  ),
   featureRequested: z.boolean().optional().default(false),
 });
 

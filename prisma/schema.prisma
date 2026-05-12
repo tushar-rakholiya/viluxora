@@ -101,7 +101,7 @@ model Review {
   email     String
   displayName String  @default("")
   anonymous Boolean  @default(false)
-  image     String?  @db.Text
+  image     String?  @db.LongText
   approved  Boolean  @default(false)
   featureRequested Boolean @default(false)
   featured  Boolean  @default(false)
