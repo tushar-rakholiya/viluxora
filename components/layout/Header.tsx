@@ -14,6 +14,7 @@ import { SecondaryOfferBar, TopOfferBar } from "@/components/layout/OfferBars";
 import { vxNavLinkActiveClass, vxNavLinkClass, vxNavLinkInactiveClass } from "@/lib/storefront-classes";
 import { clearRecentViewedStorage } from "@/lib/viluxora-shop-memory";
 import { SiteBrandLogo } from "@/components/layout/SiteBrandLogo";
+import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 
 const nav = [
   { href: "/", label: "Home" },
@@ -157,7 +158,7 @@ export function Header() {
     } catch {
       /* offline — session still clears */
     }
-    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
+    dispatchWishlistChanged({ count: 0 });
     await signOut({ callbackUrl: "/" });
   }, [clearCart]);
 

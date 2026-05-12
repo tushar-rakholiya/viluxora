@@ -91,6 +91,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    function onCartSync() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed =
+          raw && raw.trim()
+            ? (JSON.parse(raw) as Partial<CartLine>[]).map((p) => normalizeLine(p as CartLine))
+            : [];
+        setItems((prev) => (JSON.stringify(prev) === JSON.stringify(parsed) ? prev : parsed));
+      } catch {
+        /* ignore */
+      }
+    }
+    window.addEventListener("viluxora-cart-changed", onCartSync);
+    return () => window.removeEventListener("viluxora-cart-changed", onCartSync);
+  }, [hydrated]);
+
   const addItem = useCallback(
     (line: Omit<CartLine, "quantity"> & { quantity?: number }) => {
       const qty = Math.max(1, Number(line.quantity ?? 1) || 1);

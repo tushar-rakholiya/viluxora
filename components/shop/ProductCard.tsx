@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuickView } from "@/context/quick-view-context";
 import { formatRsInr } from "@/lib/format";
+import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 
 export type ProductCardProduct = {
   _id: string;
@@ -93,12 +94,12 @@ export function ProductCard({
       window.location.href = `/login?callbackUrl=/shop`;
       return;
     }
-    await fetch("/api/wishlist", {
+    const res = await fetch("/api/wishlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ productId: product._id }),
     });
-    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
+    if (res.ok) dispatchWishlistChanged();
   }
 
   function quickView(e: React.MouseEvent) {

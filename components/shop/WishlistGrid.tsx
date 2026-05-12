@@ -4,19 +4,29 @@ import { useMemo, useState } from "react";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
 import Link from "next/link";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 
 export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
   const [items, setItems] = useState<ProductCardProduct[]>(initial);
   const ids = useMemo(() => new Set(items.map((p) => p._id)), [items]);
 
   async function remove(productId: string) {
-    setItems((prev) => prev.filter((p) => p._id !== productId));
-    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
     try {
-      await fetch(`/api/wishlist?productId=${encodeURIComponent(productId)}`, { method: "DELETE" });
+      const res = await fetch(`/api/wishlist?productId=${encodeURIComponent(productId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("wishlist delete failed");
     } catch {
-      // ignore
+      dispatchWishlistChanged();
+      return;
     }
+    let nextCount = 0;
+    setItems((prev) => {
+      const next = prev.filter((p) => p._id !== productId);
+      nextCount = next.length;
+      return next;
+    });
+    dispatchWishlistChanged({ count: nextCount });
   }
 
   if (items.length === 0) {
