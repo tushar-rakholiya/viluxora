@@ -66,18 +66,20 @@ export function ProductReviews({
           ...(image ? { image } : {}),
         }),
       });
-      const data = (await res.json()) as { error?: string; review?: ReviewDto; message?: string };
+      const data = (await res.json()) as {
+        error?: string | Record<string, string[] | undefined>;
+        review?: ReviewDto;
+        message?: string;
+      };
       if (!res.ok) {
-        const errObj = data.error;
-        let err =
-          typeof errObj === "string"
-            ? errObj
-            : Array.isArray((errObj as { email?: unknown })?.email)
-              ? "Please enter a valid email."
-              : "Could not save review.";
-        if (errObj && typeof errObj === "object" && !Array.isArray(errObj) && "image" in errObj) {
-          const im = (errObj as { image?: unknown }).image;
-          if (Array.isArray(im) && typeof im[0] === "string") err = im[0];
+        const raw = data.error;
+        let err = "Could not save review.";
+        if (typeof raw === "string") {
+          err = raw;
+        } else if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+          const fe = raw as Record<string, string[] | undefined>;
+          if (Array.isArray(fe.email) && fe.email[0]) err = "Please enter a valid email.";
+          else if (Array.isArray(fe.image) && typeof fe.image[0] === "string") err = fe.image[0];
         }
         setMsg(err);
         setSubmitting(false);

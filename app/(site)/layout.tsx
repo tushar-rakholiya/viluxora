@@ -1,12 +1,21 @@
+import dynamic from "next/dynamic";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/home/Footer";
-import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SocialDock } from "@/components/layout/SocialDock";
-import { ProductQuickView } from "@/components/shop/ProductQuickView";
 import { ScrollToTopOnRouteChange } from "@/components/layout/ScrollToTopOnRouteChange";
 import { AutoScrollReveal } from "@/components/layout/AutoScrollReveal";
 import { ConditionalBreadcrumbs } from "@/components/layout/ConditionalBreadcrumbs";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
+
+const CartDrawer = dynamic(
+  () => import("@/components/cart/CartDrawer").then((m) => ({ default: m.CartDrawer })),
+  { ssr: false },
+);
+
+const ProductQuickView = dynamic(
+  () => import("@/components/shop/ProductQuickView").then((m) => ({ default: m.ProductQuickView })),
+  { ssr: false },
+);
 
 /** All routes under `app/(site)/` share this shell: header, main, full footer (same as home), overlays. */
 export default function SiteLayout({

@@ -12,10 +12,16 @@ export function ScrollProgress() {
 
   useEffect(() => {
     if (reduce) return;
+    let ticking = false;
     const onScroll = () => {
-      const el = document.documentElement;
-      const h = el.scrollHeight - el.clientHeight;
-      setPct(h > 0 ? Math.min(100, (el.scrollTop / h) * 100) : 0);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const el = document.documentElement;
+        const h = el.scrollHeight - el.clientHeight;
+        setPct(h > 0 ? Math.min(100, (el.scrollTop / h) * 100) : 0);
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

@@ -9,6 +9,9 @@ import { getFeaturedProducts } from "@/lib/data/products";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
 import { clientProductToCard } from "@/lib/product-card-map";
 
+/** Cache homepage data briefly — faster repeat loads; social tiles / featured refresh within 2 min. */
+export const revalidate = 120;
+
 function mapProducts(docs: Awaited<ReturnType<typeof getFeaturedProducts>>): ProductCardProduct[] {
   return docs.map((p) => clientProductToCard(p));
 }

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { unstable_noStore as noStore } from "next/cache";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { INSTAGRAM_URL, INSTAGRAM_HANDLE } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
@@ -12,7 +11,6 @@ const fallbackTiles = [
 ];
 
 export async function SocialProof() {
-  noStore();
   let tiles = fallbackTiles;
   try {
     const rows = await prisma.homeSocialTile.findMany({ orderBy: { slot: "asc" } });
