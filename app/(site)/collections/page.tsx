@@ -4,6 +4,10 @@ import { CollectionCard } from "@/components/collections/CollectionCard";
 import { collectionImageList } from "@/lib/collection-images";
 import { vxPageShell } from "@/lib/storefront-classes";
 
+/** List must hit the DB on each request — otherwise build-time prerender caches “no collections” forever. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata = {
   title: "Collections",
   description: "Browse Vi.Luxora collections — managed from the admin panel.",
