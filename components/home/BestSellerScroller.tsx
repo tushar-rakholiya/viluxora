@@ -1,0 +1,111 @@
+"use client";
+
+import { useCallback, useMemo, useRef } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+
+function ArrowIcon({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function BestSellerScroller({ products }: { products: ProductCardProduct[] }) {
+  const reduce = useReducedMotion();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const list = useMemo(
+    () =>
+      (products ?? []).map((p) => ({
+        ...p,
+        _id: String(p._id),
+      })),
+    [products]
+  );
+
+  const scrollByCards = useCallback((dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-bestseller-card]");
+    const cardW = card?.offsetWidth ?? 320;
+    el.scrollBy({ left: dir * (cardW + 24), behavior: "smooth" });
+  }, []);
+
+  return (
+    <section className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#FF3E6C]">Curated picks</p>
+            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
+              Best sellers
+            </h2>
+            <p className="mt-3 text-[#666666]">Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll.</p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollByCards(-1)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
+              aria-label="Scroll left"
+              title="Scroll left"
+            >
+              <ArrowIcon dir="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCards(1)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
+              aria-label="Scroll right"
+              title="Scroll right"
+            >
+              <ArrowIcon dir="right" />
+            </button>
+            <Link
+              href="/shop"
+              className="ml-1 inline-flex h-11 items-center justify-center rounded-[14px] bg-[#FF3E6C] px-7 text-[12px] font-semibold uppercase tracking-wider text-white shadow-[0_10px_28px_rgba(255,62,108,0.28)] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/35"
+            >
+              Shop all
+            </Link>
+          </div>
+        </div>
+
+        <motion.div
+          initial={reduce ? { opacity: 1 } : { opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-12"
+        >
+          <div className="rounded-[24px] bg-white p-0 sm:p-0">
+            <div
+              ref={scrollerRef}
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {list.map((p) => (
+                <div
+                  key={p._id}
+                  data-bestseller-card
+                  className="w-[260px] shrink-0 snap-start sm:w-[300px]"
+                >
+                  <ProductCard product={p} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+

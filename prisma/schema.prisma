@@ -1,0 +1,288 @@
+// Vi.Luxora — MySQL via Prisma (replaces MongoDB)
+// Connection string: DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String               @id @default(cuid())
+  name               String
+  email              String               @unique
+  phone              String               @default("")
+  password           String
+  role               String               @default("user") // user | admin
+  createdAt          DateTime             @default(now())
+  orders             Order[]
+  wishlists          Wishlist[]
+  reviews            Review[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+// Per-email failed sign-in counter and optional lock (after 5 wrong passwords).
+model LoginLockout {
+  email       String    @id
+  failCount   Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+// OTP stage: otpHash set, tokenHash null. After OTP verified: tokenHash set for one-time password update.
+model PasswordResetToken {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  otpHash     String?  @db.VarChar(64)
+  otpAttempts Int      @default(0)
+  tokenHash   String?  @db.VarChar(64)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  price       Float
+  images      Json // string[]
+  description String   @default("")
+  category    String   @default("Press-On Nails")
+  stock       Int
+  featured    Boolean  @default(false)
+  colorSlugs  Json     @default("[]") // string[] — JSON array for filters
+  occasionSlugs Json   @default("[]") // string[] — Occasion.slug values
+  nailDesign  String   @default("")
+  badge       String   @default("")
+  b1g1        Boolean  @default(false) // Buy 1 Get 1 — pairs cheapest free at checkout
+  enabledShapes Json   @default("[]") // enabled nail shape slugs; [] = all shapes available
+  enabledSizes  Json   @default("[]") // enabled size slugs; [] = all sizes available
+  extraShapes     Json   @default("[]") // string[] custom labels (slugified); merged with catalog shapes
+  extraSizes      Json   @default("[]") // string[] custom size labels
+  saleEndsAt    DateTime?
+  relatedProductIds Json @default("[]") // Product ids for "You might also like"
+  careContent      String @default("") // accordion — care
+  faqContent       String @default("") // legacy; accordion "long lasting" falls back here if empty
+  longLastingContent String @default("") // accordion — It Is Long Lasting
+  reusableAccordionContent String @default("") // accordion — Reusable
+  shippingContent  String @default("")
+  featureLabels    Json   @default("[]") // up to 6 strings; empty uses site defaults
+  highlightCod            Boolean @default(true)
+  highlightReusableChip   Boolean @default(true)
+  highlightPrepaidLine    Boolean @default(true)
+  highlightEasyReplace    Boolean @default(true)
+  highlightFreeDelivery   Boolean @default(true)
+  highlightSalonQuality   Boolean @default(true)
+  prepaidCouponCode String @default("PREPAID100")
+  prepaidOfferText  String @default("Save an extra ₹100 on prepaid orders.")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
+  wishlists  Wishlist[]
+  reviews    Review[]
+
+  collectionLinks CollectionProduct[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String
+  displayName String  @default("")
+  anonymous Boolean  @default(false)
+  image     String?  @db.Text
+  approved  Boolean  @default(false)
+  featureRequested Boolean @default(false)
+  featured  Boolean  @default(false)
+  rating    Int
+  comment   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@unique([email, productId])
+  @@index([productId])
+}
+
+model ColorOption {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  hex       String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Shop occasion filter (e.g. Wedding, Party). Products use JSON occasionSlugs.
+model Occasion {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Collection {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  // images[] : [0] main card, [1] hover, [2..] extras; image/hoverImage kept in sync for legacy reads
+  images       Json     @default("[]")
+  image        String
+  hoverImage   String   @default("")
+  description  String   @default("")
+  shopCategory String
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  products CollectionProduct[]
+}
+
+// Many-to-many link between collections and products (select products per collection in Admin).
+model CollectionProduct {
+  id           String     @id @default(cuid())
+  collectionId String
+  productId    String
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+  @@index([collectionId])
+  @@index([productId])
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email             String?
+  totalAmount       Float
+  paymentStatus     String // Pending | Paid | Failed
+  orderStatus       String // Pending | Paid | Shipped | Delivered
+  shippingAddress   Json // ShippingAddress object
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  shippingId        String?
+  trackingUrl       String?
+  shiprocketOrderId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  quantity  Int
+  price     Float
+  image     String?
+  nailShape String? // variant snapshot
+  nailSize  String?
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// Homepage beauty testimonials ("What Our Beauties Say") - editable in Admin
+model HomeTestimonial {
+  id        String   @id @default(cuid())
+  quote     String   @db.Text
+  author    String
+  image     String
+  stars     Int      @default(5)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+// Homepage "The Vi.Luxora Edit" tiles (4 images) - editable in Admin
+model HomeSocialTile {
+  id        String   @id @default(cuid())
+  // 1..4
+  slot      Int      @unique
+  image     String   @db.Text
+  alt       String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+// Storefront FAQ page - editable in Admin
+model Faq {
+  id        String   @id @default(cuid())
+  question  String   @db.Text
+  answer    String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+enum OfferPlacement {
+  TOP
+  SECONDARY
+}
+
+model Offer {
+  id        String         @id @default(cuid())
+  placement OfferPlacement @default(TOP)
+  text      String         @db.Text
+  href      String?        @db.Text
+  enabled   Boolean        @default(true)
+  sortOrder Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([placement, enabled, sortOrder])
+}
+
+// Privacy, shipping, terms — full copy edited in Admin → Legal pages
+model SiteLegalPage {
+  id        String   @id @default(cuid())
+  slug      String   @unique // privacy-policy | shipping-policy | terms-and-service
+  title     String   @db.VarChar(200)
+  content   String   @db.LongText
+  updatedAt DateTime @updatedAt
+}
+
+// Contact page submissions (no mailto — stored for admin follow-up by email)
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(254)
+  website   String   @default("") @db.VarChar(500)
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

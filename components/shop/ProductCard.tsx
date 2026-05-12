@@ -1,0 +1,302 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useSession } from "next-auth/react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useQuickView } from "@/context/quick-view-context";
+import { formatRsInr } from "@/lib/format";
+
+export type ProductCardProduct = {
+  _id: string;
+  slug: string;
+  name: string;
+  price: number;
+  images: string[];
+  badge?: string;
+  /** First purchasable shape/size for quick cart adds */
+  defaultNailShape?: string;
+  defaultNailSize?: string;
+};
+
+function EyeIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function HeartOutline({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+  );
+}
+
+const hoverActionShow =
+  "opacity-0 translate-y-6 scale-[0.96] pointer-events-none motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:pointer-events-auto group-hover/card:opacity-100 group-hover/card:translate-y-0 group-hover/card:scale-100 group-hover/card:pointer-events-auto";
+
+export function ProductCard({
+  product,
+  variant = "grid",
+}: {
+  product: ProductCardProduct;
+  variant?: "grid" | "list" | "wishlist";
+}) {
+  const productHref = `/product/${encodeURIComponent(product.slug)}`;
+  const { data: session } = useSession();
+  const { open: openQuickView } = useQuickView();
+  const reduce = useReducedMotion();
+  const imgs = product.images ?? [];
+  const [wishPulse, setWishPulse] = useState(false);
+  const [eyePulse, setEyePulse] = useState(false);
+  /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
+  const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
+  const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
+  const primaryRemote = primary.startsWith("http");
+  const secondaryRemote = secondary?.startsWith("http") ?? false;
+
+  async function toggleWishlist(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setWishPulse(true);
+    window.setTimeout(() => setWishPulse(false), 260);
+    if (!session?.user) {
+      window.location.href = `/login?callbackUrl=/shop`;
+      return;
+    }
+    await fetch("/api/wishlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: product._id }),
+    });
+    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
+  }
+
+  function quickView(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setEyePulse(true);
+    window.setTimeout(() => setEyePulse(false), 240);
+    openQuickView(product.slug, { name: product.name, price: product.price, images: product.images ?? [] });
+  }
+
+  const showBadge = product.badge?.trim();
+  const showOverlayActions = variant !== "list";
+
+  const mediaWishlistClasses =
+    "relative w-full shrink-0 overflow-hidden rounded-2xl bg-transparent shadow-none ring-0 transition-[transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:shadow-none aspect-square w-full group-hover/card:scale-[1.02]";
+
+  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:-translate-y-1 group-hover/card:shadow-[0_16px_40px_rgba(0,0,0,0.08)] group-hover/card:ring-[#FFD6E8]/90 ${
+    variant === "list"
+      ? "mx-auto aspect-square max-w-[min(280px,100%)] sm:mx-0 sm:max-w-none sm:w-64 lg:w-[280px]"
+      : "aspect-square w-full rounded-[20px]"
+  }`;
+
+  const media = (
+    <div className={variant === "wishlist" ? mediaWishlistClasses : mediaDefaultClasses}>
+      <Link href={productHref} className="group/img absolute inset-0 z-0 block">
+        <div className="relative h-full w-full">
+          <div className="absolute inset-0">
+            <Image
+              src={primary}
+              alt={product.name}
+              fill
+              className={`object-cover transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                secondary ? "group-hover/img:opacity-0" : "group-hover/card:scale-105"
+              }`}
+              sizes={
+                variant === "list"
+                  ? "(max-width:640px) 280px, 280px"
+                  : "(max-width: 640px) 90vw, (max-width: 1280px) 33vw, 360px"
+              }
+              loading="lazy"
+              unoptimized={primaryRemote}
+            />
+          </div>
+          {secondary ? (
+            <Image
+              src={secondary}
+              alt=""
+              fill
+              className="absolute inset-0 object-cover opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/img:opacity-100"
+              sizes={
+                variant === "list"
+                  ? "(max-width:640px) 280px, 280px"
+                  : "(max-width: 640px) 90vw, (max-width: 1280px) 33vw, 360px"
+              }
+              loading="lazy"
+              unoptimized={secondaryRemote}
+            />
+          ) : null}
+        </div>
+      </Link>
+      {showBadge ? (
+        <span className="pointer-events-none absolute left-3 top-3 z-10 max-w-[85%] truncate rounded-full bg-[#FF3E6C] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(255,62,108,0.35)]">
+          {showBadge}
+        </span>
+      ) : null}
+      {showOverlayActions ? (
+        <>
+          <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
+            <motion.button
+              type="button"
+              onClick={toggleWishlist}
+              className={`vx-product-wishlist-blink flex h-10 w-10 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white ${hoverActionShow}`}
+              aria-label="Add to wishlist"
+              title="Wishlist"
+              whileTap={reduce ? undefined : { scale: 0.9 }}
+              animate={wishPulse && !reduce ? { scale: [1, 1.12, 1] } : undefined}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <HeartOutline className="shrink-0" />
+            </motion.button>
+            <motion.button
+              type="button"
+              onClick={quickView}
+              className={`vx-product-action-blink flex h-10 w-10 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white ${hoverActionShow} motion-safe:delay-100`}
+              aria-label="Quick view"
+              title="Quick view"
+              whileTap={reduce ? undefined : { scale: 0.92 }}
+              animate={eyePulse && !reduce ? { scale: [1, 1.08, 1] } : undefined}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <EyeIcon />
+            </motion.button>
+          </div>
+          <Link
+            href={productHref}
+            className={`pointer-events-none absolute bottom-0 left-0 right-0 z-10 ${hoverActionShow} motion-safe:delay-150`}
+          >
+            <span className="vx-product-action-blink pointer-events-auto mx-auto mb-3 block w-[calc(100%-1.5rem)] max-w-[18rem] rounded-[14px] border border-[#F0F0F0] bg-white px-5 py-2.5 text-center text-sm font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)]">
+              Select options
+            </span>
+          </Link>
+        </>
+      ) : null}
+    </div>
+  );
+
+  const info = (
+    <div
+      className={
+        variant === "list"
+          ? "flex min-w-0 flex-1 flex-col justify-center py-2 text-left sm:py-4"
+          : "flex flex-col items-center px-1 pt-4 text-center"
+      }
+    >
+      <Link href={productHref} className={variant === "list" ? "block" : "block w-full"}>
+        <h3
+          className={`font-[family-name:var(--font-display)] font-medium leading-snug tracking-tight text-[#111111] line-clamp-2 transition group-hover/card:text-[#FF3E6C] ${
+            variant === "list" ? "text-lg sm:text-xl" : "text-base sm:text-lg"
+          }`}
+        >
+          {product.name}
+        </h3>
+        <p
+          className={`mt-2 font-[family-name:var(--font-ui)] tabular-nums font-semibold text-[#666666] ${
+            variant === "list" ? "text-base sm:text-[1.0625rem]" : "text-sm sm:text-[0.9375rem]"
+          }`}
+        >
+          {formatRsInr(product.price)}
+        </p>
+      </Link>
+      {variant === "list" ? (
+        <>
+          <p className="mt-3 line-clamp-2 font-[family-name:var(--font-ui)] text-sm text-[#171717]/50">
+            Shapes &amp; sizes on the product page.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              href={productHref}
+              className="inline-flex items-center justify-center rounded-[14px] border border-[#F0F0F0] bg-gradient-to-r from-[#FF3E6C] to-[#FF3E6C] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(255,79,160,0.28)] transition hover:brightness-105"
+            >
+              Select options
+            </Link>
+            <button
+              type="button"
+              onClick={toggleWishlist}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
+              aria-label="Add to wishlist"
+              title="Wishlist"
+            >
+              <HeartOutline className="shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={quickView}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
+              aria-label="Quick view"
+              title="Quick view"
+            >
+              <EyeIcon />
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+
+  // Mount-only motion: `whileInView` + `initial={{ opacity: 0 }}` often never revealed after client
+  // navigations when cards were already in view (fixed opacity 0 until a full reload).
+  return (
+    <motion.div
+      layout
+      initial={reduce ? false : { opacity: 1, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: reduce ? 0 : 0.4,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={variant === "list" ? "w-full" : undefined}
+    >
+      <div
+        className={
+          variant === "list"
+            ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
+            : "group/card flex flex-col"
+        }
+      >
+        {variant === "list" ? (
+          <>
+            <div className="w-full sm:w-auto">{media}</div>
+            {info}
+          </>
+        ) : (
+          <>
+            {media}
+            {info}
+          </>
+        )}
+      </div>
+    </motion.div>
+  );
+}

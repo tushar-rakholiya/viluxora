@@ -1,0 +1,518 @@
+@import "tailwindcss";
+
+/* Embedded fonts (add files to `public/fonts/` so ALL users see them).
+   If files are missing, browser falls back to system fonts. */
+@font-face {
+  font-family: "Americana Std";
+  src:
+    url("/fonts/AmericanaStd.woff2") format("woff2"),
+    url("/fonts/AmericanaStd.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Americana Std Roman";
+  src:
+    url("/fonts/AmericanaStdRoman.woff2") format("woff2"),
+    url("/fonts/AmericanaStdRoman.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src:
+    url("/fonts/SegoeUI.woff2") format("woff2"),
+    url("/fonts/SegoeUI.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "El Messiri";
+  src:
+    url("/fonts/ElMessiri-Regular.woff2") format("woff2"),
+    url("/fonts/ElMessiri-Regular.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "El Messiri";
+  src:
+    url("/fonts/ElMessiri-SemiBold.woff2") format("woff2"),
+    url("/fonts/ElMessiri-SemiBold.woff") format("woff");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Only apply `dark:` utilities inside `.dark` — we never set it, so storefront stays light */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Vi.Luxora — cute lavender (#E9E1FC) · soft glass · motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root {
+  --vx-white: #ffffff;
+  --vx-accent: #ff3e6c;
+  --vx-accent-hover: #ff3e6c;
+  --vx-soft-pink: #ffd6e8;
+  --vx-tint-bg: #fff3f8;
+  --vx-border: #f0f0f0;
+  --vx-text: #111111;
+  --vx-text-muted: #666666;
+  --vx-offer: #ff3e6c;
+  --vx-offer-2: #ff3e6c;
+  --vx-soft-btn: #ff3e6c;
+  --vx-soft-btn-hover: #ff3e6c;
+  --vx-brand-wine: #a82f60;
+  --vx-lavender: #ffffff;
+  --vx-lavender-deep: #ffffff;
+  --vx-lavender-mist: #ffffff;
+  --vx-blush: #ffffff;
+  --vx-rose-gold: #ff3e6c;
+  --vx-rose-deep: #ff3e6c;
+
+  /* Body = Inter, headings = Outfit (next/font sets --font-inter / --font-outfit) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-about-roman: var(--font-outfit), ui-serif, Georgia, serif;
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --vx-glass-bg: rgba(255, 255, 255, 0.72);
+  --vx-glass-border: rgba(240, 240, 240, 0.95);
+  --vx-glass-highlight: rgba(255, 255, 255, 1);
+  --vx-glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --vx-pink-glow: 0 8px 32px rgba(255, 62, 108, 0.22);
+  --vx-glow-rose: 0 0 0 1px rgba(255, 62, 108, 0.12), 0 10px 40px rgba(255, 62, 108, 0.18);
+  --vx-ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --vx-dur: 0.35s;
+
+  --vx-hero-lav-start: #ffffff;
+  --vx-hero-lav-mid: #ffffff;
+  --vx-hero-lav-end: #fff3f8;
+}
+
+.vx-soft-header-btn {
+  border-radius: 14px;
+  background: var(--vx-soft-btn);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(255, 182, 200, 0.35);
+  transition: all 0.3s ease;
+}
+.vx-soft-header-btn:hover {
+  background: var(--vx-soft-btn-hover);
+  transform: scale(1.03);
+}
+.vx-soft-header-btn:active {
+  transform: scale(0.98);
+}
+
+.vx-header-icon-btn:active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vx-accent);
+  transform: scale(0.94);
+}
+
+/* Soft lavender hero */
+.vx-hero-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--vx-hero-lav-start) 0%,
+    var(--vx-hero-lav-mid) 48%,
+    var(--vx-hero-lav-end) 100%
+  );
+}
+
+.vx-storefront-shell {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  background: #ffffff;
+}
+.vx-storefront-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #ffffff;
+  pointer-events: none;
+}
+.vx-storefront-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: none;
+  pointer-events: none;
+}
+.vx-storefront-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.vx-glass-saas {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--vx-border);
+  box-shadow: var(--vx-glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 1);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+.vx-nav-glass {
+  background: rgba(255, 255, 255, 0.76);
+  border-bottom: 1px solid var(--vx-border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition:
+    background 0.35s var(--vx-ease-lux),
+    box-shadow 0.35s var(--vx-ease-lux),
+    border-color 0.35s var(--vx-ease-lux);
+}
+
+.vx-nav-glass-solid {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.vx-logo-glass {
+  border: 1px solid var(--vx-border);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--vx-glass-shadow);
+}
+
+.vx-header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: none;
+  background: transparent;
+  color: var(--vx-text);
+  box-shadow: none;
+  transition:
+    background 0.2s var(--vx-ease-lux),
+    color 0.2s var(--vx-ease-lux),
+    transform 0.2s var(--vx-ease-lux);
+}
+
+.vx-header-icon-btn:focus-visible {
+  outline: 2px solid var(--vx-accent);
+  outline-offset: 2px;
+}
+
+.vx-header-icon-btn:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--vx-accent-hover);
+  box-shadow: none;
+}
+
+.vx-header-badge {
+  position: absolute;
+  right: -0.125rem;
+  top: -0.125rem;
+  display: flex;
+  min-width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #FF3E6C, #FF3E6C);
+  padding: 0 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(255, 79, 160, 0.4);
+}
+
+.vx-search-field {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 4px 24px rgba(120, 100, 160, 0.08);
+  border-radius: 9999px;
+}
+
+@theme inline {
+  --color-background: var(--vx-lavender);
+  --color-foreground: var(--vx-text);
+  --color-rose-gold: var(--vx-rose-gold);
+  --color-soft-pink: var(--vx-soft-pink);
+  --font-sans: var(--font-sans);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--vx-text);
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  background-image: none;
+}
+
+.vx-glass {
+  background: var(--vx-glass-bg);
+  border: 1px solid var(--vx-glass-border);
+  box-shadow: var(--vx-glass-shadow), inset 0 1px 0 0 var(--vx-glass-highlight);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.vx-glass-strong {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--vx-border);
+  box-shadow: var(--vx-glass-shadow), 0 0 0 1px rgba(255, 79, 160, 0.06);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+@keyframes vx-shine {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-12deg);
+  }
+}
+
+.vx-offer-shine {
+  position: relative;
+  overflow: hidden;
+}
+.vx-offer-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  animation: vx-shine 4s var(--vx-ease-lux) infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-offer-shine::after {
+    animation: none;
+  }
+}
+
+.vx-text-gradient {
+  background: linear-gradient(135deg, #FF3E6C 0%, #FF3E6C 50%, #FF3E6C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vx-btn-luxury {
+  transition: transform var(--vx-dur) var(--vx-ease-lux), box-shadow var(--vx-dur) var(--vx-ease-lux),
+    filter var(--vx-dur) var(--vx-ease-lux), background 0.3s var(--vx-ease-lux);
+  will-change: transform;
+}
+.vx-btn-luxury:hover:not(:disabled) {
+  transform: scale(1.03);
+  box-shadow: var(--vx-glow-rose);
+  filter: brightness(1.03);
+}
+.vx-btn-luxury:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.vx-btn-premium {
+  border-radius: 14px;
+  background: #ff3e6c;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(255, 62, 108, 0.28);
+  transition: transform 0.3s var(--vx-ease-lux), box-shadow 0.3s var(--vx-ease-lux), filter 0.3s ease;
+}
+.vx-btn-premium:hover:not(:disabled) {
+  background: #ff3e6c;
+  box-shadow: 0 14px 36px rgba(255, 62, 108, 0.35);
+  transform: scale(1.02);
+}
+.vx-btn-premium:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.vx-nav-glow {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 32px rgba(233, 225, 252, 0.45);
+}
+
+.vx-card-lift {
+  transition: box-shadow 0.45s var(--vx-ease-lux), transform 0.45s var(--vx-ease-lux),
+    border-color 0.45s var(--vx-ease-lux);
+}
+.vx-card-lift:hover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  transform: translateY(-4px);
+}
+
+@keyframes vx-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.vx-skeleton {
+  border-radius: 0.875rem;
+  background: linear-gradient(90deg, #fff3f8 0%, #ffffff 50%, #fff3f8 100%);
+  background-size: 200% 100%;
+  animation: vx-pulse-soft 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-skeleton {
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
+/* Product card — wishlist pulse on hover (rest uses Tailwind transitions) */
+@keyframes vx-wishlist-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 4px 14px rgba(255, 45, 136, 0.35);
+  }
+  35% {
+    opacity: 0.88;
+    transform: scale(1.1);
+    box-shadow: 0 6px 22px rgba(255, 45, 136, 0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+}
+
+.group\/card:hover .vx-product-wishlist-blink {
+  animation: vx-wishlist-blink 0.7s ease-in-out 0.12s 1 both;
+}
+
+@keyframes vx-action-soft-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.82;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+.group\/card:hover .vx-product-action-blink {
+  animation: vx-action-soft-blink 0.55s ease-in-out 0.08s 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group\/card:hover .vx-product-wishlist-blink {
+    animation: none;
+  }
+  .group\/card:hover .vx-product-action-blink {
+    animation: none;
+  }
+}
+
+/* Secondary bar: seamless RTL scroll — two identical groups, move exactly -50% of track width */
+@keyframes vx-offer-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Secondary offer bar marquee (full-width, seamless loop) — solid pink so edges never flash page white */
+.vx-marquee {
+  overflow: hidden;
+  background-color: #FF3E6C;
+}
+.vx-marquee-track {
+  --vx-marquee-duration: 40s;
+  display: flex;
+  width: max-content;
+  background-color: #FF3E6C;
+  will-change: transform;
+  animation: vx-offer-marquee var(--vx-marquee-duration) linear infinite;
+}
+.vx-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-inline: clamp(2rem, 6vw, 4rem); /* bleed so first paint reads “full strip” centered in view */
+  white-space: nowrap;
+  flex-shrink: 0;
+  background-color: #FF3E6C;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-marquee-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Scroll reveal (sitewide for `app/(site)` via AutoScrollReveal) */
+.vx-reveal {
+  /* Block stays visible; we animate its immediate children "one by one". */
+}
+
+/* Staggered "one by one" reveal for each block's immediate children (no inline styles → hydration-safe) */
+.vx-reveal > * {
+  opacity: 0;
+  transform: translateY(60px) scale(0.96);
+  transition:
+    opacity 0.8s var(--vx-ease-lux),
+    transform 0.8s var(--vx-ease-lux);
+  will-change: opacity, transform;
+}
+
+/* Delay per child (cap at 12 items) */
+.vx-reveal > :nth-child(1) { transition-delay: 0ms; }
+.vx-reveal > :nth-child(2) { transition-delay: 90ms; }
+.vx-reveal > :nth-child(3) { transition-delay: 180ms; }
+.vx-reveal > :nth-child(4) { transition-delay: 270ms; }
+.vx-reveal > :nth-child(5) { transition-delay: 360ms; }
+.vx-reveal > :nth-child(6) { transition-delay: 450ms; }
+.vx-reveal > :nth-child(7) { transition-delay: 540ms; }
+.vx-reveal > :nth-child(8) { transition-delay: 630ms; }
+.vx-reveal > :nth-child(9) { transition-delay: 720ms; }
+.vx-reveal > :nth-child(10) { transition-delay: 810ms; }
+.vx-reveal > :nth-child(11) { transition-delay: 900ms; }
+.vx-reveal > :nth-child(12) { transition-delay: 990ms; }
+.vx-reveal > :nth-child(n + 13) { transition-delay: 1080ms; }
+
+.vx-reveal.vx-reveal-in > * {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}

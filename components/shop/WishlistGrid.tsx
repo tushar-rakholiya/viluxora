@@ -1,0 +1,67 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import Link from "next/link";
+import { GlassPanel } from "@/components/ui/GlassPanel";
+
+export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
+  const [items, setItems] = useState<ProductCardProduct[]>(initial);
+  const ids = useMemo(() => new Set(items.map((p) => p._id)), [items]);
+
+  async function remove(productId: string) {
+    setItems((prev) => prev.filter((p) => p._id !== productId));
+    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
+    try {
+      await fetch(`/api/wishlist?productId=${encodeURIComponent(productId)}`, { method: "DELETE" });
+    } catch {
+      // ignore
+    }
+  }
+
+  if (items.length === 0) {
+    return (
+      <GlassPanel className="mx-auto mt-12 max-w-xl p-10 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">
+          Wishlist
+        </p>
+        <p className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#3f3558]">
+          Your wishlist is empty
+        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-[#3f3558]/70">
+          Save your favorites here so you can find them quickly anytime.
+        </p>
+        <Link
+          href="/shop"
+          className="vx-btn-luxury mt-6 inline-flex items-center justify-center rounded-full bg-[#FF3E6C] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-500/25 transition hover:brightness-105"
+        >
+          Continue shopping
+        </Link>
+      </GlassPanel>
+    );
+  }
+
+  return (
+    <div className="mt-12">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((p) => (
+          <div key={p._id} className="relative">
+            <button
+              type="button"
+              onClick={() => remove(p._id)}
+              className="absolute left-3 top-3 z-30 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-xs font-semibold text-[#171717] shadow-sm transition hover:bg-white"
+              aria-label="Remove from wishlist"
+              title="Remove"
+            >
+              Remove
+            </button>
+            <ProductCard product={p} variant="wishlist" />
+          </div>
+        ))}
+        {/* keep ids referenced so React doesn't drop memo in build */}
+        <span className="sr-only">{ids.size}</span>
+      </div>
+    </div>
+  );
+}
+

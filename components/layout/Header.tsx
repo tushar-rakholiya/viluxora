@@ -1,0 +1,375 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { useCart } from "@/context/cart-context";
+import { useCartUi } from "@/context/cart-ui-context";
+import { WishlistCount } from "@/components/layout/WishlistCount";
+import { LiveSearchResults } from "@/components/layout/LiveSearchResults";
+import { SecondaryOfferBar, TopOfferBar } from "@/components/layout/OfferBars";
+import { vxNavLinkActiveClass, vxNavLinkClass, vxNavLinkInactiveClass } from "@/lib/storefront-classes";
+import { clearRecentViewedStorage } from "@/lib/viluxora-shop-memory";
+import { SiteBrandLogo } from "@/components/layout/SiteBrandLogo";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop All" },
+  { href: "/collections", label: "Collections" },
+  { href: "/track-order", label: "Track Order" },
+  { href: "/about", label: "About" },
+];
+
+function linkActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function IconSearch({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+      <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconX({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconUser({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="M5 20c0-4 3.5-6 7-6s7 2 7 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconHeart({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+      />
+    </svg>
+  );
+}
+
+function IconBag({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M6 8h12l-1.2 12H7.2L6 8Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function HeaderSearchButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="vx-header-icon-btn text-[var(--vx-accent)]"
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      aria-label="Search products"
+      title="Search"
+    >
+      <IconSearch />
+    </button>
+  );
+}
+
+function NavDesktop({ pathname }: { pathname: string }) {
+  return (
+    <nav
+      className="hidden min-w-0 overflow-x-auto lg:block lg:justify-self-center [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      aria-label="Main"
+    >
+      <ul className="flex min-w-max items-center justify-center gap-x-3 xl:gap-x-4">
+        {nav.map((l) => {
+          const active = linkActive(pathname, l.href);
+          return (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                className={`${vxNavLinkClass} ${active ? vxNavLinkActiveClass : vxNavLinkInactiveClass}`}
+              >
+                {l.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+export function Header() {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const { count, clear: clearCart } = useCart();
+  const { toggle: toggleCart } = useCartUi();
+  const router = useRouter();
+
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState("");
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const resetSearch = useCallback(() => {
+    setSearchOpen(false);
+    setSearchQ("");
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    clearCart();
+    clearRecentViewedStorage();
+    window.dispatchEvent(new Event("viluxora-cart-changed"));
+    try {
+      await fetch("/api/wishlist?all=1", { method: "DELETE" });
+    } catch {
+      /* offline — session still clears */
+    }
+    window.dispatchEvent(new Event("viluxora-wishlist-changed"));
+    await signOut({ callbackUrl: "/" });
+  }, [clearCart]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeSearch();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen, closeSearch]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) closeSearch();
+    };
+    const t = window.setTimeout(() => document.addEventListener("mousedown", onDown), 0);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [searchOpen, closeSearch]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const t = window.setTimeout(() => searchInputRef.current?.focus(), 50);
+    return () => window.clearTimeout(t);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const onScroll = () => setNavScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function onSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = searchQ.trim();
+    resetSearch();
+    router.push(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : "/shop");
+  }
+
+  const searchTrimmed = searchQ.trim();
+  const liveSearchActive = searchOpen && searchTrimmed.length > 0;
+
+  return (
+    <header className="sticky top-0 z-50 bg-white">
+      <TopOfferBar />
+      <motion.div
+        className={`vx-nav-glass ${navScrolled ? "vx-nav-glass-solid" : ""}`}
+        initial={false}
+        animate={{ paddingTop: navScrolled ? 10 : 12, paddingBottom: navScrolled ? 10 : 12 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2.5" ref={searchWrapRef}>
+          <div
+            className={[
+              "flex min-h-0 items-center gap-2 sm:gap-3",
+              searchOpen
+                ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6"
+                : "lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-x-6",
+            ].join(" ")}
+          >
+            <Link
+              href="/"
+              className="group flex shrink-0 items-center self-center lg:justify-self-start"
+              aria-label="Vi.Luxora home"
+            >
+              <SiteBrandLogo variant="header" />
+            </Link>
+
+            {!searchOpen ? (
+              <NavDesktop pathname={pathname} />
+            ) : (
+              <div className="min-w-0 flex-1 px-1 lg:min-w-0 lg:w-full">
+                <form
+                  onSubmit={onSearchSubmit}
+                  className={[
+                    "vx-search-field mx-auto flex w-full max-w-3xl items-center gap-1 rounded-2xl border border-[#F0F0F0] bg-white px-4 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.05)]",
+                    "transition-[transform,opacity] duration-200 ease-out",
+                    searchOpen ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
+                  ].join(" ")}
+                >
+                  <input
+                    ref={searchInputRef}
+                    value={searchQ}
+                    onChange={(e) => setSearchQ(e.target.value)}
+                    placeholder="Search products"
+                    className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#111111] placeholder:text-[#666666]/55 focus:outline-none"
+                  />
+                  {searchTrimmed ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQ("")}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#666666] transition hover:bg-[#FFF3F8]"
+                      aria-label="Clear search"
+                      title="Clear"
+                    >
+                      <IconX />
+                    </button>
+                  ) : null}
+                  <button
+                    type="submit"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#666666] transition hover:bg-[#FFF3F8]"
+                    aria-label="Search"
+                    title="Search"
+                  >
+                    <IconSearch />
+                  </button>
+                </form>
+              </div>
+            )}
+
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5 lg:ml-0 lg:justify-self-end">
+              <HeaderSearchButton open={searchOpen} onToggle={() => setSearchOpen((v) => !v)} />
+
+              {session?.user ? (
+                <Link href="/profile" className="vx-header-icon-btn" aria-label="Account" title="Account">
+                  <IconUser />
+                </Link>
+              ) : (
+                <Link href="/login" className="vx-header-icon-btn" aria-label="Log in" title="Log in">
+                  <IconUser />
+                </Link>
+              )}
+
+              <Link href="/wishlist" className="vx-header-icon-btn" aria-label="Wishlist" title="Wishlist">
+                <IconHeart />
+                <WishlistCount />
+              </Link>
+
+              <button
+                type="button"
+                onClick={toggleCart}
+                className="vx-header-icon-btn"
+                aria-label="Shopping bag"
+                title="Bag"
+              >
+                <IconBag />
+                {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
+              </button>
+
+              {session?.user ? (
+                <>
+                  {session.user.role === "admin" ? (
+                    <Link
+                      href="/admin"
+                      className="inline-flex rounded-full border border-[#FFD6E8] bg-[#FFF3F8] px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#FF3E6C] shadow-[0_6px_20px_rgba(255,79,160,0.12)] transition hover:border-[#FF3E6C]/40 hover:bg-white sm:px-3 sm:text-[11px]"
+                    >
+                      Admin
+                    </Link>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="vx-soft-header-btn rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="vx-soft-header-btn hidden rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider sm:inline-flex"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="inline-flex vx-soft-header-btn rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider"
+                  >
+                    Join
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className={searchOpen ? "block" : "hidden"}>
+            <LiveSearchResults
+              q={searchQ}
+              active={liveSearchActive}
+              onPickSuggestion={(text) => setSearchQ(text)}
+              onClose={resetSearch}
+            />
+          </div>
+
+          <nav
+            className="flex flex-nowrap gap-x-3 overflow-x-auto border-t border-[#F0F0F0] pt-2.5 [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+            aria-label="Main"
+          >
+            {nav.map((l) => {
+              const active = linkActive(pathname, l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={`${vxNavLinkClass} ${active ? vxNavLinkActiveClass : vxNavLinkInactiveClass}`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+          </div>
+        </div>
+      </motion.div>
+      <SecondaryOfferBar />
+    </header>
+  );
+}

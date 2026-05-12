@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth-helpers";
+
+const nav = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/filters", label: "Colour filters" },
+  { href: "/admin/occasions", label: "Occasion filters" },
+  { href: "/admin/collections", label: "Collections" },
+  { href: "/admin/offers", label: "Offers" },
+  { href: "/admin/faqs", label: "FAQs" },
+  { href: "/admin/legal-pages", label: "Legal pages" },
+  { href: "/admin/beauty-say", label: "Beauty testimonials" },
+  { href: "/admin/social-proof", label: "Home social tiles" },
+  { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/contact-messages", label: "Contact messages" },
+];
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  if (!session?.user?.id || session.user.role !== "admin") {
+    redirect("/login?callbackUrl=/admin");
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gradient-to-br from-[#1a1012] via-[#2B2B2B] to-[#1a1012] text-white">
+      <aside className="hidden w-56 shrink-0 border-r border-white/10 bg-white/5 backdrop-blur-xl md:block">
+        <div className="p-6">
+          <p className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#F8C8DC]">
+            Vi.Luxora
+          </p>
+          <p className="mt-1 text-xs text-white/50">Admin</p>
+        </div>
+        <nav className="flex flex-col gap-1 px-3 pb-8">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-[#B76E79]/25 hover:text-white"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link
+            href="/"
+            className="mt-6 rounded-xl px-3 py-2.5 text-sm text-white/50 hover:text-white"
+          >
+            ← Storefront
+          </Link>
+        </nav>
+      </aside>
+      <div className="flex min-h-screen flex-1 flex-col">
+        <header className="border-b border-white/10 bg-white/5 px-4 py-4 backdrop-blur-lg md:hidden">
+          <p className="font-[family-name:var(--font-display)] text-lg text-[#F8C8DC]">Admin</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {nav.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-lg bg-[#B76E79]/30 px-3 py-1 text-xs text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </header>
+        <div className="flex-1 p-4 sm:p-8">{children}</div>
+      </div>
+    </div>
+  );
+}

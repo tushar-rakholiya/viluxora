@@ -1,0 +1,135 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { checkoutInitSchema } from "@/lib/validators";
+import { getRazorpay } from "@/lib/razorpay";
+import { getSession } from "@/lib/auth-helpers";
+import type { Prisma } from "@prisma/client";
+import { validateCartVariants } from "@/lib/checkout-variants";
+
+export async function POST(req: Request) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = checkoutInitSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.flatten().fieldErrors },
+      { status: 400 }
+    );
+  }
+
+  const { items, shippingAddress, email: bodyEmail } = parsed.data;
+  const session = await getSession();
+  const email = session?.user?.email ?? bodyEmail;
+
+  if (!email?.trim()) {
+    return NextResponse.json(
+      { error: "Email is required. Sign in or provide your email." },
+      { status: 400 }
+    );
+  }
+
+  const lineCreates: Array<{
+    productId: string;
+    name: string;
+    quantity: number;
+    price: number;
+    image?: string;
+    nailShape?: string;
+    nailSize?: string;
+  }> = [];
+
+  for (const line of items) {
+    const product = await prisma.product.findUnique({
+      where: { id: line.productId },
+    });
+    if (!product) {
+      return NextResponse.json(
+        { error: `Product not found for line item` },
+        { status: 400 }
+      );
+    }
+    const v = validateCartVariants(product, line.nailShape, line.nailSize);
+    if (!v.ok) {
+      return NextResponse.json({ error: v.error }, { status: 400 });
+    }
+    const imgs = (product.images as unknown as string[]) ?? [];
+    const ns = line.nailShape?.trim();
+    const nz = line.nailSize?.trim();
+    const bits = [ns, nz].filter(Boolean);
+    const displayName =
+      bits.length > 0 ? `${product.name} (${bits.join(" · ")})` : product.name;
+    lineCreates.push({
+      productId: product.id,
+      name: displayName,
+      quantity: line.quantity,
+      price: product.price,
+      image: imgs[0],
+      nailShape: ns || undefined,
+      nailSize: nz || undefined,
+    });
+  }
+
+  const totalAmount = lineCreates.reduce((s, l) => s + l.price * l.quantity, 0);
+
+  const order = await prisma.order.create({
+    data: {
+      userId: session?.user?.id ?? null,
+      email: email ?? undefined,
+      totalAmount,
+      paymentStatus: "Pending",
+      orderStatus: "Pending",
+      shippingAddress: shippingAddress as Prisma.InputJsonValue,
+      items: {
+        create: lineCreates.map((i) => ({
+          productId: i.productId,
+          name: i.name,
+          quantity: i.quantity,
+          price: i.price,
+          image: i.image,
+          nailShape: i.nailShape,
+          nailSize: i.nailSize,
+        })),
+      },
+    },
+  });
+
+  const amountPaise = Math.round(totalAmount * 100);
+  let razorpayOrderId: string;
+  try {
+    const rp = getRazorpay();
+    const rpOrder = await rp.orders.create({
+      amount: amountPaise,
+      currency: "INR",
+      receipt: order.id.slice(0, 18),
+      notes: {
+        orderId: order.id,
+      },
+    });
+    razorpayOrderId = rpOrder.id as string;
+  } catch (e) {
+    console.error("Razorpay order create failed", e);
+    await prisma.order.delete({ where: { id: order.id } }).catch(() => {});
+    return NextResponse.json(
+      { error: "Payment provider unavailable. Try again later." },
+      { status: 503 }
+    );
+  }
+
+  await prisma.order.update({
+    where: { id: order.id },
+    data: { razorpayOrderId },
+  });
+
+  return NextResponse.json({
+    orderId: order.id,
+    razorpayOrderId,
+    amount: amountPaise,
+    currency: "INR",
+    keyId: process.env.RAZORPAY_KEY_ID,
+  });
+}
