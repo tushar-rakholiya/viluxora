@@ -63,55 +63,105 @@ export function HomeCarousel({
   if (slides.length === 0) return null;
   const slide = slides[i]!;
 
+  /** Keep slides mounted so images load once; avoids blank wait when switching (AnimatePresence unmount was lazy-loading slide 2 on demand). */
+  const stackSlides = slides.length > 1 && slides.length <= 8;
+
   const wrapClass =
     variant === "full"
       ? "relative w-full overflow-hidden bg-white"
       : "relative mx-auto mt-10 max-w-5xl overflow-hidden rounded-[24px] border border-[#F0F0F0] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)]";
 
+  const aspectBoxClass =
+    variant === "full"
+      ? "aspect-[21/11] min-h-[220px] sm:aspect-[2.5/1] md:aspect-[21/9]"
+      : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
+
+  const imageLayer = (s: Slide, idx: number, active: boolean) => (
+    <motion.div
+      key={s.src}
+      initial={false}
+      animate={{ opacity: active ? 1 : 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="absolute inset-0"
+      style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
+      aria-hidden={!active}
+    >
+      <motion.div
+        className="absolute inset-0"
+        animate={reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }}
+        transition={
+          reduce || slides.length > 1
+            ? { duration: 0 }
+            : { duration: 14, repeat: Infinity, ease: "easeInOut" }
+        }
+      >
+        <Image
+          src={s.src}
+          alt={s.alt}
+          fill
+          className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
+          sizes="100vw"
+          priority={idx === 0}
+          loading={idx === 0 ? undefined : "eager"}
+          fetchPriority={idx <= 1 ? "high" : "auto"}
+          unoptimized={s.src.startsWith("http")}
+        />
+      </motion.div>
+      {variant === "full" && premiumOverlay && active ? (
+        <>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
+        </>
+      ) : null}
+    </motion.div>
+  );
+
   return (
     <div className={wrapClass}>
-      <div
-        className={`relative w-full bg-white ${variant === "full" ? "aspect-[21/11] min-h-[220px] sm:aspect-[2.5/1] md:aspect-[21/9]" : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]"}`}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${slide.src}-${i}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0"
-          >
+      <div className={`relative w-full bg-white ${aspectBoxClass}`}>
+        {stackSlides ? (
+          slides.map((s, idx) => imageLayer(s, idx, idx === i))
+        ) : (
+          <AnimatePresence mode="wait">
             <motion.div
+              key={`${slide.src}-${i}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0"
-              animate={
-                reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }
-              }
-              transition={
-                reduce || slides.length > 1
-                  ? { duration: 0 }
-                  : { duration: 14, repeat: Infinity, ease: "easeInOut" }
-              }
             >
-              <Image
-                src={slide.src}
-                alt={slide.alt}
-                fill
-                className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
-                sizes="100vw"
-                priority={i === 0}
-                loading={i === 0 ? undefined : "lazy"}
-                unoptimized={slide.src.startsWith("http")}
-              />
+              <motion.div
+                className="absolute inset-0"
+                animate={
+                  reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }
+                }
+                transition={
+                  reduce || slides.length > 1
+                    ? { duration: 0 }
+                    : { duration: 14, repeat: Infinity, ease: "easeInOut" }
+                }
+              >
+                <Image
+                  src={slide.src}
+                  alt={slide.alt}
+                  fill
+                  className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
+                  sizes="100vw"
+                  priority={i === 0}
+                  loading={i === 0 ? undefined : "lazy"}
+                  unoptimized={slide.src.startsWith("http")}
+                />
+              </motion.div>
+              {variant === "full" && premiumOverlay ? (
+                <>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
+                </>
+              ) : null}
             </motion.div>
-            {variant === "full" && premiumOverlay ? (
-              <>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
-              </>
-            ) : null}
-          </motion.div>
-        </AnimatePresence>
+          </AnimatePresence>
+        )}
 
         {slide.caption && !premiumOverlay ? (
           <p className="absolute bottom-10 left-6 right-6 z-10 text-lg font-medium text-white drop-shadow md:bottom-12 md:text-2xl">
