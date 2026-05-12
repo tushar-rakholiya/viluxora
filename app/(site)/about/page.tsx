@@ -18,9 +18,10 @@ export default function AboutPage() {
                 alt="About Us"
                 fill
                 className="object-cover object-center"
+                sizes="100vw"
                 priority
-                quality={100}
-                unoptimized
+                fetchPriority="high"
+                quality={82}
               />
               </div>
             </div>
@@ -42,9 +43,9 @@ export default function AboutPage() {
                 width={289}
                 height={435}
                 className="h-[435px] w-[289px] rounded-sm object-cover shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
-                priority
-                quality={100}
-                unoptimized
+                sizes="(max-width: 768px) 100vw, 289px"
+                loading="lazy"
+                quality={82}
               />
             </div>
 
@@ -94,8 +95,9 @@ export default function AboutPage() {
                 width={289}
                 height={435}
                 className="h-[435px] w-[289px] rounded-sm object-cover shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
-                quality={100}
-                unoptimized
+                sizes="(max-width: 768px) 100vw, 289px"
+                loading="lazy"
+                quality={82}
               />
             </div>
           </div>
@@ -115,8 +117,8 @@ export default function AboutPage() {
                   width={64}
                   height={64}
                   className="h-16 w-16 object-contain"
-                  quality={100}
-                  unoptimized
+                  loading="lazy"
+                  quality={85}
                 />
                 <div>
                   <p className="font-[family-name:var(--font-about-roman)] text-2xl text-[#1a1a1a]">
@@ -135,8 +137,8 @@ export default function AboutPage() {
                   width={64}
                   height={64}
                   className="h-16 w-16 object-contain"
-                  quality={100}
-                  unoptimized
+                  loading="lazy"
+                  quality={85}
                 />
                 <div>
                   <p className="font-[family-name:var(--font-about-roman)] text-2xl text-[#1a1a1a]">
@@ -155,8 +157,8 @@ export default function AboutPage() {
                   width={64}
                   height={64}
                   className="h-16 w-16 object-contain"
-                  quality={100}
-                  unoptimized
+                  loading="lazy"
+                  quality={85}
                 />
                 <div>
                   <p className="font-[family-name:var(--font-about-roman)] text-2xl text-[#1a1a1a]">
@@ -175,8 +177,8 @@ export default function AboutPage() {
                   width={64}
                   height={64}
                   className="h-16 w-16 object-contain"
-                  quality={100}
-                  unoptimized
+                  loading="lazy"
+                  quality={85}
                 />
                 <div>
                   <p className="font-[family-name:var(--font-about-roman)] text-2xl text-[#1a1a1a]">
