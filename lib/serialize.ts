@@ -11,7 +11,8 @@ export function productToClient(p: Product) {
   const extraSizes = (p.extraSizes as unknown as string[]) ?? [];
   const relatedProductIds = (p.relatedProductIds as unknown as string[]) ?? [];
   const featureLabels = (p.featureLabels as unknown as string[]) ?? [];
-  const { stock: _s, ...rest } = p;
+  const { stock, ...rest } = p;
+  void stock;
   return {
     ...rest,
     _id: p.id,

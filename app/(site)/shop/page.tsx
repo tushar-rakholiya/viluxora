@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
-import { GlassPanel } from "@/components/ui/GlassPanel";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { ShopProductAreaClient } from "@/components/shop/ShopProductAreaClient";
 import { buildProductWhere, sortOrderFromParam, type ShopParams } from "@/lib/prisma-products";

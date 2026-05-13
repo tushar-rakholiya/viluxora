@@ -3,54 +3,53 @@ import { formatInr } from "@/lib/format";
 
 type SendResult = { ok: true } | { ok: false; reason: "missing_key" | "api_error"; detail?: string };
 
-/** Prefer Resend when configured; otherwise Gmail/smtp (e.g. viluxora@gmail.com + app password). */
+/** Prefer Resend when configured; otherwise Gmail/smtp (e.g. viluxora@gmail.com + app password). Never throws. */
 async function deliverEmail(to: string, subject: string, html: string, text: string): Promise<SendResult> {
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (resendKey) {
-    const from =
-      process.env.EMAIL_FROM?.trim() ||
-      process.env.RESEND_FROM?.trim() ||
-      "Vi.Luxora <onboarding@resend.dev>";
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject,
-        html,
-        text,
-      }),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      return { ok: false, reason: "api_error", detail: detail.slice(0, 400) };
-    }
-    return { ok: true };
-  }
-
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
-  const smtpPort = Number(process.env.SMTP_PORT || "465");
-  const fromAddr =
-    process.env.EMAIL_FROM?.trim() || (smtpUser ? `Vi.Luxora <${smtpUser}>` : "");
-
-  if (!smtpUser || !smtpPass || !fromAddr) {
-    return { ok: false, reason: "missing_key" };
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: smtpPort === 465,
-    auth: { user: smtpUser, pass: smtpPass },
-  });
-
   try {
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    if (resendKey) {
+      const from =
+        process.env.EMAIL_FROM?.trim() ||
+        process.env.RESEND_FROM?.trim() ||
+        "Vi.Luxora <onboarding@resend.dev>";
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to: [to],
+          subject,
+          html,
+          text,
+        }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        return { ok: false, reason: "api_error", detail: detail.slice(0, 400) };
+      }
+      return { ok: true };
+    }
+
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS?.trim();
+    const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+    const smtpPort = Number(process.env.SMTP_PORT || "465");
+    const fromAddr =
+      process.env.EMAIL_FROM?.trim() || (smtpUser ? `Vi.Luxora <${smtpUser}>` : "");
+
+    if (!smtpUser || !smtpPass || !fromAddr) {
+      return { ok: false, reason: "missing_key" };
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
     await transporter.sendMail({
       from: fromAddr,
       to,

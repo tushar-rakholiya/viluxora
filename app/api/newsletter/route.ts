@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendNewsletterWelcomeEmail } from "@/lib/send-newsletter-emails";
 import { getSiteBaseUrl } from "@/lib/site-url";
@@ -38,17 +39,35 @@ export async function POST(req: Request) {
 
     if (sendWelcome) {
       const siteUrl = getSiteBaseUrl();
-      const mailed = await sendNewsletterWelcomeEmail(email, siteUrl);
-      if (!mailed.ok && process.env.NODE_ENV === "development") {
-        console.warn("[newsletter] welcome email:", mailed);
-      }
+      after(() => {
+        void (async () => {
+          try {
+            const mailed = await sendNewsletterWelcomeEmail(email, siteUrl);
+            if (!mailed.ok) {
+              console.error("[newsletter] welcome email failed", { email, mailed });
+            }
+          } catch (err) {
+            console.error("[newsletter] welcome email threw", err);
+          }
+        })();
+      });
     }
   } catch (e) {
     console.error("[newsletter] subscribe", e);
-    return NextResponse.json(
-      { error: "Could not save subscription. Try again later." },
-      { status: 500 },
-    );
+    let message = "Could not save subscription. Try again later.";
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      if (e.code === "P2021" || e.code === "P2003") {
+        message =
+          "Newsletter signup is not ready on the server yet. Ask your developer to run: npx prisma db push";
+      }
+    } else if (e instanceof Error) {
+      const m = e.message.toLowerCase();
+      if (m.includes("newsletter") && (m.includes("doesn't exist") || m.includes("does not exist"))) {
+        message =
+          "Database table missing for newsletter. Run: npx prisma db push (then redeploy).";
+      }
+    }
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

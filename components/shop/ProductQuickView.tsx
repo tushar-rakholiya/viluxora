@@ -110,7 +110,7 @@ export function ProductQuickView() {
     const en = product.enabledShapes ?? [];
     return shapeOpts.map((o) => ({
       ...o,
-      available: isSlugEnabled(en, o.slug, shapeOpts.map((x) => x.slug)),
+      available: isSlugEnabled(en, o.slug),
     }));
   }, [product, shapeOpts]);
 
@@ -119,7 +119,7 @@ export function ProductQuickView() {
     const en = product.enabledSizes ?? [];
     return sizeOpts.map((o) => ({
       ...o,
-      available: isSlugEnabled(en, o.slug, sizeOpts.map((x) => x.slug)),
+      available: isSlugEnabled(en, o.slug),
     }));
   }, [product, sizeOpts]);
 

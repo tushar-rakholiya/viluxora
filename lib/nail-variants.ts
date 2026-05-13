@@ -50,11 +50,7 @@ export function mergeSizeOptions(extraLabels: string[]): VariantOpt[] {
 }
 
 /** Empty enabled list means all options from merged catalog are available. */
-export function isSlugEnabled(
-  enabledSlugs: string[],
-  slug: string,
-  allSlugs: string[]
-): boolean {
+export function isSlugEnabled(enabledSlugs: string[], slug: string): boolean {
   if (enabledSlugs.length === 0) return true;
   return enabledSlugs.includes(slug);
 }

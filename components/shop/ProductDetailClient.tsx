@@ -153,7 +153,7 @@ export function ProductDetailClient({
     () =>
       shapeOpts.map((o) => ({
         ...o,
-        available: isSlugEnabled(enSh, o.slug, shapeOpts.map((x) => x.slug)),
+        available: isSlugEnabled(enSh, o.slug),
       })),
     [shapeOpts, enSh]
   );
@@ -162,7 +162,7 @@ export function ProductDetailClient({
     () =>
       sizeOpts.map((o) => ({
         ...o,
-        available: isSlugEnabled(enSz, o.slug, sizeOpts.map((x) => x.slug)),
+        available: isSlugEnabled(enSz, o.slug),
       })),
     [sizeOpts, enSz]
   );

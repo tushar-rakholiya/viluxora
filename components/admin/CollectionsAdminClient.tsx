@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
 export type AdminCollectionRow = {
@@ -31,27 +31,30 @@ export function CollectionsAdminClient({ initial }: { initial: AdminCollectionRo
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  async function loadProducts() {
+  const loadProducts = useCallback(async () => {
     try {
       const res = await fetch("/api/products");
-      const data = (await res.json()) as { products?: Array<{ id: string; name: string }> };
+      const data = (await res.json()) as {
+        products?: Array<{ id?: string; _id?: string; name?: string }>;
+      };
       if (Array.isArray(data.products)) {
         setProducts(
           data.products
-            .map((p) => ({ id: String((p as any).id ?? (p as any)._id ?? ""), name: String((p as any).name ?? "") }))
+            .map((p) => ({
+              id: String(p.id ?? p._id ?? ""),
+              name: String(p.name ?? ""),
+            }))
             .filter((p) => p.id && p.name)
         );
       }
     } catch {
       /* ignore */
     }
-  }
+  }, []);
 
-  // Load products once for tick selection.
-  if (products.length === 0) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadProducts();
-  }
+  useEffect(() => {
+    void loadProducts();
+  }, [loadProducts]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();

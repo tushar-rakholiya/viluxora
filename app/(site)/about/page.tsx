@@ -57,7 +57,7 @@ export default function AboutPage() {
                 We create handcrafted press-on nails designed to reflect your personality, your mood, and your moment.
                 <br />
                 <br />
-                Whether you're a college girl expressing your style, a bride preparing for your special day, or someone
+                Whether you&apos;re a college girl expressing your style, a bride preparing for your special day, or someone
                 who simply loves luxury — Vi.luxora is made for you.
               </p>
             </div>

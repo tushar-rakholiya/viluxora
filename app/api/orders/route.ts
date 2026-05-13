@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth, requireAdmin } from "@/lib/auth-helpers";
 import { orderToClient } from "@/lib/serialize";
 
-export async function GET(req: Request) {
+export async function GET() {
   const admin = await requireAdmin();
   if (!admin.error) {
     const orders = await prisma.order.findMany({

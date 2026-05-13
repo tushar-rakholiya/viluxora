@@ -42,7 +42,7 @@ async function buildProductFilterFromRequest(
 }
 
 export async function POST(req: Request) {
-  const { session, error } = await requireAdmin();
+  const { error } = await requireAdmin();
   if (error) {
     return NextResponse.json(
       { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },

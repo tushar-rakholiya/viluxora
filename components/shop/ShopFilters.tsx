@@ -5,6 +5,14 @@ import { useCallback, useMemo, useState } from "react";
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 
+function SectionChevron({ open }: { open: boolean }) {
+  return (
+    <span className="text-[#2B2B2B]/60" aria-hidden>
+      {open ? "˄" : "˅"}
+    </span>
+  );
+}
+
 export type ColorRow = {
   _id: string;
   name: string;
@@ -87,14 +95,6 @@ export function ShopFilters({
       minPrice: a === absMin ? undefined : String(a),
       maxPrice: b === absMax ? undefined : String(b),
     });
-  }
-
-  function SectionChevron({ open }: { open: boolean }) {
-    return (
-      <span className="text-[#2B2B2B]/60" aria-hidden>
-        {open ? "˄" : "˅"}
-      </span>
-    );
   }
 
   const chipBase =

@@ -37,26 +37,27 @@ export async function PATCH(req: Request) {
   const { error } = await requireAdmin();
   if (error) return NextResponse.json({ error }, { status: 403 });
 
-  let body: any;
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const id = String(body?.id ?? "");
+  const o = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+  const id = String(o.id ?? "");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
-  const data: any = {};
-  if (typeof body.approved === "boolean") data.approved = body.approved;
-  if (typeof body.featured === "boolean") data.featured = body.featured;
+  const data: { approved?: boolean; featured?: boolean } = {};
+  if (typeof o.approved === "boolean") data.approved = o.approved;
+  if (typeof o.featured === "boolean") data.featured = o.featured;
 
   const updated = await prisma.review.update({
     where: { id },
     data,
   });
 
-  if (typeof body.approved === "boolean" || typeof body.featured === "boolean") {
+  if (typeof o.approved === "boolean" || typeof o.featured === "boolean") {
     revalidatePath("/");
   }
 
@@ -73,14 +74,15 @@ export async function DELETE(req: Request) {
   const { error } = await requireAdmin();
   if (error) return NextResponse.json({ error }, { status: 403 });
 
-  let body: any;
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const id = String(body?.id ?? "");
+  const o = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+  const id = String(o.id ?? "");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   try {

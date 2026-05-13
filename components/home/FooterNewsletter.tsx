@@ -1,86 +1,63 @@
 "use client";
 
-
-
 import { useState } from "react";
 
-
-
 function MailIcon({ className }: { className?: string }) {
-
   return (
-
     <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-
       <path d="M4 6h16v12H4V6Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
-
       <path
-
         d="m4 7 8 6 8-6"
-
         stroke="currentColor"
-
         strokeWidth="1.75"
-
         strokeLinecap="round"
-
         strokeLinejoin="round"
-
       />
-
     </svg>
-
   );
-
 }
 
-
-
 export function FooterNewsletter() {
-
   const [email, setEmail] = useState("");
-
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
-
-
+  const [msg, setMsg] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
-
     e.preventDefault();
-
     setStatus("loading");
-
+    setMsg(null);
     try {
-
       const res = await fetch("/api/newsletter", {
-
         method: "POST",
-
         headers: { "Content-Type": "application/json" },
-
         body: JSON.stringify({ email: email.trim() }),
-
       });
-
-      if (!res.ok) throw new Error("bad");
-
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        setStatus("err");
+        setMsg(data.error ?? "Please try again shortly.");
+        window.setTimeout(() => {
+          setStatus("idle");
+          setMsg(null);
+        }, 8000);
+        return;
+      }
       setStatus("ok");
-
+      setMsg("You're in. Thank you.");
       setEmail("");
-
-      window.setTimeout(() => setStatus("idle"), 2200);
-
+      window.setTimeout(() => {
+        setStatus("idle");
+        setMsg(null);
+      }, 3200);
     } catch {
-
       setStatus("err");
-
-      window.setTimeout(() => setStatus("idle"), 2200);
-
+      setMsg("Network error. Check your connection and try again.");
+      window.setTimeout(() => {
+        setStatus("idle");
+        setMsg(null);
+      }, 8000);
     }
-
   }
-
-
 
   return (
     <div className="w-full max-w-md">
@@ -102,7 +79,12 @@ export function FooterNewsletter() {
             required
             className="min-w-0 flex-1 bg-transparent font-[family-name:var(--font-ui)] text-[15px] text-[#111111] placeholder:text-[#111111]/55 focus:outline-none"
           />
-          <button type="submit" aria-label="Submit email" className="shrink-0 text-[#111111]/80 transition hover:text-[#111111]">
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            aria-label="Submit email"
+            className="shrink-0 text-[#111111]/80 transition hover:text-[#111111] disabled:opacity-50"
+          >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="M5 12h13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               <path d="m13 6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -110,16 +92,17 @@ export function FooterNewsletter() {
           </button>
         </div>
 
-        {status === "ok" ? (
-          <p className="mt-3 text-xs font-medium text-emerald-700">You&apos;re in. Thank you.</p>
-        ) : status === "err" ? (
-          <p className="mt-3 text-xs font-medium text-red-700">Please try again shortly.</p>
+        {msg ? (
+          <p
+            className={`mt-3 text-xs font-medium leading-snug ${
+              status === "ok" ? "text-emerald-700" : "text-red-700"
+            }`}
+            role="status"
+          >
+            {msg}
+          </p>
         ) : null}
       </form>
     </div>
-
   );
-
 }
-
-

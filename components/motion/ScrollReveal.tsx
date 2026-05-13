@@ -152,6 +152,7 @@ export function ScrollReveal({
   stagger,
   ...rest
 }: ScrollRevealProps) {
+  const reduce = useReducedMotion();
   const staggerVal = staggerChildren ?? stagger;
   if (staggerVal !== undefined) {
     return (
@@ -167,8 +168,6 @@ export function ScrollReveal({
       </ScrollRevealList>
     );
   }
-
-  const reduce = useReducedMotion();
   const Tag = motionTags[as];
 
   return (

@@ -25,7 +25,7 @@ export function validateCartVariants(
     const s = nailShape?.trim();
     if (!s) return { ok: false, error: "Nail shape is required for this product." };
     if (!shapeSlugs.includes(s)) return { ok: false, error: "Invalid nail shape." };
-    if (!isSlugEnabled(enSh, s, shapeSlugs)) {
+    if (!isSlugEnabled(enSh, s)) {
       return { ok: false, error: "Selected nail shape is unavailable." };
     }
   }
@@ -34,7 +34,7 @@ export function validateCartVariants(
     const z = nailSize?.trim();
     if (!z) return { ok: false, error: "Size is required for this product." };
     if (!sizeSlugs.includes(z)) return { ok: false, error: "Invalid size." };
-    if (!isSlugEnabled(enSz, z, sizeSlugs)) {
+    if (!isSlugEnabled(enSz, z)) {
       return { ok: false, error: "Selected size is unavailable." };
     }
   }

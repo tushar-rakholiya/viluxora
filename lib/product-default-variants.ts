@@ -16,11 +16,11 @@ export function defaultNailSelections(p: ClientProduct): {
   const enSz = p.enabledSizes ?? [];
 
   const nailShape = shapes.find((s) =>
-    isSlugEnabled(enSh, s.slug, shapes.map((x) => x.slug))
+    isSlugEnabled(enSh, s.slug)
   )?.slug;
 
   const nailSize = sizes.find((s) =>
-    isSlugEnabled(enSz, s.slug, sizes.map((x) => x.slug))
+    isSlugEnabled(enSz, s.slug)
   )?.slug;
 
   return { nailShape, nailSize };

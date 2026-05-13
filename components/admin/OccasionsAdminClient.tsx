@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
@@ -139,9 +140,9 @@ export function OccasionsAdminClient({ initialRows }: { initialRows: AdminOccasi
         <p className="text-sm text-white/70">
           Slug is generated from the name (URL-safe). Edit slug in the row if you need a custom value. Tag
           products under{" "}
-          <a href="/admin/products" className="underline">
+          <Link href="/admin/products" className="underline">
             Products
-          </a>
+          </Link>
           .
         </p>
         <ul className="mt-4 space-y-2">
