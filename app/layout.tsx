@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/logo-viluxora.svg", type: "image/svg+xml" }],
   },
 };
 
