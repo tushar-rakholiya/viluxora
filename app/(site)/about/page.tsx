@@ -2,7 +2,7 @@ import Image from "next/image";
 import { vxPageShell } from "@/lib/storefront-classes";
 
 export const metadata = {
-  title: "About Us",
+  title: "About us",
   description: "Vi.Luxora — premium press-on nail art, crafted for everyday luxury.",
 };
 
@@ -15,7 +15,7 @@ export default function AboutPage() {
               <div className="relative w-full aspect-[1080/484]">
               <Image
                 src="/about/about-hero.jpeg"
-                alt="About Us"
+                alt="About us"
                 fill
                 className="object-cover object-center"
                 sizes="100vw"

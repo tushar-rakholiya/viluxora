@@ -134,9 +134,6 @@ export function ProductForm({ productId, initial }: Props) {
     return mergeSizeOptions(lines);
   }, [extraSizesText]);
 
-  const shapeSlugKey = shapeOpts.map((o) => o.slug).join("|");
-  const sizeSlugKey = sizeOpts.map((o) => o.slug).join("|");
-
   const [enabledShapes, setEnabledShapes] = useState<string[]>(() => {
     const en = initial?.enabledShapes ?? [];
     const all = mergeShapeOptions(initial?.extraShapes ?? []).map((o) => o.slug);
@@ -160,7 +157,7 @@ export function ProductForm({ productId, initial }: Props) {
       }
       return kept;
     });
-  }, [shapeSlugKey]);
+  }, [shapeOpts]);
 
   useEffect(() => {
     const allSlugs = sizeOpts.map((o) => o.slug);
@@ -171,7 +168,7 @@ export function ProductForm({ productId, initial }: Props) {
       }
       return kept;
     });
-  }, [sizeSlugKey]);
+  }, [sizeOpts]);
 
   const [relatedIdsText, setRelatedIdsText] = useState(
     () => (initial?.relatedProductIds ?? []).join("\n")

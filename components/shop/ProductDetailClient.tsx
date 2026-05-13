@@ -146,26 +146,21 @@ export function ProductDetailClient({
   const [size, setSize] = useState(defaults.nailSize ?? sizeOpts[0]?.slug ?? "");
   const [qty, setQty] = useState(1);
 
-  const enSh = product.enabledShapes ?? [];
-  const enSz = product.enabledSizes ?? [];
+  const shapeRows = useMemo(() => {
+    const enSh = product.enabledShapes ?? [];
+    return shapeOpts.map((o) => ({
+      ...o,
+      available: isSlugEnabled(enSh, o.slug),
+    }));
+  }, [shapeOpts, product.enabledShapes]);
 
-  const shapeRows = useMemo(
-    () =>
-      shapeOpts.map((o) => ({
-        ...o,
-        available: isSlugEnabled(enSh, o.slug),
-      })),
-    [shapeOpts, enSh]
-  );
-
-  const sizeRows = useMemo(
-    () =>
-      sizeOpts.map((o) => ({
-        ...o,
-        available: isSlugEnabled(enSz, o.slug),
-      })),
-    [sizeOpts, enSz]
-  );
+  const sizeRows = useMemo(() => {
+    const enSz = product.enabledSizes ?? [];
+    return sizeOpts.map((o) => ({
+      ...o,
+      available: isSlugEnabled(enSz, o.slug),
+    }));
+  }, [sizeOpts, product.enabledSizes]);
 
   const hl = useMemo(() => readHighlights(product), [product]);
 

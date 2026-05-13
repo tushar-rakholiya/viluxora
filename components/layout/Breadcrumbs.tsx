@@ -7,7 +7,7 @@ const LABELS: Record<string, string> = {
   shop: "Shop All",
   collections: "Our collection",
   "track-order": "Track Order",
-  about: "About",
+  about: "About us",
   contact: "Contact",
   faqs: "FAQ's",
   cart: "Cart",

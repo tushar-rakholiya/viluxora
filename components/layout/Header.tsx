@@ -22,7 +22,7 @@ const nav = [
   { href: "/shop", label: "Shop All" },
   { href: "/collections", label: "Collections" },
   { href: "/track-order", label: "Track Order" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About us" },
 ];
 
 function linkActive(pathname: string, href: string) {

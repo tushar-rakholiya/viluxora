@@ -197,10 +197,6 @@ export default function CheckoutPage() {
       />
       <div className={`${vxPageShell} py-12`}>
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-semibold text-[#3f3558]">
-            Checkout
-          </h1>
-
           {items.length === 0 ? (
             <div className="mt-10 rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm">
               <p className="text-[#3f3558]/75">Nothing to checkout.</p>
