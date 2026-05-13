@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/context/cart-context";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export function AddToCartButton({
   product,
@@ -22,25 +23,27 @@ export function AddToCartButton({
   const { addItem } = useCart();
 
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => {
-        addItem({
-          productId: product._id,
-          slug: product.slug,
-          name: product.name,
-          price: product.price,
-          image: product.image,
-          quantity: 1,
-          nailShape: product.nailShape,
-          nailSize: product.nailSize,
-        });
-        onAdded?.();
-      }}
-      className="vx-btn-luxury rounded-xl bg-[#FF3E6C] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      Add to Cart
-    </button>
+    <MagneticButton strength={0.35} className="inline-block w-full sm:w-auto">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          addItem({
+            productId: product._id,
+            slug: product.slug,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1,
+            nailShape: product.nailShape,
+            nailSize: product.nailSize,
+          });
+          onAdded?.();
+        }}
+        className="vx-btn-luxury w-full rounded-xl bg-[#FF3E6C] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+      >
+        Add to Cart
+      </button>
+    </MagneticButton>
   );
 }

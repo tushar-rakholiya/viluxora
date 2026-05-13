@@ -1,13 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { ShopFilters } from "@/components/shop/ShopFilters";
-import { ShopSort } from "@/components/shop/ShopSort";
-import { ShopViewControls } from "@/components/shop/ShopViewControls";
+import { ShopProductAreaClient } from "@/components/shop/ShopProductAreaClient";
 import { buildProductWhere, sortOrderFromParam, type ShopParams } from "@/lib/prisma-products";
 import { getShopFilterSidebarData } from "@/lib/data/shop-filters";
 import { productToClient } from "@/lib/serialize";
-import { shopGridClass } from "@/lib/shop-grid";
 import { clientProductToCard } from "@/lib/product-card-map";
 import { vxPageShell } from "@/lib/storefront-classes";
 
@@ -37,10 +35,7 @@ export default async function ShopPage({
   searchParams: Promise<SP>;
 }) {
   const sp = await searchParams;
-  const layout = sp.layout === "list" ? "list" : "grid";
-  const cols = sp.cols === "5" ? "5" : sp.cols === "4" ? "4" : sp.cols === "2" ? "2" : "3";
   let products: ProductCardProduct[] = [];
-  let categories: string[] = [];
   let dbError = false;
   let dbErrorDetail: string | null = null;
   const sidebar = await getShopFilterSidebarData();
@@ -60,12 +55,6 @@ export default async function ShopPage({
     const orderBy = sortOrderFromParam(sp.sort);
     const raw = await prisma.product.findMany({ where, orderBy });
     products = raw.map((p) => toCard(productToClient(p)));
-
-    const catRows = await prisma.product.findMany({
-      select: { category: true },
-      distinct: ["category"],
-    });
-    categories = catRows.map((c) => c.category);
   } catch (e) {
     dbError = true;
     if (process.env.NODE_ENV === "development") {
@@ -88,14 +77,6 @@ export default async function ShopPage({
           </aside>
 
           <div className="min-w-0 flex-1">
-            <div className="vx-glass-saas mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl px-4 py-3 shadow-md shadow-violet-900/8 sm:px-5">
-              <ShopSort currentSort={sp.sort ?? ""} />
-              <div className="flex flex-wrap items-center gap-4">
-                <ShopViewControls layout={layout} cols={cols} />
-                <p className="text-sm font-medium text-[#3f3558]/60">{products.length} products</p>
-              </div>
-            </div>
-
             {dbError ? (
               <div className="mx-auto max-w-lg text-center">
                 <p className="text-sm leading-relaxed text-red-600/90">
@@ -113,28 +94,8 @@ export default async function ShopPage({
                   </pre>
                 ) : null}
               </div>
-            ) : products.length === 0 ? (
-              <GlassPanel className="p-10 text-center text-[#3f3558]/70">
-                No products match. Add inventory in Admin → Products, or relax filters.
-              </GlassPanel>
             ) : (
-              <div className="bg-white p-0">
-                <div
-                  className={
-                    layout === "list"
-                      ? "flex flex-col gap-8"
-                      : shopGridClass(layout, cols)
-                  }
-                >
-                  {products.map((p) => (
-                    <ProductCard
-                      key={p._id}
-                      product={p}
-                      variant={layout === "list" ? "list" : "grid"}
-                    />
-                  ))}
-                </div>
-              </div>
+              <ShopProductAreaClient products={products} currentSort={sp.sort ?? ""} />
             )}
           </div>
         </div>

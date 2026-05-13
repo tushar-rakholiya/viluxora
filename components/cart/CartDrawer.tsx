@@ -7,14 +7,15 @@ import { useCart } from "@/context/cart-context";
 import { getCartLineKey } from "@/lib/cart-line-key";
 import { useCartUi } from "@/context/cart-ui-context";
 import { formatInr } from "@/lib/format";
+import { LUX_EASE_OUT } from "@/lib/motion-presets";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const ease = LUX_EASE_OUT;
 
 export function CartDrawer() {
   const { open, setOpen } = useCartUi();
   const { items, total, setQuantity, removeItem } = useCart();
   const reduce = useReducedMotion();
-  const t = reduce ? 0.01 : 0.4;
+  const t = reduce ? 0.01 : 0.45;
 
   return (
     <AnimatePresence>
@@ -23,7 +24,7 @@ export function CartDrawer() {
           <motion.button
             type="button"
             aria-label="Close cart"
-            className="fixed inset-0 z-[60] bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-black/35 backdrop-blur-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -34,7 +35,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-drawer-title"
-            className="fixed right-0 top-0 z-[70] flex h-full w-full max-w-md flex-col bg-white border-l border-black/10 shadow-2xl"
+            className="fixed right-0 top-0 z-[70] flex h-full w-full max-w-md flex-col border-l border-black/10 bg-white/98 shadow-2xl shadow-black/10 backdrop-blur-xl"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

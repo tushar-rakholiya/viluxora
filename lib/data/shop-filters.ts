@@ -19,26 +19,25 @@ export type ShopOccasionRow = {
 
 async function countProductsWithColorSlug(slug: string): Promise<number> {
   const rows = await prisma.$queryRaw<[{ c: bigint }]>(
-    Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable} WHERE JSON_CONTAINS(\`colorSlugs\`, ${JSON.stringify(slug)}, '$')`
+    Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable} WHERE JSON_SEARCH(\`colorSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
   );
   return Number(rows[0]?.c ?? 0);
 }
 
 async function countProductsWithOccasionSlug(slug: string, restrictIds?: string[]): Promise<number> {
   try {
-    const jsonSlug = JSON.stringify(slug);
     if (restrictIds && restrictIds.length === 0) return 0;
     if (restrictIds?.length) {
       const rows = await prisma.$queryRaw<[{ c: bigint }]>(
         Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable}
           WHERE id IN (${Prisma.join(restrictIds.map((id) => Prisma.sql`${id}`))})
-          AND JSON_CONTAINS(\`occasionSlugs\`, ${jsonSlug}, '$')`
+          AND JSON_SEARCH(\`occasionSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
       );
       return Number(rows[0]?.c ?? 0);
     }
     const rows = await prisma.$queryRaw<[{ c: bigint }]>(
       Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable}
-        WHERE JSON_CONTAINS(\`occasionSlugs\`, ${jsonSlug}, '$')`
+        WHERE JSON_SEARCH(\`occasionSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
     );
     return Number(rows[0]?.c ?? 0);
   } catch {
@@ -142,7 +141,7 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
           Prisma.sql`SELECT COUNT(*) AS c
             FROM ${prismaProductTable}
             WHERE id IN (${Prisma.join(ids)})
-              AND JSON_CONTAINS(\`colorSlugs\`, ${JSON.stringify(o.slug)}, '$')`
+              AND JSON_SEARCH(\`colorSlugs\`, 'one', ${o.slug}, NULL, '$[*]') IS NOT NULL`
         );
         return Number(rows[0]?.c ?? 0);
       })

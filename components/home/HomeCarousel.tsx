@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export type Slide = { src: string; alt: string; caption?: string };
 
@@ -193,18 +194,22 @@ export function HomeCarousel({
                 muse.
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center justify-center rounded-[14px] bg-gradient-to-r from-[#FF3E6C] via-[#FF3E6C] to-[#FF3E6C] px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_rgba(255,79,160,0.35)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-[1.05] hover:shadow-[0_16px_44px_rgba(255,46,138,0.35)] active:scale-[0.98]"
-                >
-                  Shop the collection
-                </Link>
-                <Link
-                  href="/collections"
-                  className="inline-flex items-center justify-center rounded-[14px] border border-[#F0F0F0] bg-white px-8 py-3.5 text-sm font-semibold text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition duration-300 hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
-                >
-                  Explore stories
-                </Link>
+                <MagneticButton strength={0.32}>
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center justify-center rounded-[14px] bg-gradient-to-r from-[#FF3E6C] via-[#FF3E6C] to-[#FF3E6C] px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_rgba(255,79,160,0.35)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-[1.05] hover:shadow-[0_16px_44px_rgba(255,46,138,0.35)] active:scale-[0.98]"
+                  >
+                    Shop the collection
+                  </Link>
+                </MagneticButton>
+                <MagneticButton strength={0.28}>
+                  <Link
+                    href="/collections"
+                    className="inline-flex items-center justify-center rounded-[14px] border border-[#F0F0F0] bg-white px-8 py-3.5 text-sm font-semibold text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition duration-300 hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
+                  >
+                    Explore stories
+                  </Link>
+                </MagneticButton>
               </div>
               <motion.div
                 className="mt-14 hidden gap-16 text-left sm:flex"

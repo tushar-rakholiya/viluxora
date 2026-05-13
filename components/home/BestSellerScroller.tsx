@@ -2,8 +2,9 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { ScrollReveal, ScrollRevealList } from "@/components/motion/ScrollReveal";
 
 function ArrowIcon({ dir }: { dir: "left" | "right" }) {
   return (
@@ -41,9 +42,9 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
   }, []);
 
   return (
-    <section className="bg-white py-16 sm:py-20">
+    <section className="bg-white py-16 sm:py-20" data-skip-auto-reveal>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal as="div" className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#FF3E6C]">Curated picks</p>
             <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
@@ -78,32 +79,32 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
               Shop all
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
 
-        <motion.div
-          initial={reduce ? { opacity: 1 } : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-12"
-        >
+        <div className="mt-12">
           <div className="rounded-[24px] bg-white p-0 sm:p-0">
             <div
               ref={scrollerRef}
-              className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overflow-x-auto scroll-smooth pb-3"
             >
-              {list.map((p) => (
-                <div
-                  key={p._id}
-                  data-bestseller-card
-                  className="w-[260px] shrink-0 snap-start sm:w-[300px]"
-                >
-                  <ProductCard product={p} />
-                </div>
-              ))}
+              <ScrollRevealList
+                staggerChildren={reduce ? 0 : 0.1}
+                className="flex snap-x snap-mandatory gap-6"
+                amount={0.08}
+              >
+                {list.map((p) => (
+                  <div
+                    key={p._id}
+                    data-bestseller-card
+                    className="w-[260px] shrink-0 snap-start sm:w-[300px]"
+                  >
+                    <ProductCard product={p} />
+                  </div>
+                ))}
+              </ScrollRevealList>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

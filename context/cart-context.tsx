@@ -133,6 +133,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         };
         return next;
       });
+      if (typeof window !== "undefined") {
+        queueMicrotask(() => window.dispatchEvent(new CustomEvent("viluxora-cart-item-added")));
+      }
     },
     []
   );

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { ScrollRevealList } from "@/components/motion/ScrollReveal";
 import Link from "next/link";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
@@ -53,9 +54,9 @@ export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
 
   return (
     <div className="mt-12">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ScrollRevealList className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" staggerChildren={0.1}>
         {items.map((p) => (
-          <div key={p._id} className="relative">
+          <div key={p._id} className="relative min-w-0">
             <button
               type="button"
               onClick={() => remove(p._id)}
@@ -68,9 +69,9 @@ export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
             <ProductCard product={p} variant="wishlist" />
           </div>
         ))}
-        {/* keep ids referenced so React doesn't drop memo in build */}
-        <span className="sr-only">{ids.size}</span>
-      </div>
+      </ScrollRevealList>
+      {/* keep ids referenced so React doesn't drop memo in build */}
+      <span className="sr-only">{ids.size}</span>
     </div>
   );
 }

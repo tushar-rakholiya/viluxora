@@ -27,7 +27,7 @@ const sitePublicUrl = "https://viluxora.in";
 export function Footer() {
   return (
     <footer
-      className="relative z-10 mt-auto w-full shrink-0 bg-[#EECAD7]"
+      className="relative z-10 mt-auto w-full shrink-0 bg-[#EECAD7] transition-[background-color,box-shadow] duration-300 ease-out"
       data-vx-site-footer="true"
     >
       <div className="bg-[#EECAD7]">

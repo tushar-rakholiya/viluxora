@@ -1,81 +1,44 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
-type Props = {
-  children: React.ReactNode;
-  /** Reveal items that match this selector, relative to the wrapper element. */
-  selector?: string;
-};
+const SHELL_MARKER = "vx-storefront-shell";
 
-const DEFAULT_SELECTOR =
-  // Reveal "content blocks" first, then stagger-reveal their immediate children for the "one by one" feel.
-  ":scope > section, :scope > article, :scope > header, :scope > main, :scope > aside, :scope > div";
+function skipAutoRevealWrap(child: unknown): boolean {
+  if (!isValidElement(child)) return false;
+  const p = child.props as { className?: string; "data-skip-auto-reveal"?: boolean | string };
+  if (p["data-skip-auto-reveal"] === true || p["data-skip-auto-reveal"] === "") return true;
+  const cn = p.className;
+  return typeof cn === "string" && cn.includes(SHELL_MARKER);
+}
 
-export function AutoScrollReveal({ children, selector = DEFAULT_SELECTOR }: Props) {
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (mq?.matches) return;
-
-    // If IO is unavailable, never keep content hidden.
-    const hasIO = typeof window !== "undefined" && "IntersectionObserver" in window;
-
-    // Important: avoid mutating hydrated markup immediately (prevents hydration mismatch).
-    const t = window.setTimeout(() => {
-      const candidates = Array.from(root.querySelectorAll(selector)) as HTMLElement[];
-      if (candidates.length === 0) return;
-
-      // Only add/remove classes on the block itself. Stagger is handled via CSS nth-child rules.
-      for (const block of candidates) block.classList.add("vx-reveal");
-
-      if (!hasIO) {
-        for (const block of candidates) block.classList.add("vx-reveal-in");
-        return;
-      }
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (!e.isIntersecting) continue;
-            (e.target as HTMLElement).classList.add("vx-reveal-in");
-            io.unobserve(e.target);
-          }
-        },
-        { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
-      );
-
-      for (const el of candidates) io.observe(el);
-
-      // Safety fallback: if IO doesn't fire quickly (rare browser/extension quirks),
-      // reveal anything already in the viewport so pages never appear blank.
-      const safety = window.setTimeout(() => {
-        for (const el of candidates) {
-          if (el.classList.contains("vx-reveal-in")) continue;
-          const r = el.getBoundingClientRect();
-          if (r.top < window.innerHeight * 0.9) el.classList.add("vx-reveal-in");
-        }
-      }, 600);
-
-      // Cleanup
-      window.addEventListener(
-        "pagehide",
-        () => window.clearTimeout(safety),
-        { once: true }
-      );
-    }, 0);
-
-    return () => window.clearTimeout(t);
-  }, [selector]);
-
+/**
+ * Wraps each top-level route child in a one-time scroll reveal so sections animate as they enter the viewport.
+ * Skips full-page shells (`vx-storefront-shell`) and nodes with `data-skip-auto-reveal` so inner grids can own motion.
+ */
+export function AutoScrollReveal({ children }: { children: ReactNode }) {
   return (
-    <div ref={rootRef} className="vx-reveal-scope">
-      {children}
+    <div className="min-w-0">
+      {Children.map(children, (child, index) => {
+        if (!isValidElement(child)) {
+          return (
+            <Fragment key={`raw-${index}`}>{child}</Fragment>
+          );
+        }
+        if (skipAutoRevealWrap(child)) {
+          return (
+            <Fragment key={child.key != null ? String(child.key) : `pass-${index}`}>
+              {child}
+            </Fragment>
+          );
+        }
+        return (
+          <ScrollReveal key={child.key ?? `sr-block-${index}`} className="block w-full min-w-0">
+            {child}
+          </ScrollReveal>
+        );
+      })}
     </div>
   );
 }
-

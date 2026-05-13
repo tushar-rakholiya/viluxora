@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
+import { LUX_EASE_OUT, PRODUCT_CARD } from "@/lib/motion-presets";
 import { useQuickView } from "@/context/quick-view-context";
 import { formatRsInr } from "@/lib/format";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
@@ -114,9 +115,9 @@ export function ProductCard({
   const showOverlayActions = variant !== "list";
 
   const mediaWishlistClasses =
-    "relative w-full shrink-0 overflow-hidden rounded-2xl bg-transparent shadow-none ring-0 transition-[transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:shadow-none aspect-square w-full group-hover/card:scale-[1.02]";
+    "relative w-full shrink-0 overflow-hidden rounded-2xl bg-transparent shadow-none ring-0 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:shadow-[0_18px_44px_rgba(255,79,160,0.14)] aspect-square w-full group-hover/card:scale-[1.02]";
 
-  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:-translate-y-1 group-hover/card:shadow-[0_16px_40px_rgba(0,0,0,0.08)] group-hover/card:ring-[#FFD6E8]/90 ${
+  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:shadow-[0_22px_52px_rgba(0,0,0,0.1)] group-hover/card:ring-[#FFD6E8]/90 ${
     variant === "list"
       ? "mx-auto aspect-square max-w-[min(280px,100%)] sm:mx-0 sm:max-w-none sm:w-64 lg:w-[280px]"
       : "aspect-square w-full rounded-[20px]"
@@ -131,8 +132,8 @@ export function ProductCard({
               src={primary}
               alt={product.name}
               fill
-              className={`object-cover transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                secondary ? "group-hover/img:opacity-0" : "group-hover/card:scale-105"
+              className={`object-cover transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                secondary ? "group-hover/img:opacity-0" : "group-hover/card:scale-[1.05]"
               }`}
               sizes={
                 variant === "list"
@@ -266,16 +267,14 @@ export function ProductCard({
     </div>
   );
 
-  // Mount-only motion: `whileInView` + `initial={{ opacity: 0 }}` often never revealed after client
-  // navigations when cards were already in view (fixed opacity 0 until a full reload).
   return (
     <motion.div
-      layout
-      initial={reduce ? false : { opacity: 1, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={false}
+      whileHover={reduce ? undefined : { y: PRODUCT_CARD.hoverLift }}
       transition={{
-        duration: reduce ? 0 : 0.4,
-        ease: [0.22, 1, 0.36, 1],
+        type: "tween",
+        duration: PRODUCT_CARD.hoverDuration,
+        ease: LUX_EASE_OUT,
       }}
       className={variant === "list" ? "w-full" : undefined}
     >

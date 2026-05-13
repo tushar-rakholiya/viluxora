@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { ShopFilters } from "@/components/shop/ShopFilters";
-import { ShopSort } from "@/components/shop/ShopSort";
-import { ShopViewControls } from "@/components/shop/ShopViewControls";
+import { ShopProductAreaClient } from "@/components/shop/ShopProductAreaClient";
 import { buildProductWhere, sortOrderFromParam, type ShopParams } from "@/lib/prisma-products";
 import { getCollectionFilterSidebarData } from "@/lib/data/shop-filters";
 import { productToClient } from "@/lib/serialize";
 import { clientProductToCard } from "@/lib/product-card-map";
-import { shopGridClass } from "@/lib/shop-grid";
 import { vxPageShell } from "@/lib/storefront-classes";
 import { unstable_noStore as noStore } from "next/cache";
 
@@ -26,8 +24,6 @@ type SP = {
   minPrice?: string;
   maxPrice?: string;
   sort?: string;
-  cols?: string;
-  layout?: string;
 };
 
 type Params = { params: Promise<{ slug: string }>; searchParams: Promise<SP> };
@@ -40,9 +36,6 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
   noStore();
   const { slug } = await params;
   const sp = await searchParams;
-  const layout = sp.layout === "list" ? "list" : "grid";
-  const cols = "3";
-
   const collection = await prisma.collection.findUnique({
     where: { slug },
     include: {
@@ -179,14 +172,6 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
               </form>
             </GlassPanel>
 
-            <div className="vx-glass-saas mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl px-4 py-3 shadow-md shadow-violet-900/8 sm:px-5">
-              <ShopSort currentSort={sp.sort ?? ""} />
-              <div className="flex flex-wrap items-center gap-4">
-                <ShopViewControls layout={layout} cols={cols} />
-                <p className="text-sm font-medium text-[#3f3558]/60">{products.length} products</p>
-              </div>
-            </div>
-
             {dbError ? (
               <div className="mx-auto max-w-lg text-center">
                 <p className="text-sm leading-relaxed text-red-600/90">Database unavailable.</p>
@@ -200,18 +185,12 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
               <GlassPanel className="p-10 text-center text-[#3f3558]/70">
                 No products in this collection yet.
               </GlassPanel>
-            ) : products.length === 0 ? (
-              <GlassPanel className="p-10 text-center text-[#3f3558]/70">No products match these filters.</GlassPanel>
             ) : (
-              <div
-                className={
-                  layout === "list" ? "flex flex-col gap-8" : shopGridClass(layout, cols)
-                }
-              >
-                {products.map((p) => (
-                  <ProductCard key={p._id} product={p} variant={layout === "list" ? "list" : "grid"} />
-                ))}
-              </div>
+              <ShopProductAreaClient
+                products={products}
+                currentSort={sp.sort ?? ""}
+                emptyMessage="No products match these filters."
+              />
             )}
           </div>
         </div>

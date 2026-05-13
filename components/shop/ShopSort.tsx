@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { stripShopViewSearchParams } from "@/lib/shop-url";
 
 export function ShopSort({ currentSort }: { currentSort: string }) {
   const router = useRouter();
@@ -13,11 +14,11 @@ export function ShopSort({ currentSort }: { currentSort: string }) {
       <select
         value={currentSort}
         onChange={(e) => {
-          const next = new URLSearchParams(sp.toString());
+          const next = stripShopViewSearchParams(sp.toString());
           const v = e.target.value;
           if (v) next.set("sort", v);
           else next.delete("sort");
-          router.push(`${pathname}?${next.toString()}`);
+          router.push(`${pathname}?${next.toString()}`, { scroll: false });
         }}
         className="rounded-xl border border-white/55 bg-white/45 px-3 py-2 text-sm text-[#3f3558] shadow-sm backdrop-blur-md focus:border-[#FF3E6C]/30 focus:outline-none focus:ring-2 focus:ring-[#FF3E6C]/10"
       >

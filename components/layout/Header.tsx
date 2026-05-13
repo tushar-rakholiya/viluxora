@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useCart } from "@/context/cart-context";
 import { useCartUi } from "@/context/cart-ui-context";
 import { WishlistCount } from "@/components/layout/WishlistCount";
@@ -15,6 +15,7 @@ import { vxNavLinkActiveClass, vxNavLinkClass, vxNavLinkInactiveClass } from "@/
 import { clearRecentViewedStorage } from "@/lib/viluxora-shop-memory";
 import { SiteBrandLogo } from "@/components/layout/SiteBrandLogo";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
+import { MobileNavSheet } from "@/components/layout/MobileNavSheet";
 
 const nav = [
   { href: "/", label: "Home" },
@@ -89,6 +90,14 @@ function IconBag({ className }: { className?: string }) {
   );
 }
 
+function IconMenu({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function HeaderSearchButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <button
@@ -136,10 +145,13 @@ export function Header() {
   const { count, clear: clearCart } = useCart();
   const { toggle: toggleCart } = useCartUi();
   const router = useRouter();
+  const reduce = useReducedMotion();
 
   const [navScrolled, setNavScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [cartPulse, setCartPulse] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -161,6 +173,19 @@ export function Header() {
     dispatchWishlistChanged({ count: 0 });
     await signOut({ callbackUrl: "/" });
   }, [clearCart]);
+
+  useEffect(() => {
+    const onAdded = () => {
+      setCartPulse(true);
+      window.setTimeout(() => setCartPulse(false), 650);
+    };
+    window.addEventListener("viluxora-cart-item-added", onAdded);
+    return () => window.removeEventListener("viluxora-cart-item-added", onAdded);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -207,10 +232,16 @@ export function Header() {
   const liveSearchActive = searchOpen && searchTrimmed.length > 0;
 
   return (
-    <header className="sticky top-0 z-50 bg-white">
+    <header
+      className={`sticky top-0 z-50 transition-[box-shadow,backdrop-filter,background-color] duration-500 ease-out ${
+        navScrolled
+          ? "bg-white/95 shadow-[0_10px_40px_rgba(0,0,0,0.07)] backdrop-blur-md"
+          : "bg-white/55 backdrop-blur-xl"
+      }`}
+    >
       <TopOfferBar />
       <motion.div
-        className={`vx-nav-glass ${navScrolled ? "vx-nav-glass-solid" : ""}`}
+        className={`vx-nav-glass transition-shadow duration-300 ease-out ${navScrolled ? "vx-nav-glass-solid" : ""}`}
         initial={false}
         animate={{ paddingTop: navScrolled ? 10 : 12, paddingBottom: navScrolled ? 10 : 12 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -293,16 +324,20 @@ export function Header() {
                 <WishlistCount />
               </Link>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={toggleCart}
                 className="vx-header-icon-btn"
                 aria-label="Shopping bag"
                 title="Bag"
+                animate={
+                  cartPulse && !reduce ? { scale: [1, 1.12, 1] } : { scale: 1 }
+                }
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               >
                 <IconBag />
                 {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
-              </button>
+              </motion.button>
 
               {session?.user ? (
                 <>
@@ -350,23 +385,30 @@ export function Header() {
             />
           </div>
 
-          <nav
-            className="flex flex-nowrap gap-x-3 overflow-x-auto border-t border-[#F0F0F0] pt-2.5 [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
-            aria-label="Main"
-          >
-            {nav.map((l) => {
-              const active = linkActive(pathname, l.href);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`${vxNavLinkClass} ${active ? vxNavLinkActiveClass : vxNavLinkInactiveClass}`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="flex items-center justify-between gap-3 border-t border-[#F0F0F0]/80 pt-2.5 lg:hidden">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F0F0F0] bg-white/90 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111111] shadow-sm transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
+              aria-expanded={mobileMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <IconMenu />
+              Menu
+            </button>
+            <Link
+              href="/shop"
+              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#666666] transition hover:text-[#FF3E6C]"
+            >
+              Quick shop
+            </Link>
+          </div>
+
+          <MobileNavSheet
+            open={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+            pathname={pathname}
+          />
           </div>
         </div>
       </motion.div>

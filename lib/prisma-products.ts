@@ -10,7 +10,7 @@ export async function productIdsMatchingOccasionSlugs(slugs: string[]): Promise<
   if (clean.length === 0) return null;
 
   const parts = clean.map(
-    (s) => Prisma.sql`JSON_CONTAINS(\`occasionSlugs\`, ${JSON.stringify(s)}, '$')`
+    (s) => Prisma.sql`JSON_SEARCH(\`occasionSlugs\`, 'one', ${s}, NULL, '$[*]') IS NOT NULL`
   );
   const rows = await prisma.$queryRaw<{ id: string }[]>(
     Prisma.sql`SELECT id FROM ${prismaProductTable} WHERE ${Prisma.join(parts, " OR ")}`
@@ -24,7 +24,7 @@ export async function productIdsMatchingColors(slugs: string[]): Promise<string[
   if (clean.length === 0) return null;
 
   const parts = clean.map(
-    (s) => Prisma.sql`JSON_CONTAINS(\`colorSlugs\`, ${JSON.stringify(s)}, '$')`
+    (s) => Prisma.sql`JSON_SEARCH(\`colorSlugs\`, 'one', ${s}, NULL, '$[*]') IS NOT NULL`
   );
   const rows = await prisma.$queryRaw<{ id: string }[]>(
     Prisma.sql`SELECT id FROM ${prismaProductTable} WHERE ${Prisma.join(parts, " OR ")}`

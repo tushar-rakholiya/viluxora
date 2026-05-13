@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
+import { stripShopViewSearchParams } from "@/lib/shop-url";
 
 export type ColorRow = {
   _id: string;
@@ -49,7 +50,7 @@ export function ShopFilters({
 
   const push = useCallback(
     (updates: Record<string, string | undefined>) => {
-      const next = new URLSearchParams(sp.toString());
+      const next = stripShopViewSearchParams(sp.toString());
       Object.entries(updates).forEach(([k, v]) => {
         if (v === undefined || v === "") next.delete(k);
         else next.set(k, v);
@@ -96,6 +97,11 @@ export function ShopFilters({
     );
   }
 
+  const chipBase =
+    "min-h-[42px] rounded-2xl border px-3 py-2 text-left text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
+  const chipIdle = "border-[#e8e4ef] bg-white text-[#3f3558] hover:border-[#FF3E6C]/30 hover:bg-[#FFF3F8]";
+  const chipActive = "border-[#FF3E6C] bg-[#FF3E6C]/14 text-[#111111] ring-1 ring-[#FF3E6C]/22 shadow-sm";
+
   function toggleColor(slug: string) {
     const set = new Set(current.colors);
     if (set.has(slug)) set.delete(slug);
@@ -126,37 +132,38 @@ export function ShopFilters({
             <SectionChevron open={colorOpen} />
           </button>
           {colorOpen ? (
-            <ul className="max-h-72 space-y-2 overflow-y-auto px-1 pt-2">
+            <div className="flex flex-wrap gap-2 px-1 pt-2">
               {colors.length === 0 ? (
-                <li className="text-xs text-[#3f3558]/55">
+                <p className="text-xs text-[#3f3558]/55">
                   Admin: add colors under Admin → Filter colors.
-                </li>
+                </p>
               ) : (
                 colors.map((c) => {
                   const active = current.colors.includes(c.slug) || current.color === c.slug;
                   return (
-                    <li key={c.slug}>
-                      <button
-                        type="button"
-                        onClick={() => toggleColor(c.slug)}
-                        className="flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm text-[#3f3558] transition hover:bg-black/[0.03]"
-                      >
-                        <span
-                          className={`h-5 w-5 shrink-0 rounded-full border-2 ${
-                            active ? "border-[#3f3558]" : "border-black/10"
-                          }`}
-                          style={{ backgroundColor: c.hex }}
-                          aria-hidden
-                        />
-                        <span className="flex-1">
-                          {c.name} <span className="text-[#3f3558]/45">({c.count})</span>
-                        </span>
-                      </button>
-                    </li>
+                    <button
+                      key={c.slug}
+                      type="button"
+                      onClick={() => toggleColor(c.slug)}
+                      aria-pressed={active}
+                      className={`${chipBase} inline-flex max-w-full items-center gap-2 ${active ? chipActive : chipIdle}`}
+                    >
+                      <span
+                        className={`h-5 w-5 shrink-0 rounded-full border-2 ${
+                          active ? "border-[#FF3E6C]" : "border-black/15"
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                        aria-hidden
+                      />
+                      <span className="min-w-0">
+                        <span className="font-medium">{c.name}</span>{" "}
+                        <span className="text-[#3f3558]/45">({c.count})</span>
+                      </span>
+                    </button>
                   );
                 })
               )}
-            </ul>
+            </div>
           ) : null}
         </div>
 
@@ -176,27 +183,23 @@ export function ShopFilters({
               <SectionChevron open={occasionOpen} />
             </button>
             {occasionOpen ? (
-              <ul className="max-h-72 space-y-2 overflow-y-auto px-1 pt-2">
+              <div className="flex flex-wrap gap-2 px-1 pt-2">
                 {occasions.map((o) => {
                   const active = current.occasion === o.slug;
                   return (
-                    <li key={o.slug}>
-                      <button
-                        type="button"
-                        onClick={() => push({ occasion: active ? undefined : o.slug })}
-                        className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition hover:bg-black/[0.03] ${
-                          active ? "font-semibold text-[#FF3E6C]" : "text-[#3f3558]"
-                        }`}
-                      >
-                        <span className="flex-1">
-                          {o.name}{" "}
-                          <span className="font-normal text-[#3f3558]/45">({o.count})</span>
-                        </span>
-                      </button>
-                    </li>
+                    <button
+                      key={o.slug}
+                      type="button"
+                      onClick={() => push({ occasion: active ? undefined : o.slug })}
+                      aria-pressed={active}
+                      className={`${chipBase} inline-flex max-w-full items-baseline gap-1 ${active ? chipActive : chipIdle}`}
+                    >
+                      <span className="font-medium">{o.name}</span>
+                      <span className="text-[#3f3558]/45">({o.count})</span>
+                    </button>
                   );
                 })}
-              </ul>
+              </div>
             ) : null}
           </div>
         ) : null}
@@ -212,18 +215,21 @@ export function ShopFilters({
               <SectionChevron open={designOpen} />
             </button>
             {designOpen ? (
-              <div className="max-h-72 space-y-2 overflow-y-auto px-1 pt-2 text-sm text-[#3f3558]">
-                {nailDesigns.map((d) => (
-                  <label key={d} className="flex cursor-pointer items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={current.design === d}
-                      onChange={() => push({ design: current.design === d ? undefined : d })}
-                      className="h-5 w-5"
-                    />
-                    <span className="flex-1">{d}</span>
-                  </label>
-                ))}
+              <div className="flex flex-wrap gap-2 px-1 pt-2">
+                {nailDesigns.map((d) => {
+                  const active = current.design === d;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => push({ design: active ? undefined : d })}
+                      aria-pressed={active}
+                      className={`${chipBase} max-w-full ${active ? chipActive : chipIdle}`}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
           </div>

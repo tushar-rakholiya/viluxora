@@ -1,39 +1,28 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import type { ShopGridView } from "@/lib/shop-view-storage";
 
 type Props = {
-  layout: string;
-  cols: string;
+  layout: ShopGridView["layout"];
+  cols: ShopGridView["cols"];
+  onViewChange: (v: ShopGridView) => void;
 };
 
-export function ShopViewControls({ layout, cols }: Props) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const sp = useSearchParams();
+const btn =
+  "rounded-xl border text-xs font-semibold shadow-sm backdrop-blur-md transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
+const inactive = "border-black/10 bg-white text-[#3f3558]/75 hover:bg-[#FF3E6C]/10";
+const active = "border-[#FF3E6C]/35 bg-[#FF3E6C]/18 text-[#3f3558] ring-1 ring-[#FF3E6C]/20";
 
-  const push = useCallback(
-    (updates: Record<string, string>) => {
-      const next = new URLSearchParams(sp.toString());
-      Object.entries(updates).forEach(([k, v]) => next.set(k, v));
-      router.push(`${pathname}?${next.toString()}`, { scroll: false });
-    },
-    [router, pathname, sp]
-  );
-
+export function ShopViewControls({ layout, cols, onViewChange }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
-        onClick={() => push({ layout: "list", cols: "3" })}
-        className={`rounded-xl border px-2.5 py-2 text-xs font-medium shadow-sm backdrop-blur-md transition ${
-          layout === "list"
-            ? "border-[#FF3E6C]/25 bg-[#FF3E6C]/15 text-[#3f3558]"
-            : "border-black/10 bg-white text-[#3f3558]/75 hover:bg-[#FF3E6C]/10"
-        }`}
+        onClick={() => onViewChange({ layout: "list", cols })}
+        className={`${btn} px-2.5 py-2 ${layout === "list" ? active : inactive}`}
         title="List view"
         aria-label="List view"
+        aria-pressed={layout === "list"}
       >
         <span className="flex flex-col gap-0.5">
           <span className="h-0.5 w-5 rounded-full bg-current" />
@@ -43,27 +32,31 @@ export function ShopViewControls({ layout, cols }: Props) {
       </button>
       <button
         type="button"
-        onClick={() => push({ layout: "grid", cols: "3" })}
-        className={`flex h-9 w-9 items-center justify-center rounded-xl border text-xs font-semibold shadow-sm shadow-violet-900/10 backdrop-blur-md transition ${
-          layout !== "list" && cols !== "5"
-            ? "border-[#FF3E6C]/25 bg-[#FF3E6C]/15 text-[#3f3558]"
-            : "border-black/10 bg-white text-[#3f3558]/75 hover:bg-[#FF3E6C]/10"
-        }`}
+        onClick={() => onViewChange({ layout: "grid", cols: "2" })}
+        className={`flex h-9 w-9 items-center justify-center ${btn} ${layout === "grid" && cols === "2" ? active : inactive}`}
+        aria-label="2 columns"
+        title="2 columns"
+        aria-pressed={layout === "grid" && cols === "2"}
+      >
+        2
+      </button>
+      <button
+        type="button"
+        onClick={() => onViewChange({ layout: "grid", cols: "3" })}
+        className={`flex h-9 w-9 items-center justify-center ${btn} ${layout === "grid" && cols === "3" ? active : inactive}`}
         aria-label="3 columns"
         title="3 columns"
+        aria-pressed={layout === "grid" && cols === "3"}
       >
         3
       </button>
       <button
         type="button"
-        onClick={() => push({ layout: "grid", cols: "5" })}
-        className={`flex h-9 w-9 items-center justify-center rounded-xl border text-xs font-semibold shadow-sm shadow-violet-900/10 backdrop-blur-md transition ${
-          layout !== "list" && cols === "5"
-            ? "border-[#FF3E6C]/25 bg-[#FF3E6C]/15 text-[#3f3558]"
-            : "border-black/10 bg-white text-[#3f3558]/75 hover:bg-[#FF3E6C]/10"
-        }`}
+        onClick={() => onViewChange({ layout: "grid", cols: "5" })}
+        className={`flex h-9 w-9 items-center justify-center ${btn} ${layout === "grid" && cols === "5" ? active : inactive}`}
         aria-label="5 columns"
         title="5 columns"
+        aria-pressed={layout === "grid" && cols === "5"}
       >
         5
       </button>

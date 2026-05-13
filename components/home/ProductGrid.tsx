@@ -1,4 +1,7 @@
+"use client";
+
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { ScrollRevealList } from "@/components/motion/ScrollReveal";
 import { WHATSAPP_DISPLAY, WHATSAPP_E164 } from "@/lib/site";
 
 export function ProductGrid({
@@ -41,11 +44,13 @@ export function ProductGrid({
           </p>
         ) : (
           <div className="mt-10 rounded-[1.75rem] bg-[#fdf6f7] p-6 sm:p-8">
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <ScrollRevealList className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" staggerChildren={0.1}>
               {list.map((p) => (
-                <ProductCard key={p._id} product={p} />
+                <div key={p._id} className="min-w-0">
+                  <ProductCard product={p} />
+                </div>
               ))}
-            </div>
+            </ScrollRevealList>
           </div>
         )}
       </div>

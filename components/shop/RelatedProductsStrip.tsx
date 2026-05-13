@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
+import { ScrollRevealList } from "@/components/motion/ScrollReveal";
 import { formatRsInr } from "@/lib/format";
 
 export function RelatedProductsStrip({ items }: { items: ProductCardProduct[] }) {
@@ -12,7 +13,10 @@ export function RelatedProductsStrip({ items }: { items: ProductCardProduct[] })
       <h2 className="text-center font-[family-name:var(--font-ui)] text-xl font-semibold tracking-tight text-[#111111] sm:text-2xl">
         You Might Also Like
       </h2>
-      <div className="mx-auto mt-8 grid w-full max-w-[min(100%,1360px)] grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 md:gap-x-5 lg:grid-cols-5">
+      <ScrollRevealList
+        className="mx-auto mt-8 grid w-full max-w-[min(100%,1360px)] grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 md:gap-x-5 lg:grid-cols-5"
+        staggerChildren={0.08}
+      >
         {items.slice(0, 5).map((p) => {
           const src = (p.images?.[0] ?? "").trim() || "/logo-viluxora.svg";
           const remote = src.startsWith("http");
@@ -41,7 +45,7 @@ export function RelatedProductsStrip({ items }: { items: ProductCardProduct[] })
             </Link>
           );
         })}
-      </div>
+      </ScrollRevealList>
     </section>
   );
 }
