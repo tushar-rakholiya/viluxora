@@ -48,9 +48,23 @@ export const metadata: Metadata = {
     siteName: "Vi.Luxora",
     locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "/vi-luxora-logo.png",
+        alt: "Vi.Luxora — Let your nails do the sparkling",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vi.Luxora – Premium Nail Art",
+    description:
+      "Luxury press-on nails, reusable and lightweight. Vi.Luxora brings salon-level sparkle to your door across India.",
+    images: ["/vi-luxora-logo.png"],
   },
   icons: {
-    icon: [{ url: "/logo-viluxora.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/vi-luxora-logo.png", type: "image/png" }],
+    apple: [{ url: "/vi-luxora-logo.png", type: "image/png" }],
   },
 };
 
