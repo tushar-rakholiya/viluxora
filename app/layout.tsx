@@ -24,6 +24,15 @@ const roboto = Roboto({
 
 const siteUrl = process.env.NEXTAUTH_URL || "https://viluxora.in";
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Vi.Luxora",
+  url: siteUrl,
+  logo: new URL("/vi-luxora-search-brand.png", siteUrl).href,
+  slogan: "Let your nails do the sparkling",
+};
+
 /** Phones, tablets, and desktops — proper scaling on iOS/Android and no desktop “mobile zoom” trap */
 export const viewport: Viewport = {
   width: "device-width",
@@ -50,7 +59,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/vi-luxora-logo.png",
+        url: "/vi-luxora-search-brand.png",
         alt: "Vi.Luxora — Let your nails do the sparkling",
       },
     ],
@@ -60,11 +69,7 @@ export const metadata: Metadata = {
     title: "Vi.Luxora – Premium Nail Art",
     description:
       "Luxury press-on nails, reusable and lightweight. Vi.Luxora brings salon-level sparkle to your door across India.",
-    images: ["/vi-luxora-logo.png"],
-  },
-  icons: {
-    icon: [{ url: "/vi-luxora-logo.png", type: "image/png" }],
-    apple: [{ url: "/vi-luxora-logo.png", type: "image/png" }],
+    images: ["/vi-luxora-search-brand.png"],
   },
 };
 
@@ -79,6 +84,12 @@ export default function RootLayout({
       className={`h-full scroll-smooth antialiased ${inter.variable} ${outfit.variable} ${roboto.variable}`}
     >
       <body className="min-h-full bg-white text-[#111111] antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>
