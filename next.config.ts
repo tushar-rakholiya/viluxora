@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
   },
   /** Browsers still request /favicon.ico by default; route it to our app icon (no default .ico in repo). */
   async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/icon.png" }];
+    return [{ source: "/favicon.ico", destination: "/icon" }];
   },
   images: {
     remotePatterns: [
