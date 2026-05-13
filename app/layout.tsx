@@ -71,6 +71,11 @@ export const metadata: Metadata = {
       "Luxury press-on nails, reusable and lightweight. Vi.Luxora brings salon-level sparkle to your door across India.",
     images: ["/vi-luxora-search-brand.png"],
   },
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+    shortcut: "/icon.png",
+  },
 };
 
 export default function RootLayout({
