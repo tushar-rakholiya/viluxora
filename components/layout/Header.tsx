@@ -319,38 +319,49 @@ export function Header() {
         <div className="mx-auto max-w-7xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2.5" ref={searchWrapRef}>
           {!searchOpen ? (
-            <div className="grid min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-x-6">
-              <Link
-                href="/"
-                className="group col-start-1 row-start-1 flex min-w-0 max-w-[min(52vw,12rem)] shrink-0 items-center self-center sm:max-w-none lg:justify-self-start"
-                aria-label="Vi.Luxora home"
-              >
-                <SiteBrandLogo variant="header" />
-              </Link>
-
-              <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5 sm:gap-2 lg:hidden">
-                {iconCluster}
+            <>
+              <div className="flex w-full min-w-0 items-center gap-2 lg:hidden">
+                <Link
+                  href="/"
+                  className="group flex min-w-0 max-w-[min(46vw,10.5rem)] shrink items-center self-center sm:max-w-[min(52vw,12rem)]"
+                  aria-label="Vi.Luxora home"
+                >
+                  <SiteBrandLogo variant="header" />
+                </Link>
+                <div className="flex min-w-0 flex-1 items-center justify-end gap-0.5 sm:gap-1.5">
+                  {iconCluster}
+                  {authCluster}
+                </div>
               </div>
 
-              <NavDesktop pathname={pathname} className="col-start-2 row-start-1 hidden min-w-0 lg:block lg:justify-self-center" />
-
-              <div className="col-span-2 row-start-2 flex min-w-0 max-w-[100vw] flex-wrap items-center justify-end gap-1 border-t border-[#F0F0F0]/70 pt-2 sm:gap-1.5 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:max-w-none lg:flex-nowrap lg:border-t-0 lg:pt-0">
-                <div className="hidden shrink-0 items-center gap-1 sm:gap-2 lg:flex">{iconCluster}</div>
-                {authCluster}
+              <div className="hidden min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-6 lg:grid">
+                <Link
+                  href="/"
+                  className="group flex min-w-0 max-w-none shrink-0 items-center justify-self-start"
+                  aria-label="Vi.Luxora home"
+                >
+                  <SiteBrandLogo variant="header" />
+                </Link>
+                <NavDesktop pathname={pathname} className="min-w-0 justify-self-center" />
+                <div className="flex min-w-0 flex-wrap items-center justify-end justify-self-end gap-1 sm:gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">{iconCluster}</div>
+                  {authCluster}
+                </div>
               </div>
-            </div>
+            </>
           ) : (
             <div className="grid min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
               <Link
                 href="/"
-                className="group col-start-1 row-start-1 flex min-w-0 max-w-[min(52vw,12rem)] shrink-0 items-center self-center sm:max-w-none lg:justify-self-start"
+                className="group col-start-1 row-start-1 flex min-w-0 max-w-[min(46vw,10.5rem)] shrink items-center self-center sm:max-w-[min(52vw,12rem)] lg:max-w-none lg:justify-self-start"
                 aria-label="Vi.Luxora home"
               >
                 <SiteBrandLogo variant="header" />
               </Link>
 
-              <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5 sm:gap-2 lg:hidden">
+              <div className="col-start-2 row-start-1 flex min-w-0 flex-1 items-center justify-end gap-0.5 sm:gap-1.5 lg:hidden">
                 {iconCluster}
+                {authCluster}
               </div>
 
               <div className="col-span-2 row-start-2 min-w-0 px-0 sm:px-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:min-w-0 lg:px-1">
@@ -391,8 +402,8 @@ export function Header() {
                 </form>
               </div>
 
-              <div className="col-span-2 row-start-3 flex min-w-0 max-w-[100vw] flex-wrap items-center justify-end gap-1 border-t border-[#F0F0F0]/70 pt-2 sm:gap-1.5 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:max-w-none lg:flex-nowrap lg:border-t-0 lg:pt-0">
-                <div className="hidden shrink-0 items-center gap-1 sm:gap-2 lg:flex">{iconCluster}</div>
+              <div className="hidden min-w-0 flex-wrap items-center justify-end gap-1 border-t border-[#F0F0F0]/70 pt-2 sm:gap-1.5 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:flex lg:max-w-none lg:flex-nowrap lg:border-t-0 lg:pt-0">
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">{iconCluster}</div>
                 {authCluster}
               </div>
             </div>
