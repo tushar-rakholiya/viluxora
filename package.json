@@ -37,5 +37,10 @@
     "prisma": "^5.22.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "uuid": "^11.1.0",
+    "serialize-error-cjs": "0.2.0",
+    "node-domexception": "2.0.2"
   }
 }

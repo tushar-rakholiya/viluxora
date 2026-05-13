@@ -28,6 +28,7 @@ export function mergeShapeOptions(extraLabels: string[]): VariantOpt[] {
     const label = raw.trim();
     if (!label) continue;
     const slug = slugify(label);
+    if (!slug) continue;
     if (!map.has(slug)) map.set(slug, { slug, label });
   }
   return Array.from(map.values());
@@ -42,6 +43,7 @@ export function mergeSizeOptions(extraLabels: string[]): VariantOpt[] {
     const label = raw.trim();
     if (!label) continue;
     const slug = slugify(label);
+    if (!slug) continue;
     if (!map.has(slug)) map.set(slug, { slug, label });
   }
   return Array.from(map.values());

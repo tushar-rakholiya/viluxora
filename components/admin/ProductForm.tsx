@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
 import { mergeShapeOptions, mergeSizeOptions } from "@/lib/nail-variants";
 
 type ColorOpt = { _id: string; name: string; slug: string; hex: string; active: boolean };
@@ -61,6 +62,30 @@ function packEnabled(selected: string[], allSlugs: string[]): string[] {
   const ok =
     selected.length === allSlugs.length && allSlugs.every((s) => selected.includes(s));
   return ok ? [] : selected.filter((s) => allSlugs.includes(s));
+}
+
+function formatApiFieldErrors(payload: {
+  error?: unknown;
+  fieldErrors?: Record<string, string[] | undefined>;
+}): string | null {
+  let raw = payload.fieldErrors;
+  if (
+    !raw &&
+    payload.error &&
+    typeof payload.error === "object" &&
+    !Array.isArray(payload.error) &&
+    payload.error !== null
+  ) {
+    const vals = Object.values(payload.error as Record<string, unknown>);
+    if (vals.some((v) => Array.isArray(v))) {
+      raw = payload.error as Record<string, string[] | undefined>;
+    }
+  }
+  if (!raw || typeof raw !== "object") return null;
+  const parts = Object.entries(raw).flatMap(([key, vals]) =>
+    Array.isArray(vals) && vals.length ? [`${key}: ${vals.join(", ")}`] : []
+  );
+  return parts.length > 0 ? parts.join(" ") : null;
 }
 
 export function ProductForm({ productId, initial }: Props) {
@@ -286,10 +311,10 @@ export function ProductForm({ productId, initial }: Props) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const main = mainImageUrl.trim();
-    const hover = hoverImageUrl.trim();
-    const tail = galleryImageUrls.map((s) => s.trim()).filter(Boolean);
-    const images = [main, hover, ...tail].map((s) => s.trim()).filter(Boolean);
+    const main = normalizeAdminImageUrl(mainImageUrl);
+    const hover = normalizeAdminImageUrl(hoverImageUrl);
+    const tail = galleryImageUrls.map((s) => normalizeAdminImageUrl(s)).filter(Boolean);
+    const images = [main, hover, ...tail].filter(Boolean);
 
     const allShapeSlugs = shapeOpts.map((o) => o.slug);
     const allSizeSlugs = sizeOpts.map((o) => o.slug);
@@ -373,25 +398,13 @@ export function ProductForm({ productId, initial }: Props) {
       }
 
       if (!res.ok) {
-        const fe = payload.fieldErrors;
-        if (fe && typeof fe === "object") {
-          const parts = Object.entries(fe).flatMap(([key, vals]) =>
-            Array.isArray(vals) && vals.length ? [`${key}: ${vals.join(", ")}`] : []
-          );
-          setError(
-            parts.length > 0
-              ? parts.join(" ")
-              : typeof payload.error === "string"
-                ? payload.error
-                : `Save failed (${res.status}).`
-          );
-        } else {
-          setError(
-            typeof payload.error === "string"
+        const fromFields = formatApiFieldErrors(payload);
+        setError(
+          fromFields ??
+            (typeof payload.error === "string"
               ? payload.error
-              : `Save failed (${res.status}).`
-          );
-        }
+              : `Save failed (${res.status}).`)
+        );
         return;
       }
 

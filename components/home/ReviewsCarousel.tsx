@@ -10,6 +10,8 @@ const AUTO_ADVANCE_MS = 6000;
 export function ReviewsCarousel({ items }: { items: HomeTestimonialDTO[] }) {
   const reduce = useReducedMotion();
   const [idx, setIdx] = useState(0);
+  /** Bump when user uses arrows so the auto-advance timer restarts (full interval before next slide). */
+  const [timerEpoch, setTimerEpoch] = useState(0);
   const hoverPausedRef = useRef(false);
   const n = items.length;
   const safeN = n > 0 ? n : 1;
@@ -18,22 +20,24 @@ export function ReviewsCarousel({ items }: { items: HomeTestimonialDTO[] }) {
   const prev = useCallback(() => {
     if (n < 2) return;
     setIdx((i) => (i - 1 + n) % n);
+    setTimerEpoch((e) => e + 1);
   }, [n]);
 
   const next = useCallback(() => {
     if (n < 2) return;
     setIdx((i) => (i + 1) % n);
+    setTimerEpoch((e) => e + 1);
   }, [n]);
 
   useEffect(() => {
-    if (n < 2 || reduce) return;
+    if (n < 2) return;
     const id = window.setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       if (hoverPausedRef.current) return;
       setIdx((i) => (i + 1) % n);
     }, AUTO_ADVANCE_MS);
     return () => window.clearInterval(id);
-  }, [n, reduce]);
+  }, [n, timerEpoch]);
 
   if (!t) return null;
 
@@ -42,7 +46,7 @@ export function ReviewsCarousel({ items }: { items: HomeTestimonialDTO[] }) {
   return (
     <section id="reviews" className="scroll-mt-24 py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-semibold text-[#1a1a1a]">
+        <h2 className="vx-roboto-semibold text-center text-3xl text-[#1a1a1a]">
           CUSTOMER REVIEW
         </h2>
 

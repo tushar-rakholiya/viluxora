@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productUpdateSchema } from "@/lib/validators";
+import { normalizeProductPayloadForValidation } from "@/lib/normalize-product-payload";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { slugify } from "@/lib/slug";
 import { productToClient } from "@/lib/serialize";
@@ -39,10 +40,13 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = productUpdateSchema.safeParse(body);
+  const parsed = productUpdateSchema.safeParse(normalizeProductPayloadForValidation(body));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.flatten().fieldErrors },
+      {
+        error: "Validation failed",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      },
       { status: 400 }
     );
   }

@@ -51,8 +51,8 @@ export const productCreateSchema = z.object({
     .array(imageUrl)
     .optional()
     .default([]),
-  description: z.string().max(10000).optional().default(""),
-  category: z.string().max(100).optional().default("Press-On Nails"),
+  description: z.string().max(20000).optional().default(""),
+  category: z.string().max(200).optional().default("Press-On Nails"),
   // Optional in admin UI; server defaults to a high value (inventory not shown in storefront).
   stock: z.number().int().min(0).optional().default(999_999),
   featured: z.boolean().optional().default(false),
@@ -71,7 +71,7 @@ export const productCreateSchema = z.object({
   shippingContent: z.string().max(20000).optional().default(""),
   featureLabels: z.array(z.string()).max(12).optional().default([]),
   prepaidCouponCode: z.string().max(40).optional().default("PREPAID100"),
-  prepaidOfferText: z.string().max(500).optional().default("Save an extra ₹100 on prepaid orders."),
+  prepaidOfferText: z.string().max(2000).optional().default("Save an extra ₹100 on prepaid orders."),
   saleEndsAt: z.string().datetime().optional(),
   longLastingContent: z.string().max(20000).optional().default(""),
   reusableAccordionContent: z.string().max(20000).optional().default(""),

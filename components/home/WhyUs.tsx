@@ -28,7 +28,7 @@ export function WhyUs() {
   return (
     <section className="py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-semibold text-[#2B2B2B] dark:text-white">
+        <h2 className="vx-roboto-semibold text-center text-3xl text-[#2B2B2B] dark:text-white">
           Why Choose Vi.Luxora
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center font-[family-name:var(--font-ui)] text-[15px] leading-relaxed tracking-[0.01em] text-[#A82F60] sm:text-base">
@@ -47,7 +47,7 @@ export function WhyUs() {
                   priority={false}
                 />
               </div>
-              <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#2B2B2B] dark:text-white">
+              <h3 className="vx-roboto-semibold text-xl text-[#2B2B2B] dark:text-white">
                 {c.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#2B2B2B]/75 dark:text-white/75">

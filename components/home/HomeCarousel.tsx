@@ -35,6 +35,12 @@ function Chevron({ dir }: { dir: "l" | "r" }) {
 const arrowBtnClass =
   "absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#F0F0F0] bg-white/95 text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-md transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
 
+/** Time each hero slide stays visible before auto-advancing (ms). */
+const AUTO_ADVANCE_MS = 12_000;
+
+/** Crossfade between stacked slides (seconds) — slightly longer reads smoother than a quick opacity blink. */
+const HERO_CROSSFADE_SEC = 1.15;
+
 export function HomeCarousel({
   slides,
   variant = "boxed",
@@ -47,19 +53,21 @@ export function HomeCarousel({
 }) {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
+  const [timerEpoch, setTimerEpoch] = useState(0);
 
   const go = useCallback(
     (delta: number) => {
       setI((x) => (x + delta + slides.length * 10) % slides.length);
+      setTimerEpoch((e) => e + 1);
     },
     [slides.length]
   );
 
   useEffect(() => {
     if (slides.length < 2) return;
-    const t = setInterval(() => setI((x) => (x + 1) % slides.length), 5500);
+    const t = setInterval(() => setI((x) => (x + 1) % slides.length), AUTO_ADVANCE_MS);
     return () => clearInterval(t);
-  }, [slides.length]);
+  }, [slides.length, timerEpoch]);
 
   if (slides.length === 0) return null;
   const slide = slides[i]!;
@@ -81,15 +89,29 @@ export function HomeCarousel({
     <motion.div
       key={s.src}
       initial={false}
-      animate={{ opacity: active ? 1 : 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0"
+      animate={{
+        opacity: active ? 1 : 0,
+        scale: reduce ? 1 : active ? 1 : 1.06,
+      }}
+      transition={{
+        opacity: {
+          duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
+          ease: [0.33, 0, 0.2, 1],
+        },
+        scale: {
+          duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
+          ease: [0.33, 0, 0.2, 1],
+        },
+      }}
+      className="absolute inset-0 will-change-[opacity,transform]"
       style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
       aria-hidden={!active}
     >
       <motion.div
         className="absolute inset-0"
-        animate={reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }}
+        animate={
+          reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }
+        }
         transition={
           reduce || slides.length > 1
             ? { duration: 0 }
@@ -126,11 +148,14 @@ export function HomeCarousel({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${slide.src}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
+              initial={{ opacity: 0, scale: reduce ? 1 : 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: reduce ? 1 : 1.04 }}
+              transition={{
+                duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
+                ease: [0.33, 0, 0.2, 1],
+              }}
+              className="absolute inset-0 will-change-[opacity,transform]"
             >
               <motion.div
                 className="absolute inset-0"
@@ -266,7 +291,10 @@ export function HomeCarousel({
               key={idx}
               type="button"
               aria-label={`Slide ${idx + 1}`}
-              onClick={() => setI(idx)}
+              onClick={() => {
+                setI(idx);
+                setTimerEpoch((e) => e + 1);
+              }}
               className={`h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx === i
                   ? "w-10 bg-gradient-to-r from-[#FF3E6C] to-[#FF3E6C] shadow-[0_4px_12px_rgba(255,79,160,0.45)]"

@@ -46,11 +46,15 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal as="div" className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#FF3E6C]">Curated picks</p>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
+            <p className="vx-roboto-semibold text-[11px] uppercase tracking-[0.28em] text-[#FF3E6C]">
+              Curated picks
+            </p>
+            <h2 className="vx-roboto-semibold mt-3 text-3xl tracking-tight text-[#111111] sm:text-4xl">
               Best sellers
             </h2>
-            <p className="mt-3 text-[#666666]">Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll.</p>
+            <p className="vx-roboto-semibold mt-3 text-[#666666]">
+              Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll.
+            </p>
           </div>
 
           <div className="flex items-center gap-3">

@@ -25,48 +25,51 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#1a1012] via-[#2B2B2B] to-[#1a1012] text-white">
-      <aside className="hidden w-56 shrink-0 border-r border-white/10 bg-white/5 backdrop-blur-xl md:block">
+    <div
+      data-admin-shell
+      className="flex min-h-screen bg-black text-white antialiased selection:bg-white/20 selection:text-white"
+    >
+      <aside className="hidden w-56 shrink-0 border-r border-white/15 bg-black md:block">
         <div className="p-6">
-          <p className="font-[family-name:var(--font-display)] text-xl font-semibold text-[#F8C8DC]">
+          <p className="font-[family-name:var(--font-display)] text-xl font-semibold text-white">
             Vi.Luxora
           </p>
-          <p className="mt-1 text-xs text-white/50">Admin</p>
+          <p className="mt-1 text-xs text-white/55">Admin</p>
         </div>
         <nav className="flex flex-col gap-1 px-3 pb-8">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-[#B76E79]/25 hover:text-white"
+              className="rounded-xl px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
             >
               {item.label}
             </Link>
           ))}
           <Link
             href="/"
-            className="mt-6 rounded-xl px-3 py-2.5 text-sm text-white/50 hover:text-white"
+            className="mt-6 rounded-xl px-3 py-2.5 text-sm text-white/45 transition hover:bg-white/10 hover:text-white"
           >
             ← Storefront
           </Link>
         </nav>
       </aside>
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="border-b border-white/10 bg-white/5 px-4 py-4 backdrop-blur-lg md:hidden">
-          <p className="font-[family-name:var(--font-display)] text-lg text-[#F8C8DC]">Admin</p>
+      <div className="flex min-h-screen flex-1 flex-col bg-black">
+        <header className="border-b border-white/15 bg-black px-4 py-4 md:hidden">
+          <p className="font-[family-name:var(--font-display)] text-lg text-white">Admin</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-lg bg-[#B76E79]/30 px-3 py-1 text-xs text-white"
+                className="rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-xs text-white hover:bg-white/15"
               >
                 {item.label}
               </Link>
             ))}
           </div>
         </header>
-        <div className="flex-1 p-4 sm:p-8">{children}</div>
+        <div className="flex-1 bg-black p-4 text-white sm:p-8">{children}</div>
       </div>
     </div>
   );

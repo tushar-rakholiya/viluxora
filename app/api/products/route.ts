@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productCreateSchema } from "@/lib/validators";
+import { normalizeProductPayloadForValidation } from "@/lib/normalize-product-payload";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { slugify } from "@/lib/slug";
 import { buildProductWhere, sortOrderFromParam } from "@/lib/prisma-products";
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = productCreateSchema.safeParse(body);
+  const parsed = productCreateSchema.safeParse(normalizeProductPayloadForValidation(body));
   if (!parsed.success) {
     return NextResponse.json(
       {

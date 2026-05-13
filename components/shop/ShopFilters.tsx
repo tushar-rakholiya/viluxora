@@ -113,7 +113,7 @@ export function ShopFilters({
   return (
     <div className="sticky top-24 max-h-[calc(100svh-8rem)] overflow-y-auto pr-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="space-y-4">
-        <p className="px-1 font-[family-name:var(--font-display)] text-4xl font-semibold text-[#2B2B2B]">
+        <p className="vx-roboto-semibold px-1 text-4xl text-[#2B2B2B]">
           Filters
         </p>
 

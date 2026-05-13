@@ -43,8 +43,8 @@ export default function TrackOrderPage() {
   return (
     <div className={`${vxPageShell} py-16`}>
       <div className="mx-auto max-w-3xl px-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">Support</p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#3f3558] sm:text-4xl">
+        <p className="vx-roboto-semibold text-xs uppercase tracking-[0.22em] text-[#7c6aa0]">Support</p>
+        <h1 className="vx-roboto-semibold mt-2 text-3xl text-[#3f3558] sm:text-4xl">
           Track your order or shipment
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#3f3558]/75">

@@ -104,6 +104,34 @@
   --vx-hero-lav-end: #fff3f8;
 }
 
+/* Roboto 600 — paired with `next/font` Roboto on `<html>` so every visitor gets the font */
+.vx-roboto-semibold {
+  font-family: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* Admin routes (`app/admin`): black chrome + White text. GlassPanel defaults to storefront dark text (#111). */
+[data-admin-shell] .vx-glass-saas,
+[data-admin-shell] .vx-glass-strong {
+  color: #ffffff !important;
+}
+
+[data-admin-shell] input::placeholder,
+[data-admin-shell] textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+[data-admin-shell] select {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-admin-shell] select option {
+  color: #111111;
+  background-color: #ffffff;
+}
+
 .vx-soft-header-btn {
   border-radius: 14px;
   background: var(--vx-soft-btn);

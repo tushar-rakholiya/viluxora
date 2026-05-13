@@ -84,9 +84,18 @@ export function PageHeading() {
   const last = parts[parts.length - 1]!;
   const title = labelForSegment(last);
 
+  /** Roboto semibold only where requested (e.g. Shop All, Track Order) — other routes keep display font */
+  const pathOnly = pathname.split("?")[0]!.split("#")[0]!;
+  const robotoPageTitle =
+    pathOnly === "/shop" || pathOnly === "/track-order";
+
   return (
     <div className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-4 pt-0 sm:px-4 lg:px-5">
-      <h1 className="mt-8 text-left font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-[#111111] sm:text-5xl">
+      <h1
+        className={`mt-8 text-left text-4xl tracking-tight text-[#111111] sm:text-5xl ${
+          robotoPageTitle ? "vx-roboto-semibold" : "font-[family-name:var(--font-display)] font-semibold"
+        }`}
+      >
         {title}
       </h1>
     </div>

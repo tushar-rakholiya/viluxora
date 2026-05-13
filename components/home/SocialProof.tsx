@@ -31,17 +31,17 @@ export async function SocialProof() {
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex text-xs font-semibold uppercase tracking-[0.22em] text-[#A82F60] transition hover:text-[#A82F60]"
+              className="vx-roboto-semibold group inline-flex text-xs uppercase tracking-[0.22em] text-[#A82F60] transition hover:text-[#A82F60]"
             >
               <span className="relative">
                 {INSTAGRAM_HANDLE}
                 <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-[#A82F60] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
               </span>
             </a>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
+            <h2 className="vx-roboto-semibold mt-3 text-3xl tracking-tight text-[#111111] sm:text-4xl">
               The Vi.Luxora Edit
             </h2>
-            <p className="mt-3 max-w-xl font-[family-name:var(--font-ui)] text-sm leading-relaxed text-[#666666] sm:text-base">
+            <p className="vx-roboto-semibold mt-3 max-w-xl text-sm leading-relaxed text-[#666666] sm:text-base">
               Curated nail moments from our luxury collection
             </p>
           </div>
