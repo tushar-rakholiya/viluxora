@@ -114,10 +114,10 @@ function HeaderSearchButton({ open, onToggle }: { open: boolean; onToggle: () =>
   );
 }
 
-function NavDesktop({ pathname }: { pathname: string }) {
+function NavDesktop({ pathname, className = "" }: { pathname: string; className?: string }) {
   return (
     <nav
-      className="hidden min-w-0 overflow-x-auto lg:block lg:justify-self-center [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className={`hidden min-w-0 overflow-x-auto lg:block lg:justify-self-center [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
       aria-label="Main"
     >
       <ul className="flex min-w-max items-center justify-center gap-x-3 xl:gap-x-4">
@@ -231,6 +231,76 @@ export function Header() {
   const searchTrimmed = searchQ.trim();
   const liveSearchActive = searchOpen && searchTrimmed.length > 0;
 
+  const iconCluster = (
+    <>
+      <HeaderSearchButton open={searchOpen} onToggle={() => setSearchOpen((v) => !v)} />
+
+      {session?.user ? (
+        <Link href="/profile" className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]" aria-label="Account" title="Account">
+          <IconUser />
+        </Link>
+      ) : (
+        <Link href="/login" className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]" aria-label="Log in" title="Log in">
+          <IconUser />
+        </Link>
+      )}
+
+      <Link href="/wishlist" className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]" aria-label="Wishlist" title="Wishlist">
+        <IconHeart />
+        <WishlistCount />
+      </Link>
+
+      <motion.button
+        type="button"
+        onClick={toggleCart}
+        className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
+        aria-label="Shopping bag"
+        title="Bag"
+        animate={cartPulse && !reduce ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <IconBag />
+        {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
+      </motion.button>
+    </>
+  );
+
+  const authCluster =
+    session?.user ? (
+      <>
+        {session.user.role === "admin" ? (
+          <Link
+            href="/admin"
+            className="inline-flex shrink-0 rounded-full border border-[#FFD6E8] bg-[#FFF3F8] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#FF3E6C] shadow-[0_6px_20px_rgba(255,79,160,0.12)] transition hover:border-[#FF3E6C]/40 hover:bg-white sm:px-2.5 sm:py-2 sm:text-[11px]"
+          >
+            Admin
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="vx-soft-header-btn shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider sm:px-4 sm:py-2 sm:text-[11px]"
+        >
+          Sign out
+        </button>
+      </>
+    ) : (
+      <>
+        <Link
+          href="/login"
+          className="vx-soft-header-btn hidden shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider sm:inline-flex sm:px-4 sm:py-2 sm:text-[11px]"
+        >
+          Login
+        </Link>
+        <Link
+          href="/register"
+          className="vx-soft-header-btn inline-flex shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider sm:px-4 sm:py-2 sm:text-[11px]"
+        >
+          Join
+        </Link>
+      </>
+    );
+
   return (
     <header
       className={`sticky top-0 z-50 transition-[box-shadow,backdrop-filter,background-color] duration-500 ease-out ${
@@ -246,28 +316,44 @@ export function Header() {
         animate={{ paddingTop: navScrolled ? 10 : 12, paddingBottom: navScrolled ? 10 : 12 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2.5" ref={searchWrapRef}>
-          <div
-            className={[
-              "flex min-h-0 items-center gap-2 sm:gap-3",
-              searchOpen
-                ? "lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6"
-                : "lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-x-6",
-            ].join(" ")}
-          >
-            <Link
-              href="/"
-              className="group flex shrink-0 items-center self-center lg:justify-self-start"
-              aria-label="Vi.Luxora home"
-            >
-              <SiteBrandLogo variant="header" />
-            </Link>
+          {!searchOpen ? (
+            <div className="grid min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-x-6">
+              <Link
+                href="/"
+                className="group col-start-1 row-start-1 flex min-w-0 max-w-[min(52vw,12rem)] shrink-0 items-center self-center sm:max-w-none lg:justify-self-start"
+                aria-label="Vi.Luxora home"
+              >
+                <SiteBrandLogo variant="header" />
+              </Link>
 
-            {!searchOpen ? (
-              <NavDesktop pathname={pathname} />
-            ) : (
-              <div className="min-w-0 flex-1 px-1 lg:min-w-0 lg:w-full">
+              <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5 sm:gap-2 lg:hidden">
+                {iconCluster}
+              </div>
+
+              <NavDesktop pathname={pathname} className="col-start-2 row-start-1 hidden min-w-0 lg:block lg:justify-self-center" />
+
+              <div className="col-span-2 row-start-2 flex min-w-0 max-w-[100vw] flex-wrap items-center justify-end gap-1 border-t border-[#F0F0F0]/70 pt-2 sm:gap-1.5 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:max-w-none lg:flex-nowrap lg:border-t-0 lg:pt-0">
+                <div className="hidden shrink-0 items-center gap-1 sm:gap-2 lg:flex">{iconCluster}</div>
+                {authCluster}
+              </div>
+            </div>
+          ) : (
+            <div className="grid min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
+              <Link
+                href="/"
+                className="group col-start-1 row-start-1 flex min-w-0 max-w-[min(52vw,12rem)] shrink-0 items-center self-center sm:max-w-none lg:justify-self-start"
+                aria-label="Vi.Luxora home"
+              >
+                <SiteBrandLogo variant="header" />
+              </Link>
+
+              <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5 sm:gap-2 lg:hidden">
+                {iconCluster}
+              </div>
+
+              <div className="col-span-2 row-start-2 min-w-0 px-0 sm:px-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:min-w-0 lg:px-1">
                 <form
                   onSubmit={onSearchSubmit}
                   className={[
@@ -304,77 +390,13 @@ export function Header() {
                   </button>
                 </form>
               </div>
-            )}
 
-            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5 lg:ml-0 lg:justify-self-end">
-              <HeaderSearchButton open={searchOpen} onToggle={() => setSearchOpen((v) => !v)} />
-
-              {session?.user ? (
-                <Link href="/profile" className="vx-header-icon-btn" aria-label="Account" title="Account">
-                  <IconUser />
-                </Link>
-              ) : (
-                <Link href="/login" className="vx-header-icon-btn" aria-label="Log in" title="Log in">
-                  <IconUser />
-                </Link>
-              )}
-
-              <Link href="/wishlist" className="vx-header-icon-btn" aria-label="Wishlist" title="Wishlist">
-                <IconHeart />
-                <WishlistCount />
-              </Link>
-
-              <motion.button
-                type="button"
-                onClick={toggleCart}
-                className="vx-header-icon-btn"
-                aria-label="Shopping bag"
-                title="Bag"
-                animate={
-                  cartPulse && !reduce ? { scale: [1, 1.12, 1] } : { scale: 1 }
-                }
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <IconBag />
-                {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
-              </motion.button>
-
-              {session?.user ? (
-                <>
-                  {session.user.role === "admin" ? (
-                    <Link
-                      href="/admin"
-                      className="inline-flex rounded-full border border-[#FFD6E8] bg-[#FFF3F8] px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#FF3E6C] shadow-[0_6px_20px_rgba(255,79,160,0.12)] transition hover:border-[#FF3E6C]/40 hover:bg-white sm:px-3 sm:text-[11px]"
-                    >
-                      Admin
-                    </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => void handleSignOut()}
-                    className="vx-soft-header-btn rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider"
-                  >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="vx-soft-header-btn hidden rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider sm:inline-flex"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="inline-flex vx-soft-header-btn rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider"
-                  >
-                    Join
-                  </Link>
-                </>
-              )}
+              <div className="col-span-2 row-start-3 flex min-w-0 max-w-[100vw] flex-wrap items-center justify-end gap-1 border-t border-[#F0F0F0]/70 pt-2 sm:gap-1.5 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:max-w-none lg:flex-nowrap lg:border-t-0 lg:pt-0">
+                <div className="hidden shrink-0 items-center gap-1 sm:gap-2 lg:flex">{iconCluster}</div>
+                {authCluster}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className={searchOpen ? "block" : "hidden"}>
             <LiveSearchResults
@@ -404,14 +426,14 @@ export function Header() {
             </Link>
           </div>
 
-          <MobileNavSheet
-            open={mobileMenuOpen}
-            onClose={() => setMobileMenuOpen(false)}
-            pathname={pathname}
-          />
           </div>
         </div>
       </motion.div>
+      <MobileNavSheet
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        pathname={pathname}
+      />
       <SecondaryOfferBar />
     </header>
   );
