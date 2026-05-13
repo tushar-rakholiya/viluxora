@@ -58,13 +58,13 @@ export async function POST(req: Request) {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       if (e.code === "P2021" || e.code === "P2003") {
         message =
-          "Newsletter signup is not ready on the server yet. Ask your developer to run: npx prisma db push";
+          "The live site database does not have the newsletter table yet. On your PC, set DATABASE_URL to the same value as in Vercel (Production), then run: npx prisma db push";
       }
     } else if (e instanceof Error) {
       const m = e.message.toLowerCase();
       if (m.includes("newsletter") && (m.includes("doesn't exist") || m.includes("does not exist"))) {
         message =
-          "Database table missing for newsletter. Run: npx prisma db push (then redeploy).";
+          "Newsletter table missing on the server database. Use Vercel’s DATABASE_URL locally and run: npx prisma db push";
       }
     }
     return NextResponse.json({ error: message }, { status: 500 });
