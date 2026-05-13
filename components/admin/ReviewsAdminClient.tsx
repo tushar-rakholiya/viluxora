@@ -77,7 +77,7 @@ export function ReviewsAdminClient({ initial }: { initial: Row[] }) {
           Pending: <span className="font-semibold text-white">{pending.length}</span>
         </p>
         <p className="mt-1 text-xs text-white/50">
-          Approve reviews to show them on the product page. Mark as Featured to also appear in home testimonials.
+          Approve to show on the product page and in the home customer review section. Featured sorts those reviews first on the home page.
         </p>
       </div>
 

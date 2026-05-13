@@ -111,10 +111,13 @@
   font-style: normal;
 }
 
-/* Admin routes (`app/admin`): black chrome + White text. GlassPanel defaults to storefront dark text (#111). */
+/* Admin routes (`app/admin`): dark surfaces + light text. `.vx-glass-*` defaults are white glass — override bg/border so contrast stays readable. */
 [data-admin-shell] .vx-glass-saas,
 [data-admin-shell] .vx-glass-strong {
   color: #ffffff !important;
+  background: rgba(22, 22, 26, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 [data-admin-shell] input::placeholder,

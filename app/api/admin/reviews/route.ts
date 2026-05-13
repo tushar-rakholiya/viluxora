@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
 
@@ -54,6 +55,10 @@ export async function PATCH(req: Request) {
     where: { id },
     data,
   });
+
+  if (typeof body.approved === "boolean" || typeof body.featured === "boolean") {
+    revalidatePath("/");
+  }
 
   return NextResponse.json({
     review: {

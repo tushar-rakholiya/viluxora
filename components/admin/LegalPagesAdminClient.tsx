@@ -86,7 +86,7 @@ function EditorBlock({ row }: { row: LegalPageAdminRow }) {
   }
 
   return (
-    <GlassPanel className="border-white/20 bg-white/10 p-6">
+    <GlassPanel className="border-white/15 p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-white">{meta.label}</h2>
         <p className="font-mono text-xs text-white/45">{meta.hint}</p>

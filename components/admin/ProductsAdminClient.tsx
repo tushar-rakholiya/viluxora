@@ -39,8 +39,8 @@ export function ProductsAdminClient({ initial }: { initial: AdminProductRow[] })
   return (
     <div className="mt-8">
       {err ? <p className="mb-4 text-sm text-red-400">{err}</p> : null}
-      <table className="w-full min-w-[720px] text-left text-sm text-white/90">
-        <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/50">
+      <table className="w-full min-w-[720px] text-left text-sm text-white">
+        <thead className="border-b border-white/15 bg-white/[0.07] text-xs uppercase tracking-wide text-white/75">
           <tr>
             <th className="px-4 py-3">Name</th>
             <th className="px-4 py-3">Category</th>
@@ -63,7 +63,7 @@ export function ProductsAdminClient({ initial }: { initial: AdminProductRow[] })
                 <td className="px-4 py-3">{formatInr(p.price)}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap items-center gap-4">
-                    <Link href={`/admin/products/${p._id}`} className="text-[#F8C8DC] hover:underline">
+                    <Link href={`/admin/products/${p._id}`} className="text-pink-300 hover:text-pink-200 hover:underline">
                       Edit
                     </Link>
                     <button

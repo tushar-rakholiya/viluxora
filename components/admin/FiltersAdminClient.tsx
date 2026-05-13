@@ -127,7 +127,7 @@ export function FiltersAdminClient({ initialColors }: { initialColors: AdminColo
     <div className="mt-8 space-y-8">
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
 
-      <GlassPanel className="border-white/20 bg-white/10 p-4">
+      <GlassPanel className="border-white/15 p-4">
         <form onSubmit={addColor} className="flex flex-wrap items-end gap-4">
           <label className="text-sm text-white/80">
             Name

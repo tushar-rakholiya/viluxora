@@ -79,7 +79,7 @@ export default async function AdminProductsPage() {
           ) : null}
         </div>
       ) : (
-        <GlassPanel className="mt-8 overflow-x-auto border-white/20 bg-white/10 p-0">
+        <GlassPanel className="mt-8 overflow-x-auto border-white/15 p-0">
           <ProductsAdminClient initial={list} />
         </GlassPanel>
       )}

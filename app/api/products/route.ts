@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productCreateSchema } from "@/lib/validators";
 import { normalizeProductPayloadForValidation } from "@/lib/normalize-product-payload";
@@ -7,6 +8,7 @@ import { slugify } from "@/lib/slug";
 import { buildProductWhere, sortOrderFromParam } from "@/lib/prisma-products";
 import { productToClient } from "@/lib/serialize";
 import type { Prisma } from "@prisma/client";
+import { notifyNewsletterSubscribersOfNewProduct } from "@/lib/notify-newsletter-subscribers";
 
 export async function GET(req: Request) {
   try {
@@ -118,6 +120,14 @@ export async function POST(req: Request) {
         highlightSalonQuality: data.highlightSalonQuality ?? true,
       },
     });
+
+    after(() =>
+      notifyNewsletterSubscribersOfNewProduct({
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+      }).catch((err) => console.error("[newsletter] product announcement", err)),
+    );
 
     return NextResponse.json({ product: productToClient(product) });
   } catch (e) {

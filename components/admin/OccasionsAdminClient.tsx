@@ -104,7 +104,7 @@ export function OccasionsAdminClient({ initialRows }: { initialRows: AdminOccasi
     <div className="mt-8 space-y-8">
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
 
-      <GlassPanel className="border-white/20 bg-white/10 p-4">
+      <GlassPanel className="border-white/15 p-4">
         <form onSubmit={addRow} className="flex flex-wrap items-end gap-4">
           <label className="text-sm text-white/80">
             Name
@@ -135,7 +135,7 @@ export function OccasionsAdminClient({ initialRows }: { initialRows: AdminOccasi
         </form>
       </GlassPanel>
 
-      <GlassPanel className="border-white/20 bg-white/10 p-4">
+      <GlassPanel className="border-white/15 p-4">
         <p className="text-sm text-white/70">
           Slug is generated from the name (URL-safe). Edit slug in the row if you need a custom value. Tag
           products under{" "}

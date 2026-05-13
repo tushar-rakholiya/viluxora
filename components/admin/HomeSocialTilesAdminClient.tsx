@@ -80,7 +80,7 @@ export function HomeSocialTilesAdminClient({ initial }: { initial: AdminHomeSoci
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
       {ok ? <p className="text-sm text-emerald-300">{ok}</p> : null}
 
-      <GlassPanel className="border-white/20 bg-white/10 p-6">
+      <GlassPanel className="border-white/15 p-6">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold text-white">Edit tiles</h2>
           <button

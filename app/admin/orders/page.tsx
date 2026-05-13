@@ -100,7 +100,7 @@ export default function AdminOrdersPage() {
       </h1>
       {error ? <p className="mt-4 text-amber-300">{error}</p> : null}
 
-      <GlassPanel className="mt-8 overflow-x-auto border-white/20 bg-white/10 p-0">
+      <GlassPanel className="mt-8 overflow-x-auto border-white/15 p-0">
         <table className="w-full min-w-[800px] text-left text-sm text-white/90">
           <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/50">
             <tr>

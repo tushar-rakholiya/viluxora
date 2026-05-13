@@ -50,10 +50,11 @@ export const FALLBACK_HOME_TESTIMONIALS: HomeTestimonialDTO[] = [
 
 export async function getHomeTestimonials(): Promise<HomeTestimonialDTO[]> {
   try {
+    /** Approved reviews appear on the homepage; `featured` boosts sort order (Admin can still pin favourites). */
     const featuredReviews = await prisma.review
       .findMany({
-        where: { approved: true, featured: true },
-        orderBy: [{ createdAt: "desc" }],
+        where: { approved: true },
+        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
         take: 12,
       })
       .catch(() => []);

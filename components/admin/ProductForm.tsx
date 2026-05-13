@@ -448,7 +448,7 @@ export function ProductForm({ productId, initial }: Props) {
     ) : null;
 
   return (
-    <GlassPanel className="border-white/20 bg-white/10 p-6">
+    <GlassPanel className="border-white/15 p-6">
       <p className="mb-4 text-xs leading-relaxed text-white/55">
         Product page content is driven by these fields: gallery URLs (main, hover, then extra hover /
         gallery), variant shapes and sizes, shop filters (category + colours), highlights, accordions,

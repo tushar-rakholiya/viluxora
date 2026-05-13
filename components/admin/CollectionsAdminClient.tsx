@@ -169,7 +169,7 @@ export function CollectionsAdminClient({ initial }: { initial: AdminCollectionRo
     <div className="mt-8 space-y-8">
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
 
-      <GlassPanel className="border-white/20 bg-white/10 p-6">
+      <GlassPanel className="border-white/15 p-6">
         <h2 className="text-lg font-semibold text-white">{editingId ? "Edit collection" : "New collection"}</h2>
         <form onSubmit={add} className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm text-white/80 sm:col-span-2">
@@ -288,7 +288,7 @@ export function CollectionsAdminClient({ initial }: { initial: AdminCollectionRo
             const remote = thumb.startsWith("http");
             const hasHover = Boolean(c.images[1] ?? c.hoverImage);
             return (
-              <GlassPanel key={c._id} className="overflow-hidden border-white/20 bg-white/10">
+              <GlassPanel key={c._id} className="overflow-hidden border-white/15">
                 <div className="relative aspect-square bg-black/30">
                   <Image
                     src={thumb || "/logo-viluxora.svg"}

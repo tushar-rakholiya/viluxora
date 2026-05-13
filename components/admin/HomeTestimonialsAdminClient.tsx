@@ -116,7 +116,7 @@ export function HomeTestimonialsAdminClient({ initial }: { initial: AdminHomeTes
       </p>
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
 
-      <GlassPanel className="border-white/20 bg-white/10 p-6">
+      <GlassPanel className="border-white/15 p-6">
         <h2 className="text-lg font-semibold text-white">{editingId ? "Edit testimonial" : "Add testimonial"}</h2>
         <form onSubmit={add} className="mt-4 grid gap-4">
           <label className="block text-sm text-white/80">
@@ -192,7 +192,7 @@ export function HomeTestimonialsAdminClient({ initial }: { initial: AdminHomeTes
         </form>
       </GlassPanel>
 
-      <GlassPanel className="border-white/20 bg-white/10 p-6">
+      <GlassPanel className="border-white/15 p-6">
         <h2 className="text-lg font-semibold text-white">Current ({rows.length})</h2>
         <ul className="mt-4 space-y-6">
           {rows.map((row) => (
