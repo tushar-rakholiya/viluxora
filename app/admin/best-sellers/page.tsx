@@ -35,10 +35,10 @@ export default async function AdminBestSellersPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-white">
-            Best sellers
+            Best seller
           </h1>
           <p className="mt-2 text-sm text-white/55">
-            Controls the horizontal strip on the public homepage.{" "}
+            Full product list below — tick several products, then Save. They appear on the home page Best seller strip.{" "}
             <Link href="/" className="text-pink-300 underline hover:text-pink-200">
               View site
             </Link>

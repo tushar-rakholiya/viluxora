@@ -54,15 +54,15 @@ export default async function AdminDashboardPage() {
           </Link>
         </GlassPanel>
         <GlassPanel className="border-white/15 p-6 text-white">
-          <p className="text-sm text-white/60">Homepage best sellers</p>
+          <p className="text-sm text-white/60">Best seller (homepage)</p>
           <p className="mt-2 text-sm leading-relaxed text-white/70">
-            Choose which products appear in the storefront “Best sellers” strip.
+            Pick multiple products; they show in the home page Best seller section.
           </p>
           <Link
             href="/admin/best-sellers"
             className="mt-4 inline-block rounded-lg bg-gradient-to-r from-[#B76E79] to-[#c98d96] px-4 py-2 text-sm font-semibold text-white hover:brightness-105"
           >
-            Best sellers →
+            Open Best seller →
           </Link>
         </GlassPanel>
         <GlassPanel className="border-white/15 p-6 text-white">
