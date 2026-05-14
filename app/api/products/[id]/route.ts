@@ -111,12 +111,33 @@ export async function PUT(req: Request, { params }: Params) {
     data.slug = slug;
   }
 
-  const product = await prisma.product.update({
-    where: { id },
-    data,
-  });
+  try {
+    const product = await prisma.product.update({
+      where: { id },
+      data,
+    });
 
-  return NextResponse.json({ product: productToClient(product) });
+    return NextResponse.json({ product: productToClient(product) });
+  } catch (e) {
+    console.error("PUT /api/products/[id]", e);
+    const msg = e instanceof Error ? e.message : String(e);
+    const devHint = process.env.NODE_ENV === "development" ? ` (${msg.slice(0, 400)})` : "";
+    if (/Data too long|value too long|P2000/i.test(msg)) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not save: some text is longer than the database column allows. Run `npx prisma db push` against this DATABASE_URL (or apply your migrations), then try again.",
+        },
+        { status: 500 }
+      );
+    }
+    return NextResponse.json(
+      {
+        error: `Could not update the product. Check that MySQL is running and DATABASE_URL matches your .env / .env.local.${devHint}`,
+      },
+      { status: 500 }
+    );
+  }
 }
 
 export async function DELETE(_req: Request, { params }: Params) {

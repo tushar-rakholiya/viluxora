@@ -8,6 +8,11 @@
 --
 -- Run in phpMyAdmin → SQL → database `viluxora`.
 -- If the table is named `Product` (capital P), replace `product` below.
+--
+-- If `npx prisma db push` fails with CONSTRAINT `product.occasionSlugs` (or any
+-- product JSON column), run from project root instead:
+--   npm run db:repair-product-json
+--   npx prisma db push
 -- =============================================================================
 
 UPDATE `product`
@@ -24,6 +29,13 @@ SET
     AND JSON_VALID(`colorSlugs`)
     AND JSON_TYPE(`colorSlugs`) = 'ARRAY',
     `colorSlugs`,
+    JSON_ARRAY()
+  ),
+  `occasionSlugs` = IF(
+    `occasionSlugs` IS NOT NULL
+    AND JSON_VALID(`occasionSlugs`)
+    AND JSON_TYPE(`occasionSlugs`) = 'ARRAY',
+    `occasionSlugs`,
     JSON_ARRAY()
   ),
   `enabledShapes` = IF(

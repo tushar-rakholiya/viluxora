@@ -2,9 +2,8 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
-import { ScrollReveal, ScrollRevealList } from "@/components/motion/ScrollReveal";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 function ArrowIcon({ dir }: { dir: "left" | "right" }) {
   return (
@@ -21,7 +20,6 @@ function ArrowIcon({ dir }: { dir: "left" | "right" }) {
 }
 
 export function BestSellerScroller({ products }: { products: ProductCardProduct[] }) {
-  const reduce = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const list = useMemo(
@@ -38,7 +36,8 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-bestseller-card]");
     const cardW = card?.offsetWidth ?? 320;
-    el.scrollBy({ left: dir * (cardW + 24), behavior: "smooth" });
+    const gapPx = parseFloat(getComputedStyle(el).columnGap || "0") || 16;
+    el.scrollBy({ left: dir * (cardW + gapPx), behavior: "smooth" });
   }, []);
 
   return (
@@ -87,25 +86,23 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
 
         <div className="mt-12">
           <div className="rounded-[24px] bg-white p-0 sm:p-0">
+            {/*
+              Plain flex strip (no ScrollRevealList): motion wrappers used min-w-0 + flex-shrink,
+              which collapsed cards on top of each other on small screens.
+            */}
             <div
               ref={scrollerRef}
-              className="[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overflow-x-auto scroll-smooth pb-3"
+              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-pl-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 [&::-webkit-scrollbar]:hidden"
             >
-              <ScrollRevealList
-                staggerChildren={reduce ? 0 : 0.1}
-                className="flex snap-x snap-mandatory gap-6"
-                amount={0.08}
-              >
-                {list.map((p) => (
-                  <div
-                    key={p._id}
-                    data-bestseller-card
-                    className="w-[260px] shrink-0 snap-start sm:w-[300px]"
-                  >
-                    <ProductCard product={p} />
-                  </div>
-                ))}
-              </ScrollRevealList>
+              {list.map((p) => (
+                <div
+                  key={p._id}
+                  data-bestseller-card
+                  className="w-[min(82vw,340px)] max-w-[340px] shrink-0 snap-center sm:w-[300px] sm:max-w-none sm:snap-start"
+                >
+                  <ProductCard product={p} />
+                </div>
+              ))}
             </div>
           </div>
         </div>

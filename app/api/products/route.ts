@@ -110,7 +110,9 @@ export async function POST(req: Request) {
         shippingContent: data.shippingContent ?? "",
         featureLabels: (data.featureLabels ?? []) as Prisma.InputJsonValue,
         prepaidCouponCode: data.prepaidCouponCode ?? "PREPAID100",
-        prepaidOfferText: data.prepaidOfferText ?? "",
+        prepaidOfferText:
+          data.prepaidOfferText?.trim() ||
+          "Save an extra ₹100 on prepaid orders.",
         saleEndsAt: data.saleEndsAt ? new Date(data.saleEndsAt) : undefined,
         highlightCod: data.highlightCod ?? true,
         highlightReusableChip: data.highlightReusableChip ?? true,
@@ -132,10 +134,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ product: productToClient(product) });
   } catch (e) {
     console.error("POST /api/products", e);
-    const devHint =
-      process.env.NODE_ENV === "development" && e instanceof Error
-        ? ` (${e.message.slice(0, 400)})`
-        : "";
+    const msg = e instanceof Error ? e.message : String(e);
+    const devHint = process.env.NODE_ENV === "development" ? ` (${msg.slice(0, 400)})` : "";
+    if (/Data too long|value too long|P2000/i.test(msg)) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not save: some text is longer than the database column allows. Run `npx prisma db push` against this DATABASE_URL (or apply your migrations), then try again.",
+        },
+        { status: 500 }
+      );
+    }
     return NextResponse.json(
       {
         error: `Could not save the product. Check that MySQL is running and DATABASE_URL matches your .env / .env.local.${devHint}`,

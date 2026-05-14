@@ -49,12 +49,13 @@ model PasswordResetToken {
 
 model Product {
   id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
+  name        String   @db.VarChar(200)
+  slug        String   @unique @db.VarChar(200)
   price       Float
   images      Json // string[]
-  description String   @default("")
-  category    String   @default("Press-On Nails")
+  // No @default on TEXT — MariaDB / older MySQL reject DEFAULT on TEXT/BLOB.
+  description String   @db.Text
+  category    String   @default("Press-On Nails") @db.VarChar(200)
   stock       Int
   featured    Boolean  @default(false)
   colorSlugs  Json     @default("[]") // string[] — JSON array for filters
@@ -68,11 +69,11 @@ model Product {
   extraSizes      Json   @default("[]") // string[] custom size labels
   saleEndsAt    DateTime?
   relatedProductIds Json @default("[]") // Product ids for "You might also like"
-  careContent      String @default("") // accordion — care
-  faqContent       String @default("") // legacy; accordion "long lasting" falls back here if empty
-  longLastingContent String @default("") // accordion — It Is Long Lasting
-  reusableAccordionContent String @default("") // accordion — Reusable
-  shippingContent  String @default("")
+  careContent      String @db.Text // accordion — care
+  faqContent       String @db.Text // legacy; accordion "long lasting" falls back here if empty
+  longLastingContent String @db.Text // accordion — It Is Long Lasting
+  reusableAccordionContent String @db.Text // accordion — Reusable
+  shippingContent  String @db.Text
   featureLabels    Json   @default("[]") // up to 6 strings; empty uses site defaults
   highlightCod            Boolean @default(true)
   highlightReusableChip   Boolean @default(true)
@@ -81,7 +82,7 @@ model Product {
   highlightFreeDelivery   Boolean @default(true)
   highlightSalonQuality   Boolean @default(true)
   prepaidCouponCode String @default("PREPAID100")
-  prepaidOfferText  String @default("Save an extra ₹100 on prepaid orders.")
+  prepaidOfferText  String @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

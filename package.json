@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "inngest:dev": "npx inngest-cli@latest dev"
+    "inngest:dev": "npx inngest-cli@latest dev",
+    "db:repair-product-json": "node scripts/repair-product-json-for-push.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

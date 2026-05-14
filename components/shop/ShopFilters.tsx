@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 
@@ -74,15 +74,25 @@ export function ShopFilters({
   const [designOpen, setDesignOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
 
-  const parsedMin = Number(current.minPrice);
-  const parsedMax = Number(current.maxPrice);
   const absMin = Math.max(0, Math.floor(priceMin));
   const absMax = Math.max(absMin, Math.ceil(priceMax));
-  const initialMin = Number.isFinite(parsedMin) ? Math.max(absMin, Math.min(parsedMin, absMax)) : absMin;
-  const initialMax = Number.isFinite(parsedMax) ? Math.max(absMin, Math.min(parsedMax, absMax)) : absMax;
+  /** Empty query params must not become `Number("") === 0`, which wrongly clamped max to min (two "99" fields). */
+  const parsedMin = current.minPrice === "" ? NaN : Number(current.minPrice);
+  const parsedMax = current.maxPrice === "" ? NaN : Number(current.maxPrice);
+  const initialMin = Number.isFinite(parsedMin)
+    ? Math.max(absMin, Math.min(parsedMin, absMax))
+    : absMin;
+  const initialMax = Number.isFinite(parsedMax)
+    ? Math.max(absMin, Math.min(parsedMax, absMax))
+    : absMax;
 
   const [minV, setMinV] = useState(initialMin);
   const [maxV, setMaxV] = useState(initialMax);
+
+  useEffect(() => {
+    setMinV(initialMin);
+    setMaxV(initialMax);
+  }, [initialMin, initialMax]);
 
   function syncPrice(nextMin: number, nextMax: number) {
     const m1 = Math.max(absMin, Math.min(nextMin, absMax));
@@ -277,9 +287,11 @@ export function ShopFilters({
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3 sm:pt-2">
-              <div className="flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558] sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2">
-                <span className="text-xs sm:text-sm">₹</span>
+            {/* Mobile: one row (min – max) so the control does not read as two duplicate full-width filters */}
+            <div className="flex items-center gap-2 pt-1 sm:hidden">
+              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558]">
+                <span className="shrink-0 text-[10px] text-[#3f3558]/70">Min</span>
+                <span className="shrink-0 text-xs">₹</span>
                 <input
                   type="number"
                   value={minV}
@@ -287,12 +299,13 @@ export function ShopFilters({
                   max={absMax}
                   onChange={(e) => setMinV(Number(e.target.value || absMin))}
                   onBlur={() => syncPrice(minV, maxV)}
-                  className="w-full min-w-0 bg-transparent text-right text-xs focus:outline-none sm:text-sm"
+                  className="min-w-0 flex-1 bg-transparent text-right text-xs tabular-nums focus:outline-none"
                 />
               </div>
-              <span className="hidden text-center text-sm text-[#3f3558]/70 sm:block">To</span>
-              <div className="flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558] sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2">
-                <span className="text-xs sm:text-sm">₹</span>
+              <span className="shrink-0 text-xs font-medium text-[#3f3558]/45">–</span>
+              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558]">
+                <span className="shrink-0 text-[10px] text-[#3f3558]/70">Max</span>
+                <span className="shrink-0 text-xs">₹</span>
                 <input
                   type="number"
                   value={maxV}
@@ -300,13 +313,41 @@ export function ShopFilters({
                   max={absMax}
                   onChange={(e) => setMaxV(Number(e.target.value || absMax))}
                   onBlur={() => syncPrice(minV, maxV)}
-                  className="w-full min-w-0 bg-transparent text-right text-xs focus:outline-none sm:text-sm"
+                  className="min-w-0 flex-1 bg-transparent text-right text-xs tabular-nums focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2 sm:grid">
+              <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
+                <span className="text-sm">₹</span>
+                <input
+                  type="number"
+                  value={minV}
+                  min={absMin}
+                  max={absMax}
+                  onChange={(e) => setMinV(Number(e.target.value || absMin))}
+                  onBlur={() => syncPrice(minV, maxV)}
+                  className="w-full min-w-0 bg-transparent text-right text-sm focus:outline-none"
+                />
+              </div>
+              <span className="text-center text-sm text-[#3f3558]/70">To</span>
+              <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
+                <span className="text-sm">₹</span>
+                <input
+                  type="number"
+                  value={maxV}
+                  min={absMin}
+                  max={absMax}
+                  onChange={(e) => setMaxV(Number(e.target.value || absMax))}
+                  onBlur={() => syncPrice(minV, maxV)}
+                  className="w-full min-w-0 bg-transparent text-right text-sm focus:outline-none"
                 />
               </div>
             </div>
 
             <p className="text-[9px] leading-snug text-[#3f3558]/45 sm:text-[10px] lg:text-[10px]">
-              Range in inventory: ₹{Math.round(priceMin)} – ₹{Math.round(priceMax)}
+              Inventory range: ₹{absMin} – ₹{absMax}
             </p>
             </div>
           ) : null}
