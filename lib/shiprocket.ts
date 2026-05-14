@@ -64,13 +64,38 @@ export async function shiprocketCreateOrder(
   body: CreateShipmentInput
 ): Promise<{ order_id?: number; shipment_id?: number; awb_code?: string; label_url?: string }> {
   const token = await getToken();
+
+  const payload: Record<string, unknown> = {
+    order_id: body.orderId,
+    order_date: body.orderDate,
+    pickup_location: body.pickupLocation ?? "Primary",
+    billing_customer_name: body.billing_customer_name,
+    billing_last_name: body.billing_last_name,
+    billing_address: body.billing_address,
+    billing_address_2: body.billing_address_2,
+    billing_city: body.billing_city,
+    billing_pincode: body.billing_pincode,
+    billing_state: body.billing_state,
+    billing_country: body.billing_country,
+    billing_email: body.billing_email,
+    billing_phone: body.billing_phone,
+    order_items: body.order_items,
+    payment_method: body.payment_method,
+    sub_total: body.sub_total,
+    length: body.length ?? 20,
+    breadth: body.breadth ?? 15,
+    height: body.height ?? 3,
+    weight: body.weight ?? 0.2,
+    shipping_is_billing: true,
+  };
+
   const res = await fetch("https://apiv2.shiprocket.in/v1/external/orders/create/adhoc", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
   const text = await res.text();
   let json: Record<string, unknown>;
@@ -84,12 +109,46 @@ export async function shiprocketCreateOrder(
       `Shiprocket create order failed: ${res.status} ${json.message || text}`
     );
   }
-  return json as {
-    order_id?: number;
-    shipment_id?: number;
-    awb_code?: string;
-    label_url?: string;
+  return normalizeShiprocketAdhocCreateResponse(json);
+}
+
+/** Shiprocket sometimes nests ids under `payload` / `data` / `order`. */
+export function normalizeShiprocketAdhocCreateResponse(
+  json: Record<string, unknown>
+): { order_id?: number; shipment_id?: number; awb_code?: string; label_url?: string } {
+  const candidates: Record<string, unknown>[] = [json];
+  for (const key of ["payload", "data", "order", "shipment"] as const) {
+    const v = json[key];
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      candidates.push(v as Record<string, unknown>);
+    }
+  }
+
+  let order_id: number | undefined;
+  let shipment_id: number | undefined;
+  let awb_code: string | undefined;
+  let label_url: string | undefined;
+
+  const num = (x: unknown): number | undefined => {
+    if (typeof x === "number" && !Number.isNaN(x)) return x;
+    if (typeof x === "string" && x.trim() !== "" && !Number.isNaN(Number(x))) return Number(x);
+    return undefined;
   };
+  const str = (x: unknown): string | undefined =>
+    typeof x === "string" && x.trim() !== "" ? x.trim() : undefined;
+
+  for (const o of candidates) {
+    order_id ??= num(o.order_id);
+    shipment_id ??= num(o.shipment_id);
+    awb_code ??= str(o.awb_code);
+    label_url ??= str(o.label_url);
+    // Alternate keys seen in older responses
+    order_id ??= num(o.shiprocket_order_id);
+    shipment_id ??= num(o.shipmentId);
+    awb_code ??= str(o.awb);
+  }
+
+  return { order_id, shipment_id, awb_code, label_url };
 }
 
 /** Track shipment by AWB (requires Shiprocket credentials). */

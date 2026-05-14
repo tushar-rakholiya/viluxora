@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { shiprocketCreateOrder } from "@/lib/shiprocket";
 import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
+import { deliverShiprocketBookingEmailOnce } from "@/lib/deliver-shiprocket-booking-email-once";
 
 export async function POST(req: Request) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -119,6 +120,7 @@ export async function POST(req: Request) {
         }
 
         await deliverOrderConfirmationEmailOnce(order.id);
+        await deliverShiprocketBookingEmailOnce(order.id);
       }
     }
   }

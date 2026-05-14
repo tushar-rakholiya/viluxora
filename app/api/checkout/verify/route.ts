@@ -5,6 +5,7 @@ import { verifyRazorpaySignature } from "@/lib/payment-verify";
 import { shiprocketCreateOrder } from "@/lib/shiprocket";
 import { GENERIC_SERVER_ERROR } from "@/lib/api-errors";
 import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
+import { deliverShiprocketBookingEmailOnce } from "@/lib/deliver-shiprocket-booking-email-once";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -121,6 +122,7 @@ export async function POST(req: Request) {
   }
 
   await deliverOrderConfirmationEmailOnce(order.id);
+  await deliverShiprocketBookingEmailOnce(order.id);
 
   return NextResponse.json({ ok: true, orderId: order.id });
 }

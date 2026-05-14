@@ -187,6 +187,8 @@ model Order {
   shiprocketOrderId String?
   /// Set when the paid-order confirmation email was sent (dedupe verify vs webhook).
   confirmationEmailSentAt DateTime?
+  /// Set when the Shiprocket / tracking notice email was sent (dedupe; may match confirmation if that email already included SR).
+  shiprocketBookingEmailSentAt DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
