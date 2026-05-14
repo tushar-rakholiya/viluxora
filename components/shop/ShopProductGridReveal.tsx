@@ -10,7 +10,7 @@ export function ShopProductGridReveal({
   products,
   layout,
   cols,
-  staggerChildren = 0.1,
+  staggerChildren = 0.05,
 }: {
   products: ProductCardProduct[];
   layout: LayoutMode;
@@ -19,9 +19,11 @@ export function ShopProductGridReveal({
   staggerChildren?: number;
 }) {
   const gridClass = layout === "list" ? "flex flex-col gap-8" : shopGridClass(layout, cols);
+  /** New server results after filter/sort changes must remount reveal — otherwise `whileInView` + `once` can leave cards stuck at opacity 0. */
+  const gridKey = products.map((p) => String(p._id)).join("|");
 
   return (
-    <ScrollRevealList staggerChildren={staggerChildren} className={gridClass}>
+    <ScrollRevealList key={gridKey} staggerChildren={staggerChildren} className={gridClass}>
       {products.map((p) => (
         <div key={p._id} className={layout === "list" ? "w-full" : "min-w-0"}>
           <ProductCard product={p} variant={layout === "list" ? "list" : "grid"} />

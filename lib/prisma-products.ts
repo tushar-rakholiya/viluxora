@@ -80,29 +80,32 @@ export async function buildProductWhere(
 
   const multi =
     params.colors?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
-  if (multi.length > 0) {
-    const ids = await productIdsMatchingColors(multi);
-    if (ids === null) {
-      /* invalid slugs after sanitization — ignore color filter */
-    } else if (ids.length === 0) {
+
+  const [colorIds, occasionIds] = await Promise.all([
+    (async (): Promise<string[] | null | "skip"> => {
+      if (multi.length > 0) return productIdsMatchingColors(multi);
+      if (params.color?.trim()) return productIdsMatchingColors([params.color.trim()]);
+      return "skip";
+    })(),
+    (async (): Promise<string[] | null | "skip"> => {
+      const occasion = params.occasion?.trim();
+      if (!occasion) return "skip";
+      return productIdsMatchingOccasionSlugs([occasion]);
+    })(),
+  ]);
+
+  if (colorIds !== "skip") {
+    if (colorIds === null) {
+      /* invalid slugs — ignore color filter */
+    } else if (colorIds.length === 0) {
       idScope = { kind: "none" };
     } else {
-      idScope = { kind: "set", ids: ids };
-    }
-  } else if (params.color?.trim()) {
-    const ids = await productIdsMatchingColors([params.color.trim()]);
-    if (ids === null) {
-      /* ignore */
-    } else if (ids.length === 0) {
-      idScope = { kind: "none" };
-    } else {
-      idScope = { kind: "set", ids: ids };
+      idScope = { kind: "set", ids: colorIds };
     }
   }
 
-  const occasion = params.occasion?.trim();
-  if (occasion) {
-    const ids = await productIdsMatchingOccasionSlugs([occasion]);
+  if (occasionIds !== "skip") {
+    const ids = occasionIds;
     if (ids === null) {
       /* invalid occasion slug — ignore */
     } else if (ids.length === 0) {
