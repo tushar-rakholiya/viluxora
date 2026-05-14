@@ -69,9 +69,12 @@ const hoverActionShow =
 export function ProductCard({
   product,
   variant = "grid",
+  disableHoverMotion = false,
 }: {
   product: ProductCardProduct;
   variant?: "grid" | "list" | "wishlist";
+  /** Use in horizontal carousels so hover lift does not stack over the next slide on mobile */
+  disableHoverMotion?: boolean;
 }) {
   const productHref = `/product/${encodeURIComponent(product.slug)}`;
   const { data: session } = useSession();
@@ -270,7 +273,7 @@ export function ProductCard({
   return (
     <motion.div
       initial={false}
-      whileHover={reduce ? undefined : { y: PRODUCT_CARD.hoverLift }}
+      whileHover={reduce || disableHoverMotion ? undefined : { y: PRODUCT_CARD.hoverLift }}
       transition={{
         type: "tween",
         duration: PRODUCT_CARD.hoverDuration,

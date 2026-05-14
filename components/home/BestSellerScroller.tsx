@@ -34,10 +34,18 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
   const scrollByCards = useCallback((dir: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>("[data-bestseller-card]");
-    const cardW = card?.offsetWidth ?? 320;
-    const gapPx = parseFloat(getComputedStyle(el).columnGap || "0") || 16;
-    el.scrollBy({ left: dir * (cardW + gapPx), behavior: "smooth" });
+    const narrow = typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
+    let delta: number;
+    if (narrow) {
+      // One product per “page” on mobile — slide width matches scroller client width
+      delta = el.clientWidth;
+    } else {
+      const card = el.querySelector<HTMLElement>("[data-bestseller-card]");
+      const cardW = card?.offsetWidth ?? 300;
+      const gapPx = parseFloat(getComputedStyle(el).columnGap || "0") || 24;
+      delta = cardW + gapPx;
+    }
+    el.scrollBy({ left: dir * delta, behavior: "smooth" });
   }, []);
 
   return (
@@ -53,7 +61,7 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
             </h2>
             <p className="vx-roboto-semibold mt-3 text-[#666666]">
               {list.length > 0
-                ? "Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll."
+                ? "On your phone: one set at a time — swipe or use the arrows to move to the next."
                 : "Browse the full shop — curated highlights will appear here when your team selects them."}
             </p>
           </div>
@@ -98,10 +106,10 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
             */}
             <div
               ref={scrollerRef}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-pl-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory touch-pan-x gap-0 overflow-x-auto scroll-smooth scroll-pl-4 scroll-pr-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 sm:scroll-pr-0 [&::-webkit-scrollbar]:hidden"
             >
               {list.length === 0 ? (
-                <div className="w-full max-w-xl shrink-0 rounded-2xl border border-[#F0F0F0] bg-[#fafafa] px-6 py-10 text-center sm:px-10">
+                <div className="w-full min-w-full max-w-xl shrink-0 snap-center rounded-2xl border border-[#F0F0F0] bg-[#fafafa] px-6 py-10 text-center sm:min-w-0 sm:px-10">
                   <p className="vx-roboto-semibold text-sm leading-relaxed text-[#666666]">
                     Best sellers are being curated. Explore every design in the shop.
                   </p>
@@ -111,9 +119,11 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
                   <div
                     key={p._id}
                     data-bestseller-card
-                    className="w-[min(82vw,340px)] max-w-[340px] shrink-0 snap-center sm:w-[300px] sm:max-w-none sm:snap-start"
+                    className="relative isolate min-w-full shrink-0 snap-center snap-always px-3 sm:min-w-0 sm:w-[300px] sm:max-w-none sm:snap-start sm:snap-normal sm:px-0"
                   >
-                    <ProductCard product={p} />
+                    <div className="mx-auto w-full max-w-[400px] sm:max-w-none">
+                      <ProductCard product={p} disableHoverMotion />
+                    </div>
                   </div>
                 ))
               )}
