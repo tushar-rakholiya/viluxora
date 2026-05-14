@@ -73,7 +73,8 @@ export async function PUT(req: Request) {
           ]
         : []),
     ]);
-    revalidatePath("/");
+    revalidatePath("/", "page");
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true, count: productIds.length });
   } catch (e) {
     console.error("[admin/best-sellers PUT]", e);

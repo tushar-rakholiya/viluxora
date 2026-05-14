@@ -47,6 +47,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {item.label}
             </Link>
           ))}
+          {process.env.VERCEL_GIT_COMMIT_SHA ? (
+            <p className="mt-2 px-3 font-mono text-[10px] leading-tight text-white/35" title="Current deployment commit">
+              Build {process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)}
+            </p>
+          ) : null}
           <Link
             href="/"
             className="mt-6 rounded-xl px-3 py-2.5 text-sm text-white/45 transition hover:bg-white/10 hover:text-white"

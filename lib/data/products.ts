@@ -1,5 +1,6 @@
+import { unstable_noStore } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { productToClient } from "@/lib/serialize";
+import { productToClient, type ClientProduct } from "@/lib/serialize";
 
 export async function getFeaturedProducts(limit = 8) {
   try {
@@ -23,14 +24,26 @@ export async function getFeaturedProducts(limit = 8) {
 }
 
 /** Homepage “Best sellers” strip — only products ticked in Admin → Best sellers (home). */
-export async function getHomeBestSellerProducts(limit = 24) {
+export async function getHomeBestSellerProducts(limit = 24): Promise<ClientProduct[]> {
+  unstable_noStore();
   try {
-    const rows = await prisma.product.findMany({
+    const idRows = await prisma.product.findMany({
       where: { bestSeller: true },
       orderBy: { updatedAt: "desc" },
       take: limit,
+      select: { id: true },
     });
-    return rows.map(productToClient);
+
+    const out: ClientProduct[] = [];
+    for (const { id } of idRows) {
+      try {
+        const p = await prisma.product.findUnique({ where: { id } });
+        if (p) out.push(productToClient(p));
+      } catch {
+        // One bad JSON row used to fail the whole findMany; skip unreadable rows.
+      }
+    }
+    return out;
   } catch {
     return [];
   }

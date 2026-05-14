@@ -9,7 +9,7 @@ import { getHomeBestSellerProducts } from "@/lib/data/products";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
 import { clientProductToCard } from "@/lib/product-card-map";
 
-/** Cache homepage data briefly — faster repeat loads; best sellers refresh within 2 min. */
+/** ISR for the route shell; best-seller rows use `unstable_noStore` in `getHomeBestSellerProducts` so picks stay fresh. */
 export const revalidate = 120;
 
 function mapProducts(docs: Awaited<ReturnType<typeof getHomeBestSellerProducts>>): ProductCardProduct[] {
