@@ -18,7 +18,8 @@ export function ShopSort({ currentSort }: { currentSort: string }) {
           const v = e.target.value;
           if (v) next.set("sort", v);
           else next.delete("sort");
-          router.push(`${pathname}?${next.toString()}`, { scroll: false });
+          const qs = next.toString();
+          router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
         }}
         className="rounded-xl border border-white/55 bg-white/45 px-3 py-2 text-sm text-[#3f3558] shadow-sm backdrop-blur-md focus:border-[#FF3E6C]/30 focus:outline-none focus:ring-2 focus:ring-[#FF3E6C]/10"
       >

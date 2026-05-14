@@ -64,7 +64,8 @@ export function ShopFilters({
         else next.set(k, v);
       });
       if (forcedCategory) next.set("category", forcedCategory);
-      router.push(`${pathname}?${next.toString()}`, { scroll: false });
+      const qs = next.toString();
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [router, pathname, sp, forcedCategory]
   );

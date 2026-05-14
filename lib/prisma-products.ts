@@ -58,6 +58,10 @@ export type ShopParams = {
   featured?: string | null;
 };
 
+type IdRestriction =
+  | { kind: "none" }
+  | { kind: "set"; ids: string[] };
+
 export async function buildProductWhere(
   params: ShopParams
 ): Promise<Prisma.ProductWhereInput> {
@@ -71,32 +75,52 @@ export async function buildProductWhere(
     and.push({ featured: true });
   }
 
+  /** `null` from matchers = invalid / nothing to query — skip (do not treat as “no products”). */
+  let idScope: IdRestriction | undefined;
+
   const multi =
     params.colors?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
   if (multi.length > 0) {
     const ids = await productIdsMatchingColors(multi);
-    if (ids && ids.length > 0) {
-      and.push({ id: { in: ids } });
+    if (ids === null) {
+      /* invalid slugs after sanitization — ignore color filter */
+    } else if (ids.length === 0) {
+      idScope = { kind: "none" };
     } else {
-      and.push({ id: { in: [] } });
+      idScope = { kind: "set", ids: ids };
     }
   } else if (params.color?.trim()) {
     const ids = await productIdsMatchingColors([params.color.trim()]);
-    if (ids && ids.length > 0) {
-      and.push({ id: { in: ids } });
+    if (ids === null) {
+      /* ignore */
+    } else if (ids.length === 0) {
+      idScope = { kind: "none" };
     } else {
-      and.push({ id: { in: [] } });
+      idScope = { kind: "set", ids: ids };
     }
   }
 
   const occasion = params.occasion?.trim();
   if (occasion) {
     const ids = await productIdsMatchingOccasionSlugs([occasion]);
-    if (ids && ids.length > 0) {
-      and.push({ id: { in: ids } });
+    if (ids === null) {
+      /* invalid occasion slug — ignore */
+    } else if (ids.length === 0) {
+      idScope = { kind: "none" };
+    } else if (idScope?.kind === "none") {
+      /* already impossible */
+    } else if (idScope?.kind === "set") {
+      const next = idScope.ids.filter((id) => ids.includes(id));
+      idScope = next.length === 0 ? { kind: "none" } : { kind: "set", ids: next };
     } else {
-      and.push({ id: { in: [] } });
+      idScope = { kind: "set", ids };
     }
+  }
+
+  if (idScope?.kind === "none") {
+    and.push({ id: { in: [] } });
+  } else if (idScope?.kind === "set" && idScope.ids.length > 0) {
+    and.push({ id: { in: idScope.ids } });
   }
 
   const design = params.design?.trim();
@@ -115,8 +139,13 @@ export async function buildProductWhere(
     });
   }
 
-  const min = params.minPrice ? Number(params.minPrice) : NaN;
-  const max = params.maxPrice ? Number(params.maxPrice) : NaN;
+  let min = params.minPrice ? Number(params.minPrice) : NaN;
+  let max = params.maxPrice ? Number(params.maxPrice) : NaN;
+  if (!Number.isNaN(min) && !Number.isNaN(max) && min > max) {
+    const t = min;
+    min = max;
+    max = t;
+  }
   if (!Number.isNaN(min) || !Number.isNaN(max)) {
     const price: Prisma.FloatFilter = {};
     if (!Number.isNaN(min) && min >= 0) price.gte = min;
