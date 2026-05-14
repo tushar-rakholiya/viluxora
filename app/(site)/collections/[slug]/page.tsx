@@ -47,49 +47,61 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
   });
 
   const collectionIds = (collection?.products ?? []).map((cp) => cp.productId);
-  const sidebar = await getCollectionFilterSidebarData(collectionIds);
 
   let products: ProductCardProduct[] = [];
   let dbError = false;
   let dbErrorDetail: string | null = null;
+  let sidebar: Awaited<ReturnType<typeof getCollectionFilterSidebarData>> = {
+    colors: [],
+    occasions: [],
+    nailDesigns: [],
+    priceMin: 99,
+    priceMax: 9999,
+  };
 
   try {
-    const baseWhere = await buildProductWhere({
-      category: undefined,
-      q: sp.q,
-      color: sp.color,
-      colors: sp.colors,
-      occasion: sp.occasion,
-      design: sp.design,
-      minPrice: sp.minPrice,
-      maxPrice: sp.maxPrice,
-      featured: undefined,
-    } satisfies ShopParams);
+    const [sidebarResult, productsResult] = await Promise.all([
+      getCollectionFilterSidebarData(collectionIds),
+      (async (): Promise<ProductCardProduct[]> => {
+        if (collectionIds.length === 0) return [];
 
-    const andValue = baseWhere.AND;
-    const andArray = Array.isArray(andValue) ? andValue : andValue ? [andValue] : [];
+        const baseWhere = await buildProductWhere({
+          category: undefined,
+          q: sp.q,
+          color: sp.color,
+          colors: sp.colors,
+          occasion: sp.occasion,
+          design: sp.design,
+          minPrice: sp.minPrice,
+          maxPrice: sp.maxPrice,
+          featured: undefined,
+        } satisfies ShopParams);
 
-    const where =
-      collectionIds.length === 0
-        ? { id: { in: [] as string[] } }
-        : andArray.length
-          ? { ...baseWhere, AND: [...andArray, { id: { in: collectionIds } }] }
-          : Object.keys(baseWhere).length
-            ? { AND: [baseWhere, { id: { in: collectionIds } }] }
-            : { id: { in: collectionIds } };
+        const andValue = baseWhere.AND;
+        const andArray = Array.isArray(andValue) ? andValue : andValue ? [andValue] : [];
 
-    const orderBy = sortOrderFromParam(sp.sort);
-    const raw = await prisma.product.findMany({ where, orderBy: sp.sort ? orderBy : undefined });
+        const where =
+          andArray.length
+            ? { ...baseWhere, AND: [...andArray, { id: { in: collectionIds } }] }
+            : Object.keys(baseWhere).length
+              ? { AND: [baseWhere, { id: { in: collectionIds } }] }
+              : { id: { in: collectionIds } };
 
-    if (sp.sort) {
-      products = raw.map((p) => toCard(productToClient(p)));
-    } else {
-      const index = new Map(collectionIds.map((id, i) => [id, i] as const));
-      products = raw
-        .slice()
-        .sort((a, b) => (index.get(a.id) ?? 0) - (index.get(b.id) ?? 0))
-        .map((p) => toCard(productToClient(p)));
-    }
+        const orderBy = sortOrderFromParam(sp.sort);
+        const raw = await prisma.product.findMany({ where, orderBy: sp.sort ? orderBy : undefined });
+
+        if (sp.sort) {
+          return raw.map((p) => toCard(productToClient(p)));
+        }
+        const index = new Map(collectionIds.map((id, i) => [id, i] as const));
+        return raw
+          .slice()
+          .sort((a, b) => (index.get(a.id) ?? 0) - (index.get(b.id) ?? 0))
+          .map((p) => toCard(productToClient(p)));
+      })(),
+    ]);
+    sidebar = sidebarResult;
+    products = productsResult;
   } catch (e) {
     dbError = true;
     if (process.env.NODE_ENV === "development") {

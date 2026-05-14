@@ -4,6 +4,7 @@ import { razorpayVerifySchema } from "@/lib/validators";
 import { verifyRazorpaySignature } from "@/lib/payment-verify";
 import { shiprocketCreateOrder } from "@/lib/shiprocket";
 import { GENERIC_SERVER_ERROR } from "@/lib/api-errors";
+import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -118,6 +119,8 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("Shiprocket error (order still paid):", e);
   }
+
+  await deliverOrderConfirmationEmailOnce(order.id);
 
   return NextResponse.json({ ok: true, orderId: order.id });
 }

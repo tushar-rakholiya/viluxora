@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { shiprocketCreateOrder } from "@/lib/shiprocket";
+import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
 
 export async function POST(req: Request) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -116,6 +117,8 @@ export async function POST(req: Request) {
         } catch (e) {
           console.error("Shiprocket webhook flow error:", e);
         }
+
+        await deliverOrderConfirmationEmailOnce(order.id);
       }
     }
   }

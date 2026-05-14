@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 
@@ -41,6 +41,7 @@ export function ShopFilters({
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const current = useMemo(() => {
     return {
@@ -58,16 +59,18 @@ export function ShopFilters({
 
   const push = useCallback(
     (updates: Record<string, string | undefined>) => {
-      const next = stripShopViewSearchParams(sp.toString());
-      Object.entries(updates).forEach(([k, v]) => {
-        if (v === undefined || v === "") next.delete(k);
-        else next.set(k, v);
+      startTransition(() => {
+        const next = stripShopViewSearchParams(sp.toString());
+        Object.entries(updates).forEach(([k, v]) => {
+          if (v === undefined || v === "") next.delete(k);
+          else next.set(k, v);
+        });
+        if (forcedCategory) next.set("category", forcedCategory);
+        const qs = next.toString();
+        router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
       });
-      if (forcedCategory) next.set("category", forcedCategory);
-      const qs = next.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [router, pathname, sp, forcedCategory]
+    [router, pathname, sp, forcedCategory, startTransition]
   );
 
   const [colorOpen, setColorOpen] = useState(true);
@@ -122,11 +125,21 @@ export function ShopFilters({
   }
 
   return (
-    <div className="sticky top-16 max-h-[calc(100svh-5.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden">
+    <div
+      className={`sticky top-16 max-h-[calc(100svh-5.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`}
+    >
       <div className="space-y-2 sm:space-y-3 lg:space-y-4">
         <p className="vx-roboto-semibold px-0.5 text-base leading-tight text-[#2B2B2B] sm:text-lg lg:px-1 lg:text-4xl">
           Filters
         </p>
+        {isPending ? (
+          <p
+            className="vx-roboto-semibold px-0.5 pb-1 text-[10px] uppercase tracking-[0.2em] text-[#FF3E6C] sm:text-[11px]"
+            aria-live="polite"
+          >
+            Updating results…
+          </p>
+        ) : null}
 
         <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
           <button
@@ -358,9 +371,13 @@ export function ShopFilters({
           type="button"
           onClick={() => {
             if (forcedCategory) {
-              router.push(`${pathname}?category=${encodeURIComponent(forcedCategory)}`);
+              startTransition(() => {
+                router.push(`${pathname}?category=${encodeURIComponent(forcedCategory)}`);
+              });
             } else {
-              router.push(pathname);
+              startTransition(() => {
+                router.push(pathname);
+              });
             }
           }}
           className="w-full rounded-lg border border-black/10 bg-white py-2 text-xs font-medium text-[#5b5470] transition hover:bg-black/[0.03] sm:rounded-xl sm:py-2.5 sm:text-sm"

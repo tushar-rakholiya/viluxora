@@ -185,6 +185,8 @@ model Order {
   shippingId        String?
   trackingUrl       String?
   shiprocketOrderId String?
+  /// Set when the paid-order confirmation email was sent (dedupe verify vs webhook).
+  confirmationEmailSentAt DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

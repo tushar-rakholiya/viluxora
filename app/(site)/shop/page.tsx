@@ -37,23 +37,36 @@ export default async function ShopPage({
   let products: ProductCardProduct[] = [];
   let dbError = false;
   let dbErrorDetail: string | null = null;
-  const sidebar = await getShopFilterSidebarData();
+  let sidebar: Awaited<ReturnType<typeof getShopFilterSidebarData>> = {
+    colors: [],
+    occasions: [],
+    nailDesigns: [],
+    priceMin: 99,
+    priceMax: 9999,
+  };
 
   try {
-    const where = await buildProductWhere({
-      category: sp.category,
-      q: sp.q,
-      color: sp.color,
-      colors: sp.colors,
-      occasion: sp.occasion,
-      design: sp.design,
-      minPrice: sp.minPrice,
-      maxPrice: sp.maxPrice,
-      featured: undefined,
-    } satisfies ShopParams);
-    const orderBy = sortOrderFromParam(sp.sort);
-    const raw = await prisma.product.findMany({ where, orderBy });
-    products = raw.map((p) => toCard(productToClient(p)));
+    const [sidebarResult, productsResult] = await Promise.all([
+      getShopFilterSidebarData(),
+      (async () => {
+        const where = await buildProductWhere({
+          category: sp.category,
+          q: sp.q,
+          color: sp.color,
+          colors: sp.colors,
+          occasion: sp.occasion,
+          design: sp.design,
+          minPrice: sp.minPrice,
+          maxPrice: sp.maxPrice,
+          featured: undefined,
+        } satisfies ShopParams);
+        const orderBy = sortOrderFromParam(sp.sort);
+        const raw = await prisma.product.findMany({ where, orderBy });
+        return raw.map((p) => toCard(productToClient(p)));
+      })(),
+    ]);
+    sidebar = sidebarResult;
+    products = productsResult;
   } catch (e) {
     dbError = true;
     if (process.env.NODE_ENV === "development") {
