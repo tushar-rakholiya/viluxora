@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { formatInr } from "@/lib/format";
+import { getResendApiKey } from "@/lib/resend-key";
 
 type SendResult = { ok: true } | { ok: false; reason: "missing_key" | "api_error"; detail?: string };
 
@@ -14,7 +15,7 @@ async function deliverEmail(
   opts?: { from?: string },
 ): Promise<SendResult> {
   try {
-    const resendKey = process.env.RESEND_API_KEY?.trim();
+    const resendKey = getResendApiKey();
     if (resendKey) {
       const from =
         opts?.from?.trim() ||

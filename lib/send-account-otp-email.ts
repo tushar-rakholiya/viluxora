@@ -1,3 +1,5 @@
+import { getResendApiKey } from "@/lib/resend-key";
+
 export type AccountOtpReason = "forgot" | "locked";
 
 /**
@@ -8,7 +10,7 @@ export async function sendAccountOtpEmail(
   code: string,
   reason: AccountOtpReason
 ): Promise<{ ok: true } | { ok: false; reason: "missing_key" | "api_error"; detail?: string }> {
-  const key = process.env.RESEND_API_KEY?.trim();
+  const key = getResendApiKey();
   const from =
     process.env.EMAIL_FROM?.trim() ||
     process.env.RESEND_FROM?.trim() ||
@@ -69,8 +71,12 @@ export async function sendAccountOtpEmail(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    return { ok: false, reason: "api_error", detail: text.slice(0, 200) };
+    const body = await res.text().catch(() => "");
+    return {
+      ok: false,
+      reason: "api_error",
+      detail: `${res.status} ${body}`.slice(0, 500),
+    };
   }
   return { ok: true };
 }
