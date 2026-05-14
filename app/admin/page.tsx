@@ -49,9 +49,17 @@ export default async function AdminDashboardPage() {
         <GlassPanel className="border-white/15 p-6 text-white">
           <p className="text-sm text-white/60">Products</p>
           <p className="mt-2 text-3xl font-semibold text-white">{productCount}</p>
-          <Link href="/admin/products" className="mt-3 inline-block text-sm text-pink-300 hover:text-pink-200 hover:underline">
-            Manage →
-          </Link>
+          <div className="mt-3 flex flex-col gap-2 text-sm">
+            <Link href="/admin/products" className="inline-block text-pink-300 hover:text-pink-200 hover:underline">
+              Manage →
+            </Link>
+            <Link
+              href="/admin/best-sellers"
+              className="inline-block text-white/80 underline decoration-pink-400/60 underline-offset-2 hover:text-pink-200"
+            >
+              Best seller (home page) →
+            </Link>
+          </div>
         </GlassPanel>
         <GlassPanel className="border-white/15 p-6 text-white">
           <p className="text-sm text-white/60">Best seller (homepage)</p>
@@ -76,6 +84,20 @@ export default async function AdminDashboardPage() {
           <p className="text-sm text-white/60">Revenue (paid)</p>
           <p className="mt-2 text-3xl font-semibold text-white">{formatInr(revenue)}</p>
         </GlassPanel>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-[#FF3E6C]/35 bg-[#FF3E6C]/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm leading-relaxed text-white/90">
+          <span className="font-semibold text-white">Best seller</span> — tick products to show in the{" "}
+          <span className="text-white/80">home page</span> carousel. (Also in the left menu under{" "}
+          <span className="text-white/80">Products</span>.)
+        </p>
+        <Link
+          href="/admin/best-sellers"
+          className="shrink-0 rounded-xl bg-gradient-to-r from-[#B76E79] to-[#c98d96] px-5 py-2.5 text-center text-sm font-semibold text-white hover:brightness-105"
+        >
+          Open Best seller
+        </Link>
       </div>
     </div>
   );
