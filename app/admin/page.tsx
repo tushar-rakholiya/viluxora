@@ -45,12 +45,24 @@ export default async function AdminDashboardPage() {
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-3">
+      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <GlassPanel className="border-white/15 p-6 text-white">
           <p className="text-sm text-white/60">Products</p>
           <p className="mt-2 text-3xl font-semibold text-white">{productCount}</p>
           <Link href="/admin/products" className="mt-3 inline-block text-sm text-pink-300 hover:text-pink-200 hover:underline">
             Manage →
+          </Link>
+        </GlassPanel>
+        <GlassPanel className="border-white/15 p-6 text-white">
+          <p className="text-sm text-white/60">Homepage best sellers</p>
+          <p className="mt-2 text-sm leading-relaxed text-white/70">
+            Choose which products appear in the storefront “Best sellers” strip.
+          </p>
+          <Link
+            href="/admin/best-sellers"
+            className="mt-4 inline-block rounded-lg bg-gradient-to-r from-[#B76E79] to-[#c98d96] px-4 py-2 text-sm font-semibold text-white hover:brightness-105"
+          >
+            Best sellers →
           </Link>
         </GlassPanel>
         <GlassPanel className="border-white/15 p-6 text-white">

@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth-helpers";
 const nav = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
-  { href: "/admin/best-sellers", label: "Best sellers (home)" },
+  { href: "/admin/best-sellers", label: "Best sellers" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/filters", label: "Colour filters" },
   { href: "/admin/occasions", label: "Occasion filters" },
