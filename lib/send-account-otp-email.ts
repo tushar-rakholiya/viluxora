@@ -1,4 +1,4 @@
-import { getResendApiKey } from "@/lib/resend-key";
+import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
 
 export type AccountOtpReason = "forgot" | "locked";
 
@@ -11,10 +11,7 @@ export async function sendAccountOtpEmail(
   reason: AccountOtpReason
 ): Promise<{ ok: true } | { ok: false; reason: "missing_key" | "api_error"; detail?: string }> {
   const key = getResendApiKey();
-  const from =
-    process.env.EMAIL_FROM?.trim() ||
-    process.env.RESEND_FROM?.trim() ||
-    "Vi.Luxora <onboarding@resend.dev>";
+  const from = getResendFromForOtp();
 
   if (!key) {
     return { ok: false, reason: "missing_key" };

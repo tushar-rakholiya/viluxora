@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validators";
 import { rateLimit } from "@/lib/rate-limit";
 import { startPasswordResetOtpChallenge } from "@/lib/password-reset-challenge";
+import { resendKeyDiagnostics } from "@/lib/resend-key";
 
 const GENERIC_OK = {
   ok: true as const,
@@ -46,7 +47,12 @@ export async function POST(req: Request) {
 
     if (!sent.ok) {
       if (sent.reason === "api_error") {
-        console.error("[forgot-password] Resend API error:", sent.detail);
+        console.error(
+          "[forgot-password] Resend API error:",
+          sent.detail,
+          "keyDiagnostics",
+          resendKeyDiagnostics()
+        );
         return NextResponse.json(
           { error: "Could not send email right now. Try again later or contact support." },
           { status: 503 }
