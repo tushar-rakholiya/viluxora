@@ -22,6 +22,20 @@ export async function getFeaturedProducts(limit = 8) {
   }
 }
 
+/** Homepage “Best sellers” strip — only products ticked in Admin → Best sellers (home). */
+export async function getHomeBestSellerProducts(limit = 24) {
+  try {
+    const rows = await prisma.product.findMany({
+      where: { bestSeller: true },
+      orderBy: { updatedAt: "desc" },
+      take: limit,
+    });
+    return rows.map(productToClient);
+  } catch {
+    return [];
+  }
+}
+
 export async function getProductBySlug(slug: string) {
   try {
     const p = await prisma.product.findUnique({ where: { slug } });

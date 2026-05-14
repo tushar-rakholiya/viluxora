@@ -66,6 +66,7 @@ export async function PUT(req: Request, { params }: Params) {
   if (u.category !== undefined) data.category = u.category;
   if (u.stock !== undefined) data.stock = u.stock;
   if (u.featured !== undefined) data.featured = u.featured;
+  if (u.bestSeller !== undefined) data.bestSeller = u.bestSeller;
   if (u.colorSlugs !== undefined) data.colorSlugs = u.colorSlugs as Prisma.InputJsonValue;
   if (u.occasionSlugs !== undefined) data.occasionSlugs = u.occasionSlugs as Prisma.InputJsonValue;
   if (u.nailDesign !== undefined) data.nailDesign = u.nailDesign;

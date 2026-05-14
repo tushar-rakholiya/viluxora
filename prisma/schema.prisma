@@ -57,7 +57,8 @@ model Product {
   description String   @db.Text
   category    String   @default("Press-On Nails") @db.VarChar(200)
   stock       Int
-  featured    Boolean  @default(false)
+  featured    Boolean  @default(false) // shop “featured” filter (shop UI); not the homepage strip
+  bestSeller  Boolean  @default(false) // homepage “Best sellers” — set in Admin → Best sellers (home)
   colorSlugs  Json     @default("[]") // string[] — JSON array for filters
   occasionSlugs Json   @default("[]") // string[] — Occasion.slug values
   nailDesign  String   @default("")
@@ -91,6 +92,8 @@ model Product {
   reviews    Review[]
 
   collectionLinks CollectionProduct[]
+
+  @@index([bestSeller])
 }
 
 model Review {

@@ -52,32 +52,38 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
               Best sellers
             </h2>
             <p className="vx-roboto-semibold mt-3 text-[#666666]">
-              Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll.
+              {list.length > 0
+                ? "Swipe through our most-loved sets — crisp glass cards, buttery smooth scroll."
+                : "Browse the full shop — curated highlights will appear here when your team selects them."}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => scrollByCards(-1)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
-              aria-label="Scroll left"
-              title="Scroll left"
-            >
-              <ArrowIcon dir="left" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollByCards(1)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
-              aria-label="Scroll right"
-              title="Scroll right"
-            >
-              <ArrowIcon dir="right" />
-            </button>
+            {list.length > 0 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => scrollByCards(-1)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
+                  aria-label="Scroll left"
+                  title="Scroll left"
+                >
+                  <ArrowIcon dir="left" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollByCards(1)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/25"
+                  aria-label="Scroll right"
+                  title="Scroll right"
+                >
+                  <ArrowIcon dir="right" />
+                </button>
+              </>
+            ) : null}
             <Link
               href="/shop"
-              className="ml-1 inline-flex h-11 items-center justify-center rounded-[14px] bg-[#FF3E6C] px-7 text-[12px] font-semibold uppercase tracking-wider text-white shadow-[0_10px_28px_rgba(255,62,108,0.28)] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/35"
+              className={`inline-flex h-11 items-center justify-center rounded-[14px] bg-[#FF3E6C] px-7 text-[12px] font-semibold uppercase tracking-wider text-white shadow-[0_10px_28px_rgba(255,62,108,0.28)] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/35 ${list.length > 0 ? "ml-1" : ""}`}
             >
               Shop all
             </Link>
@@ -94,15 +100,23 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
               ref={scrollerRef}
               className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-pl-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 [&::-webkit-scrollbar]:hidden"
             >
-              {list.map((p) => (
-                <div
-                  key={p._id}
-                  data-bestseller-card
-                  className="w-[min(82vw,340px)] max-w-[340px] shrink-0 snap-center sm:w-[300px] sm:max-w-none sm:snap-start"
-                >
-                  <ProductCard product={p} />
+              {list.length === 0 ? (
+                <div className="w-full max-w-xl shrink-0 rounded-2xl border border-[#F0F0F0] bg-[#fafafa] px-6 py-10 text-center sm:px-10">
+                  <p className="vx-roboto-semibold text-sm leading-relaxed text-[#666666]">
+                    Best sellers are being curated. Explore every design in the shop.
+                  </p>
                 </div>
-              ))}
+              ) : (
+                list.map((p) => (
+                  <div
+                    key={p._id}
+                    data-bestseller-card
+                    className="w-[min(82vw,340px)] max-w-[340px] shrink-0 snap-center sm:w-[300px] sm:max-w-none sm:snap-start"
+                  >
+                    <ProductCard product={p} />
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -56,6 +56,8 @@ export const productCreateSchema = z.object({
   // Optional in admin UI; server defaults to a high value (inventory not shown in storefront).
   stock: z.number().int().min(0).optional().default(999_999),
   featured: z.boolean().optional().default(false),
+  // Homepage “Best sellers” strip — set in Admin → Best sellers (home)
+  bestSeller: z.boolean().optional().default(false),
   colorSlugs: z.array(z.string()).optional().default([]),
   occasionSlugs: z.array(z.string().max(80)).max(24).optional().default([]),
   nailDesign: z.string().max(100).optional().default(""),

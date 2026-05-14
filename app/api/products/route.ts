@@ -93,6 +93,7 @@ export async function POST(req: Request) {
         category: data.category ?? "Press-On Nails",
         stock: data.stock ?? 999_999,
         featured: data.featured ?? false,
+        bestSeller: data.bestSeller ?? false,
         colorSlugs: (data.colorSlugs ?? []) as Prisma.InputJsonValue,
         occasionSlugs: (data.occasionSlugs ?? []) as Prisma.InputJsonValue,
         nailDesign: data.nailDesign ?? "",
