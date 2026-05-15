@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendOrderShippedEmail } from "@/lib/send-order-shipped-email";
+import { sendOrderTrackingEmail } from "@/lib/send-order-tracking-email";
 
 /**
  * Sends “your order has shipped” email at most once per order (admin AWB flow).
@@ -27,7 +27,7 @@ export async function deliverOrderShippedEmailOnce(orderId: string): Promise<voi
     return;
   }
 
-  const result = await sendOrderShippedEmail(order);
+  const result = await sendOrderTrackingEmail(order, "shipped");
   if (!result.ok) {
     await prisma.order.update({
       where: { id: orderId },

@@ -49,13 +49,15 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [shipDraft, setShipDraft] = useState<{ id: string; awb: string } | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   async function patchOrder(
     id: string,
     body: { orderStatus?: string; paymentStatus?: string; awb?: string }
-  ) {
+  ): Promise<{ ok: boolean; emailQueued?: boolean }> {
     setBusyId(id);
     onError(null);
+    setSuccessMsg(null);
     try {
       const res = await fetch(`/api/orders/${id}`, {
         method: "PATCH",
@@ -64,6 +66,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
       });
       const data = (await res.json().catch(() => null)) as {
         order?: AdminOrderRow;
+        emailQueued?: boolean;
         error?: string | Record<string, unknown>;
       } | null;
       if (!res.ok) {
@@ -72,7 +75,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
             ? data.error
             : "Failed to update order";
         onError(err);
-        return false;
+        return { ok: false };
       }
       if (data?.order) {
         const next = {
@@ -85,10 +88,15 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
         };
         onOrdersChange(orders.map((o) => (o._id === id ? { ...o, ...next } : o)));
       }
-      return true;
+      if (data?.emailQueued) {
+        const order = data.order;
+        const to = order?.email ?? "customer";
+        setSuccessMsg(`Tracking email sent to ${to}.`);
+      }
+      return { ok: true, emailQueued: data?.emailQueued };
     } catch {
       onError("Network error");
-      return false;
+      return { ok: false };
     } finally {
       setBusyId(null);
     }
@@ -117,7 +125,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
       onError("Enter a valid AWB (at least 4 characters)");
       return;
     }
-    const ok = await patchOrder(shipDraft.id, {
+    const { ok } = await patchOrder(shipDraft.id, {
       orderStatus: "Shipped",
       awb,
     });
@@ -167,6 +175,11 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
 
   return (
     <GlassPanel className="mt-8 overflow-x-auto border-white/15 p-0">
+      {successMsg ? (
+        <p className="border-b border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-200">
+          {successMsg}
+        </p>
+      ) : null}
       {error ? <p className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">{error}</p> : null}
       <table className="w-full min-w-[960px] text-left text-sm text-white/90">
         <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/50">
@@ -310,7 +323,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
                         {shipping || o.orderStatus === "Shipped" ? (
                           <div className="mt-6 rounded-xl border border-[#F8C8DC]/25 bg-[#F8C8DC]/5 p-4">
                             <p className="text-sm font-medium text-white">
-                              {shipping ? "Mark as shipped" : "Update AWB"}
+                              {shipping ? "Mark as shipped" : "Update AWB & notify customer"}
                             </p>
                             <p className="mt-1 text-xs text-white/50">
                               Customer receives an email with AWB and a link to track on viluxora.in.
@@ -397,7 +410,7 @@ function ShippedAwbUpdate({
         onClick={() => onSave(awb)}
         className="rounded-full border border-white/25 px-4 py-2 text-sm text-white hover:bg-white/10 disabled:opacity-50"
       >
-        {busy ? "Saving…" : "Update AWB"}
+        {busy ? "Sending…" : "Update AWB & email customer"}
       </button>
     </>
   );

@@ -4,7 +4,9 @@ import { requireAdmin, requireAuth } from "@/lib/auth-helpers";
 import { orderStatusUpdateSchema } from "@/lib/validators";
 import { orderToClient } from "@/lib/serialize";
 import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
+import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
 import { deliverOrderShippedEmailOnce } from "@/lib/deliver-order-shipped-email-once";
+import { deliverOrderAwbUpdateEmail } from "@/lib/deliver-order-awb-update-email";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -95,7 +97,8 @@ export async function PATCH(req: Request, { params }: Params) {
   if (awbTrim) data.trackingUrl = shiprocketTrackingUrlFromAwb(awbTrim);
 
   const wasShipped = existing.orderStatus === "Shipped";
-  const awbUpdated = Boolean(awbTrim);
+  const prevAwb = awbFromTrackingUrl(existing.trackingUrl);
+  const isAwbOnlyUpdate = Boolean(awbTrim && wasShipped && !markingShipped);
 
   try {
     const order = await prisma.order.update({
@@ -104,19 +107,28 @@ export async function PATCH(req: Request, { params }: Params) {
       include: { items: true },
     });
 
-    const shouldNotify =
-      order.orderStatus === "Shipped" &&
-      order.trackingUrl &&
-      order.email &&
-      (markingShipped && !wasShipped || awbUpdated);
+    let emailQueued = false;
 
-    if (shouldNotify) {
-      after(() => {
-        void deliverOrderShippedEmailOnce(order.id);
-      });
+    if (order.email && order.trackingUrl && order.orderStatus === "Shipped") {
+      if (markingShipped && !wasShipped) {
+        emailQueued = true;
+        after(() => {
+          void deliverOrderShippedEmailOnce(order.id);
+        });
+      } else if (isAwbOnlyUpdate || (awbTrim && wasShipped)) {
+        // Admin updated AWB on an already-shipped order — always email customer.
+        emailQueued = true;
+        after(() => {
+          void deliverOrderAwbUpdateEmail(order.id);
+        });
+      }
     }
 
-    return NextResponse.json({ order: orderToClient(order) });
+    return NextResponse.json({
+      order: orderToClient(order),
+      emailQueued,
+      awb: awbFromTrackingUrl(order.trackingUrl) ?? prevAwb,
+    });
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
