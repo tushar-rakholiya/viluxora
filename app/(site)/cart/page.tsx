@@ -8,11 +8,21 @@ import { getCartLineKey } from "@/lib/cart-line-key";
 import { formatInr } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { vxPageShell } from "@/lib/storefront-classes";
+import { computeCheckoutPricing } from "@/lib/checkout-pricing";
+import { CheckoutPricingBreakdown } from "@/components/checkout/CheckoutPricingBreakdown";
 
 const NOTE_STORAGE_KEY = "viluxora:cart:note";
 
 export default function CartPage() {
-  const { items, setQuantity, removeItem, total } = useCart();
+  const { items, setQuantity, removeItem } = useCart();
+  const pricing = useMemo(
+    () =>
+      computeCheckoutPricing(
+        items.map((i) => ({ price: i.price, quantity: i.quantity })),
+        "prepaid"
+      ),
+    [items]
+  );
   const [noteDraft, setNoteDraft] = useState("");
   const [noteDirty, setNoteDirty] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -232,12 +242,8 @@ export default function CartPage() {
                 </div>
               ) : null}
 
-              <div className="mt-10 flex items-center justify-between">
-                <div>
-                  <p className="text-lg font-semibold text-[#3f3558]">Subtotal</p>
-                  <p className="text-sm text-[#3f3558]/60">Taxes and shipping calculated at checkout</p>
-                </div>
-                <p className="text-lg font-semibold text-[#3f3558]">{formatInr(total)}</p>
+              <div className="mt-8 rounded-2xl border border-[#FFD6E8]/80 bg-[#FFF9FC] p-4">
+                <CheckoutPricingBreakdown pricing={pricing} paymentMethod="prepaid" compact />
               </div>
 
               <div className="mt-6">

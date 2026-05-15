@@ -135,16 +135,20 @@ export const cartItemSchema = z.object({
 
 export const checkoutInitSchema = z.object({
   items: z.array(cartItemSchema).min(1),
-  shippingAddress: z.object({
-    fullName: z.string().min(1),
-    phone: z.string().min(8),
-    addressLine1: z.string().min(1),
-    addressLine2: z.string().optional(),
-    city: z.string().min(1),
-    state: z.string().min(1),
-    pincode: z.string().min(4),
-    country: z.string().optional().default("India"),
-  }),
+  /** `prepaid` = Razorpay (UPI/card) — ₹100 off. `cod` = no prepaid discount. */
+  paymentMethod: z.enum(["prepaid", "cod"]).optional().default("prepaid"),
+  shippingAddress: z
+    .object({
+      fullName: z.string().min(1),
+      phone: z.string().min(8),
+      addressLine1: z.string().min(1),
+      addressLine2: z.string().optional(),
+      city: z.string().min(1),
+      state: z.string().min(1),
+      pincode: z.string().min(4),
+      country: z.string().optional().default("India"),
+    })
+    .passthrough(),
   email: z.string().email().optional(),
 });
 

@@ -94,7 +94,7 @@ export async function POST(req: Request) {
             billing_email: order.email || "orders@viluxora.in",
             order_items: order.items.map((i) => ({
               name: i.name,
-              sku: i.productId,
+              sku: i.productId ?? undefined,
               units: i.quantity,
               selling_price: i.price,
             })),

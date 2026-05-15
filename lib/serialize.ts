@@ -53,7 +53,7 @@ export function orderToClient(o: PrismaOrder & { items: OrderItem[] }) {
     shiprocketBookingEmailSentAt: o.shiprocketBookingEmailSentAt?.toISOString() ?? null,
     shippedEmailSentAt: o.shippedEmailSentAt?.toISOString() ?? null,
     items: o.items.map((i) => ({
-      productId: i.productId,
+      productId: i.productId ?? undefined,
       name: i.name,
       quantity: i.quantity,
       price: i.price,

@@ -3,7 +3,9 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { computeCheckoutPricing } from "@/lib/checkout-pricing";
+import { CheckoutPricingBreakdown } from "@/components/checkout/CheckoutPricingBreakdown";
 import { useCart } from "@/context/cart-context";
 import { formatInr } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +23,7 @@ declare global {
 export default function CheckoutPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
-  const { items, total, clear } = useCart();
+  const { items, clear } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +37,16 @@ export default function CheckoutPage() {
   const [pincode, setPincode] = useState("");
   const [country, setCountry] = useState("India");
   const [rzReady, setRzReady] = useState(false);
+  const paymentMethod = "prepaid" as const;
+
+  const pricing = useMemo(
+    () =>
+      computeCheckoutPricing(
+        items.map((i) => ({ price: i.price, quantity: i.quantity })),
+        paymentMethod
+      ),
+    [items, paymentMethod]
+  );
 
   const pay = useCallback(async () => {
     setError(null);
@@ -74,6 +86,7 @@ export default function CheckoutPage() {
             nailShape: i.nailShape,
             nailSize: i.nailSize,
           })),
+          paymentMethod,
           shippingAddress: {
             fullName: fullName.trim(),
             phone: phone.trim(),
@@ -178,6 +191,7 @@ export default function CheckoutPage() {
     router,
     clear,
     rzReady,
+    paymentMethod,
   ]);
 
   if (status === "loading") {
@@ -221,10 +235,16 @@ export default function CheckoutPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="flex justify-between border-t border-black/10 pt-4 text-lg font-semibold text-[#3f3558]">
-                  <span>Total</span>
-                  <span>{formatInr(total)}</span>
-                </p>
+                <div className="mt-4 rounded-2xl bg-[#FFF3F8] px-4 py-3 text-xs text-[#3f3558]/80">
+                  <p className="font-semibold text-[#3f3558]">Offers applied at checkout</p>
+                  <ul className="mt-2 list-inside list-disc space-y-1">
+                    <li>Buy 1 — 40% off your 2nd set (when you buy 2 or more)</li>
+                    <li>₹100 off on prepaid orders (UPI / card via Razorpay)</li>
+                  </ul>
+                </div>
+                <div className="mt-4 border-t border-black/10 pt-4">
+                  <CheckoutPricingBreakdown pricing={pricing} paymentMethod={paymentMethod} />
+                </div>
               </div>
 
               <div className="mt-6 space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-sm">
@@ -328,7 +348,7 @@ export default function CheckoutPage() {
                   onClick={pay}
                   className="rounded-xl bg-[#FF3E6C] px-8 py-3 text-sm font-semibold text-white shadow-md shadow-pink-500/20 transition hover:brightness-105 active:brightness-95 disabled:opacity-50"
                 >
-                  {loading ? "Processing..." : `Pay ${formatInr(total)}`}
+                  {loading ? "Processing..." : `Pay ${formatInr(pricing.total)}`}
                 </button>
                 <Button href="/cart" variant="secondary">
                   Back to cart

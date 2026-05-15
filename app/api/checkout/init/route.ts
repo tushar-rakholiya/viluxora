@@ -5,6 +5,7 @@ import { getRazorpay } from "@/lib/razorpay";
 import { getSession } from "@/lib/auth-helpers";
 import type { Prisma } from "@prisma/client";
 import { validateCartVariants } from "@/lib/checkout-variants";
+import { computeCheckoutPricing } from "@/lib/checkout-pricing";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { items, shippingAddress, email: bodyEmail } = parsed.data;
+  const { items, shippingAddress, email: bodyEmail, paymentMethod } = parsed.data;
   const session = await getSession();
   const email = session?.user?.email ?? bodyEmail;
 
@@ -74,7 +75,22 @@ export async function POST(req: Request) {
     });
   }
 
-  const totalAmount = lineCreates.reduce((s, l) => s + l.price * l.quantity, 0);
+  const pricing = computeCheckoutPricing(
+    lineCreates.map((l) => ({ price: l.price, quantity: l.quantity })),
+    paymentMethod
+  );
+  const totalAmount = pricing.total;
+
+  const shippingPayload = {
+    ...shippingAddress,
+    checkoutPricing: {
+      subtotal: pricing.subtotal,
+      secondSetDiscount: pricing.secondSetDiscount,
+      prepaidDiscount: pricing.prepaidDiscount,
+      total: pricing.total,
+      paymentMethod,
+    },
+  };
 
   const order = await prisma.order.create({
     data: {
@@ -83,7 +99,7 @@ export async function POST(req: Request) {
       totalAmount,
       paymentStatus: "Pending",
       orderStatus: "Pending",
-      shippingAddress: shippingAddress as Prisma.InputJsonValue,
+      shippingAddress: shippingPayload as Prisma.InputJsonValue,
       items: {
         create: lineCreates.map((i) => ({
           productId: i.productId,
@@ -131,5 +147,6 @@ export async function POST(req: Request) {
     amount: amountPaise,
     currency: "INR",
     keyId: process.env.RAZORPAY_KEY_ID,
+    pricing,
   });
 }
