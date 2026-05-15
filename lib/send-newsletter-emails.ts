@@ -1,3 +1,7 @@
+/**
+ * Newsletter emails only (footer signup).
+ * Order / AWB tracking emails live in send-order-tracking-email.ts — do not merge.
+ */
 import nodemailer from "nodemailer";
 import { formatInr } from "@/lib/format";
 import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";

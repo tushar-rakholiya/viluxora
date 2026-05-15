@@ -34,7 +34,13 @@ export function FooterNewsletter() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        emailSent?: boolean;
+        emailWarning?: string;
+        alreadySubscribed?: boolean;
+      };
       if (!res.ok) {
         setStatus("err");
         setMsg(data.error ?? "Please try again shortly.");
@@ -45,7 +51,15 @@ export function FooterNewsletter() {
         return;
       }
       setStatus("ok");
-      setMsg("You're in. Thank you.");
+      if (data.alreadySubscribed) {
+        setMsg("You're already on the list. Thank you.");
+      } else if (data.emailSent) {
+        setMsg("You're in. Thank you — check your inbox for our collection.");
+      } else if (data.emailWarning) {
+        setMsg("You're subscribed. Welcome email could not be sent — check spam or try again later.");
+      } else {
+        setMsg("You're in. Thank you.");
+      }
       setEmail("");
       window.setTimeout(() => {
         setStatus("idle");

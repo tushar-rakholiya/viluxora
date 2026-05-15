@@ -1,15 +1,22 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendNewsletterWelcomeEmail } from "@/lib/send-newsletter-emails";
 import { getNewsletterShopProducts } from "@/lib/newsletter-shop-products";
 import { getSiteBaseUrl } from "@/lib/site-url";
+import { userMessageForResendFailure } from "@/lib/format-resend-delivery-error";
 
 const bodySchema = z.object({
   email: z.string().email().max(254),
 });
 
+export const maxDuration = 30;
+
+/**
+ * Newsletter signup — separate from order/AWB emails.
+ * Sends: welcome + shop collections (sendNewsletterWelcomeEmail).
+ */
 export async function POST(req: Request) {
   let json: unknown;
   try {
@@ -38,22 +45,27 @@ export async function POST(req: Request) {
       update: { active: true },
     });
 
+    let emailSent = false;
+    let emailWarning: string | undefined;
+
     if (sendWelcome) {
       const siteUrl = getSiteBaseUrl();
-      after(() => {
-        void (async () => {
-          try {
-            const products = await getNewsletterShopProducts();
-            const mailed = await sendNewsletterWelcomeEmail(email, siteUrl, products);
-            if (!mailed.ok) {
-              console.error("[newsletter] welcome email failed", { email, mailed });
-            }
-          } catch (err) {
-            console.error("[newsletter] welcome email threw", err);
-          }
-        })();
-      });
+      const products = await getNewsletterShopProducts();
+      const mailed = await sendNewsletterWelcomeEmail(email, siteUrl, products);
+      if (mailed.ok) {
+        emailSent = true;
+      } else {
+        emailWarning = userMessageForResendFailure(mailed);
+        console.error("[newsletter] welcome email failed", { email, mailed });
+      }
     }
+
+    return NextResponse.json({
+      ok: true,
+      emailSent,
+      emailWarning,
+      alreadySubscribed: !sendWelcome,
+    });
   } catch (e) {
     console.error("[newsletter] subscribe", e);
     let message = "Could not save subscription. Try again later.";
@@ -71,6 +83,4 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ ok: true });
 }

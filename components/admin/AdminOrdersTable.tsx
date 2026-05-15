@@ -54,7 +54,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
   async function patchOrder(
     id: string,
     body: { orderStatus?: string; paymentStatus?: string; awb?: string }
-  ): Promise<{ ok: boolean; emailQueued?: boolean }> {
+  ): Promise<{ ok: boolean; emailSent?: boolean }> {
     setBusyId(id);
     onError(null);
     setSuccessMsg(null);
@@ -66,15 +66,26 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
       });
       const data = (await res.json().catch(() => null)) as {
         order?: AdminOrderRow;
-        emailQueued?: boolean;
+        emailSent?: boolean;
+        emailError?: string;
         error?: string | Record<string, unknown>;
       } | null;
       if (!res.ok) {
         const err =
-          typeof data?.error === "string"
-            ? data.error
-            : "Failed to update order";
+          data?.emailError ??
+          (typeof data?.error === "string" ? data.error : "Failed to update order");
         onError(err);
+        if (data?.order) {
+          const next = {
+            ...data.order,
+            _id: String(data.order._id),
+            createdAt:
+              typeof data.order.createdAt === "string"
+                ? data.order.createdAt
+                : new Date(data.order.createdAt as unknown as Date).toISOString(),
+          };
+          onOrdersChange(orders.map((o) => (o._id === id ? { ...o, ...next } : o)));
+        }
         return { ok: false };
       }
       if (data?.order) {
@@ -88,12 +99,13 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
         };
         onOrdersChange(orders.map((o) => (o._id === id ? { ...o, ...next } : o)));
       }
-      if (data?.emailQueued) {
-        const order = data.order;
-        const to = order?.email ?? "customer";
+      if (data?.emailSent) {
+        const to = data.order?.email ?? "customer";
         setSuccessMsg(`Tracking email sent to ${to}.`);
+      } else if (data?.emailError) {
+        onError(data.emailError);
       }
-      return { ok: true, emailQueued: data?.emailQueued };
+      return { ok: true, emailSent: data?.emailSent };
     } catch {
       onError("Network error");
       return { ok: false };

@@ -1,3 +1,7 @@
+/**
+ * Order emails only (admin Shipped + AWB update).
+ * Newsletter welcome emails live in send-newsletter-emails.ts — do not merge.
+ */
 import type { Order } from "@prisma/client";
 import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
 import { getSiteBaseUrl } from "@/lib/site-url";
