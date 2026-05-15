@@ -1,8 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireAuth } from "@/lib/auth-helpers";
 import { orderStatusUpdateSchema } from "@/lib/validators";
 import { orderToClient } from "@/lib/serialize";
+import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
+import { deliverOrderShippedEmailOnce } from "@/lib/deliver-order-shipped-email-once";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -67,9 +69,33 @@ export async function PATCH(req: Request, { params }: Params) {
     );
   }
 
-  const data: { orderStatus?: string; paymentStatus?: string } = {};
+  const existing = await prisma.order.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const awbTrim = parsed.data.awb?.trim();
+  const markingShipped = parsed.data.orderStatus === "Shipped";
+  const willHaveTracking = Boolean(awbTrim || existing.trackingUrl);
+
+  if (markingShipped && !willHaveTracking) {
+    return NextResponse.json(
+      { error: "AWB is required when marking an order as Shipped" },
+      { status: 400 }
+    );
+  }
+
+  const data: {
+    orderStatus?: string;
+    paymentStatus?: string;
+    trackingUrl?: string;
+  } = {};
   if (parsed.data.orderStatus) data.orderStatus = parsed.data.orderStatus;
   if (parsed.data.paymentStatus) data.paymentStatus = parsed.data.paymentStatus;
+  if (awbTrim) data.trackingUrl = shiprocketTrackingUrlFromAwb(awbTrim);
+
+  const wasShipped = existing.orderStatus === "Shipped";
+  const awbUpdated = Boolean(awbTrim);
 
   try {
     const order = await prisma.order.update({
@@ -77,6 +103,19 @@ export async function PATCH(req: Request, { params }: Params) {
       data,
       include: { items: true },
     });
+
+    const shouldNotify =
+      order.orderStatus === "Shipped" &&
+      order.trackingUrl &&
+      order.email &&
+      (markingShipped && !wasShipped || awbUpdated);
+
+    if (shouldNotify) {
+      after(() => {
+        void deliverOrderShippedEmailOnce(order.id);
+      });
+    }
+
     return NextResponse.json({ order: orderToClient(order) });
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

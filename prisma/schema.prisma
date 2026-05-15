@@ -189,6 +189,8 @@ model Order {
   confirmationEmailSentAt DateTime?
   /// Set when the Shiprocket / tracking notice email was sent (dedupe; may match confirmation if that email already included SR).
   shiprocketBookingEmailSentAt DateTime?
+  /// Set when the “order shipped” email with AWB was sent (admin marks Shipped).
+  shippedEmailSentAt DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

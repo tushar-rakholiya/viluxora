@@ -158,6 +158,8 @@ export const razorpayVerifySchema = z.object({
 export const orderStatusUpdateSchema = z.object({
   orderStatus: z.enum(["Pending", "Paid", "Shipped", "Delivered"]).optional(),
   paymentStatus: z.enum(["Pending", "Paid", "Failed"]).optional(),
+  /** Courier AWB — required when setting orderStatus to Shipped (unless already on order). */
+  awb: z.string().min(4).max(64).optional(),
 });
 
 export const productReviewSchema = z.object({
