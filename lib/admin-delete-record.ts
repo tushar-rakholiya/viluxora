@@ -6,7 +6,7 @@ import { jsonFromPrismaDeleteError } from "@/lib/prisma-mutation-error";
 export async function handleAdminDelete(
   req: Request,
   id: string,
-  run: () => Promise<void>,
+  run: () => Promise<unknown>,
   entityLabel: string
 ) {
   const auth = await requireAdminRoute(req);
