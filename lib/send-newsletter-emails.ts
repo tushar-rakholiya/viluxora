@@ -1,18 +1,19 @@
 import nodemailer from "nodemailer";
 import { formatInr } from "@/lib/format";
-import { getResendApiKey } from "@/lib/resend-key";
+import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
+import type { NewsletterShopProduct } from "@/lib/newsletter-shop-products";
 
 type SendResult = { ok: true } | { ok: false; reason: "missing_key" | "api_error"; detail?: string };
 
 const DEFAULT_NEWSLETTER_FROM = "Vi.Luxora <onboarding@resend.dev>";
 
-/** Prefer Resend when configured; otherwise Gmail/smtp (e.g. viluxora@gmail.com + app password). Never throws. */
+/** Prefer Resend when configured; otherwise Gmail/smtp. Never throws. */
 async function deliverEmail(
   to: string,
   subject: string,
   html: string,
   text: string,
-  opts?: { from?: string },
+  opts?: { from?: string }
 ): Promise<SendResult> {
   try {
     const resendKey = getResendApiKey();
@@ -20,7 +21,7 @@ async function deliverEmail(
       const from =
         opts?.from?.trim() ||
         process.env.NEWSLETTER_EMAIL_FROM?.trim() ||
-        DEFAULT_NEWSLETTER_FROM;
+        getResendFromForOtp(DEFAULT_NEWSLETTER_FROM);
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -46,7 +47,6 @@ async function deliverEmail(
     const smtpPass = process.env.SMTP_PASS?.trim();
     const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
     const smtpPort = Number(process.env.SMTP_PORT || "465");
-    // Do not use onboarding@resend.dev as SMTP From — only Resend API accepts that.
     const fromAddr =
       process.env.EMAIL_FROM?.trim() ||
       process.env.NEWSLETTER_EMAIL_FROM?.trim() ||
@@ -62,13 +62,7 @@ async function deliverEmail(
       secure: smtpPort === 465,
       auth: { user: smtpUser, pass: smtpPass },
     });
-    await transporter.sendMail({
-      from: fromAddr,
-      to,
-      subject,
-      text,
-      html,
-    });
+    await transporter.sendMail({ from: fromAddr, to, subject, text, html });
     return { ok: true };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -76,38 +70,97 @@ async function deliverEmail(
   }
 }
 
-/** Welcome email for Vi.Luxora newsletter sign-ups (Resend: defaults to onboarding@resend.dev). */
-export async function sendNewsletterWelcomeEmail(to: string, siteUrl: string): Promise<SendResult> {
-  const subject = "Welcome to the Vi.Luxora newsletter";
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeAttr(s: string) {
+  return escapeHtml(s).replace(/'/g, "&#39;");
+}
+
+function buildShopProductsEmailHtml(products: NewsletterShopProduct[], siteUrl: string): string {
+  if (products.length === 0) return "";
+
+  const base = siteUrl.replace(/\/+$/, "");
+  const shopUrl = `${base}/shop`;
+
+  let tableRows = "";
+  for (let i = 0; i < products.length; i += 2) {
+    const a = products[i];
+    const b = products[i + 1];
+    const cell = (p: NewsletterShopProduct) => {
+      const url = `${base}/product/${encodeURIComponent(p.slug)}`;
+      const imgBlockClean = p.imageUrl
+        ? `<img src="${escapeAttr(p.imageUrl)}" alt="" width="140" height="140" style="display:block;width:140px;height:140px;object-fit:cover;border-radius:12px;margin:0 auto 10px" />`
+        : `<div style="width:140px;height:140px;margin:0 auto 10px;border-radius:12px;background:#FFF3F8"></div>`;
+      return `<td style="width:50%;padding:10px;vertical-align:top;text-align:center">
+        <a href="${escapeAttr(url)}" style="text-decoration:none;color:#111">
+          ${imgBlockClean}
+          <p style="margin:0;font-size:14px;font-weight:600;color:#3f3558;line-height:1.35">${escapeHtml(p.name)}</p>
+          <p style="margin:6px 0 0;font-size:13px;color:#FF3E6C;font-weight:700">${escapeHtml(formatInr(p.price))}</p>
+        </a>
+      </td>`;
+    };
+    tableRows += `<tr>${cell(a)}${b ? cell(b) : '<td style="width:50%"></td>'}</tr>`;
+  }
+
+  return `
+  <p style="margin:28px 0 12px;font-size:15px;font-weight:600;color:#3f3558">Shop our collection</p>
+  <p style="margin:0 0 16px;font-size:14px;color:#5b5470">Favourites from the Vi.Luxora shop — tap to view and order.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;border-collapse:collapse">
+    ${tableRows}
+  </table>
+  <p style="margin:24px 0 0;text-align:center">
+    <a href="${escapeAttr(shopUrl)}" style="display:inline-block;background:#FF3E6C;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:600;font-size:14px">Browse all products</a>
+  </p>`;
+}
+
+function buildShopProductsEmailText(products: NewsletterShopProduct[], siteUrl: string): string[] {
+  if (products.length === 0) return [];
+  const base = siteUrl.replace(/\/+$/, "");
+  const lines = ["", "Shop our collection:", ""];
+  for (const p of products) {
+    lines.push(`${p.name} — ${formatInr(p.price)}`);
+    lines.push(`${base}/product/${p.slug}`);
+    lines.push("");
+  }
+  lines.push(`Browse all: ${base}/shop`);
+  return lines;
+}
+
+/** Welcome email with shop catalogue highlights (Resend API / SMTP). */
+export async function sendNewsletterWelcomeEmail(
+  to: string,
+  siteUrl: string,
+  products: NewsletterShopProduct[] = []
+): Promise<SendResult> {
+  const subject = "Welcome to Vi.Luxora — explore our nail collection";
+  const productsHtml = buildShopProductsEmailHtml(products, siteUrl);
+
   const html = `
-<div style="font-family:system-ui,-apple-system,sans-serif;line-height:1.65;color:#111;max-width:520px">
-  <p>Hello,</p>
-  <p>Thanks for subscribing to our newsletter.</p>
-  <p>You&apos;re now part of our Nail Art community and will receive updates on:</p>
-  <ul style="margin:16px 0;padding-left:20px">
-    <li>New launches</li>
-    <li>Exclusive offers</li>
-    <li>Beauty tips &amp; nail inspiration</li>
-  </ul>
-  <p>We can&apos;t wait to share our latest collections with you.</p>
-  <p style="margin-top:28px">Best regards,<br/>Viluxora</p>
-  <p style="margin-top:24px;font-size:13px;color:#666"><a href="${escapeAttr(siteUrl)}" style="color:#FF3E6C">${escapeAttr(siteUrl)}</a></p>
+<div style="font-family:system-ui,-apple-system,sans-serif;line-height:1.65;color:#111;max-width:560px">
+  <p>Hi,</p>
+  <p>Thanks for joining the Vi.Luxora list. Your order updates, new drops, and offers will land here first.</p>
+  <p>You&apos;re part of our nail-art community — we&apos;ll share launches, exclusives, and inspiration made for you.</p>
+  ${productsHtml}
+  <p style="margin-top:32px">With love,<br/><strong>Team Vi.Luxora</strong></p>
+  <p style="margin-top:20px;font-size:13px;color:#888"><a href="${escapeAttr(siteUrl)}" style="color:#FF3E6C">${escapeAttr(siteUrl)}</a></p>
 </div>`;
 
   const text = [
-    "Hello,",
+    "Hi,",
     "",
-    "Thanks for subscribing to our newsletter.",
+    "Thanks for joining the Vi.Luxora list.",
     "",
-    "You're now part of our Nail Art community and will receive updates on:",
-    "• New launches",
-    "• Exclusive offers",
-    "• Beauty tips & nail inspiration",
+    "You're part of our nail-art community.",
+    ...buildShopProductsEmailText(products, siteUrl),
     "",
-    "We can't wait to share our latest collections with you.",
-    "",
-    "Best regards,",
-    "Viluxora",
+    "With love,",
+    "Team Vi.Luxora",
     "",
     siteUrl,
   ].join("\n");
@@ -118,7 +171,7 @@ export async function sendNewsletterWelcomeEmail(to: string, siteUrl: string): P
 export async function sendNewProductAnnouncementEmail(
   to: string,
   product: { name: string; slug: string; price: number },
-  siteUrl: string,
+  siteUrl: string
 ): Promise<SendResult> {
   const url = `${siteUrl}/product/${encodeURIComponent(product.slug)}`;
   const shopUrl = `${siteUrl}/shop`;
@@ -146,7 +199,7 @@ export async function sendNewProductAnnouncementEmail(
     <a href="${escapeAttr(shopUrl)}" style="display:inline-block;border:2px solid #FF3E6C;color:#FF3E6C;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600">Browse all</a>
   </p>
   <p style="margin-top:24px">Thank you for being part of our community.</p>
-  <p style="margin-top:20px">Best regards,<br/>Viluxora💖</p>
+  <p style="margin-top:20px">Best regards,<br/>Viluxora</p>
   <p style="margin-top:20px;font-size:12px;color:#888">You&apos;re receiving this because you subscribed to Vi.Luxora updates.</p>
   <p style="margin-top:8px;font-size:13px;color:#666"><a href="${escapeAttr(siteUrl)}" style="color:#FF3E6C">${escapeAttr(siteUrl)}</a></p>
 </div>`;
@@ -156,24 +209,12 @@ export async function sendNewProductAnnouncementEmail(
     "",
     "Exciting news! We've just added new products to our Nail Art collection.",
     "",
-    "Discover our latest arrivals, including fresh nail designs, trending shades, and must-have beauty essentials curated just for you.",
-    "",
-    "Why check it out?",
-    "• New premium nail art products",
-    "• Trending colors & designs",
-    "• Limited stock on selected items",
-    "• Special offers available for subscribers",
-    "",
     "Latest drop:",
     `${product.name} — ${formatInr(product.price)}`,
     url,
     "",
-    "Shop now and upgrade your nail game with our newest collection.",
-    "",
     "Shop this product: " + url,
     "Browse all: " + shopUrl,
-    "",
-    "Thank you for being part of our community.",
     "",
     "Best regards,",
     "Viluxora",
@@ -182,16 +223,4 @@ export async function sendNewProductAnnouncementEmail(
   ].join("\n");
 
   return deliverEmail(to, subject, html, text);
-}
-
-function escapeHtml(s: string) {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escapeAttr(s: string) {
-  return escapeHtml(s).replace(/'/g, "&#39;");
 }

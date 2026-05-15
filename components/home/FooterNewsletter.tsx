@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 function MailIcon({ className }: { className?: string }) {
   return (
@@ -18,6 +19,7 @@ function MailIcon({ className }: { className?: string }) {
 }
 
 export function FooterNewsletter() {
+  const reduce = useReducedMotion();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
   const [msg, setMsg] = useState<string | null>(null);
@@ -92,16 +94,23 @@ export function FooterNewsletter() {
           </button>
         </div>
 
-        {msg ? (
-          <p
-            className={`mt-3 text-xs font-medium leading-snug ${
-              status === "ok" ? "text-emerald-700" : "text-red-700"
-            }`}
-            role="status"
-          >
-            {msg}
-          </p>
-        ) : null}
+        <AnimatePresence mode="wait">
+          {msg ? (
+            <motion.p
+              key={status}
+              initial={reduce ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.35, ease: [0, 0, 0.2, 1] }}
+              className={`mt-3 text-xs font-medium leading-snug ${
+                status === "ok" ? "text-emerald-700" : "text-red-700"
+              }`}
+              role="status"
+            >
+              {msg}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
       </form>
     </div>
   );

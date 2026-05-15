@@ -87,7 +87,7 @@ export function NewsletterBox() {
         return;
       }
       setStatus("ok");
-      setMsg("You’re on the list — thank you!");
+      setMsg("You're in. Thank you.");
       setEmail("");
     } catch {
       setStatus("err");

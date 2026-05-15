@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendNewsletterWelcomeEmail } from "@/lib/send-newsletter-emails";
+import { getNewsletterShopProducts } from "@/lib/newsletter-shop-products";
 import { getSiteBaseUrl } from "@/lib/site-url";
 
 const bodySchema = z.object({
@@ -42,7 +43,8 @@ export async function POST(req: Request) {
       after(() => {
         void (async () => {
           try {
-            const mailed = await sendNewsletterWelcomeEmail(email, siteUrl);
+            const products = await getNewsletterShopProducts();
+            const mailed = await sendNewsletterWelcomeEmail(email, siteUrl, products);
             if (!mailed.ok) {
               console.error("[newsletter] welcome email failed", { email, mailed });
             }

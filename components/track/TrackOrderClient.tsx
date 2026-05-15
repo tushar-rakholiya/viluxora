@@ -252,6 +252,9 @@ export function TrackOrderClient() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
   const signedIn = Boolean(session?.user);
+  const accountEmail = session?.user?.email?.trim() ?? "";
+  const accountName = session?.user?.name?.trim() ?? "";
+  const accountId = session?.user?.id?.trim() ?? "";
 
   const [mode, setMode] = useState<"order" | "awb">("order");
   const [orderId, setOrderId] = useState("");
@@ -274,6 +277,12 @@ export function TrackOrderClient() {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    if (accountEmail && !email) {
+      setEmail(accountEmail);
+    }
+  }, [accountEmail, email]);
+
   const submit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -283,8 +292,9 @@ export function TrackOrderClient() {
       try {
         const value = mode === "order" ? orderId.trim() : awb.trim();
         const body: { mode: string; value: string; email?: string } = { mode, value };
-        if (mode === "order" && email.trim()) {
-          body.email = email.trim().toLowerCase();
+        const trackEmail = (email.trim() || accountEmail).toLowerCase();
+        if (mode === "order" && trackEmail) {
+          body.email = trackEmail;
         }
         const res = await fetch("/api/track", {
           method: "POST",
@@ -303,7 +313,7 @@ export function TrackOrderClient() {
         setLoading(false);
       }
     },
-    [mode, orderId, awb, email]
+    [mode, orderId, awb, email, accountEmail]
   );
 
   return (
@@ -325,12 +335,32 @@ export function TrackOrderClient() {
             confirmation email. Live courier scans come from Shiprocket when your AWB is ready.
           </p>
           {signedIn ? (
-            <p className="mt-3 text-sm text-[#7c6aa0]">
-              Signed in â€”{" "}
-              <Link href="/profile" className="font-semibold text-[#FF3E6C] hover:underline">
-                view all orders
-              </Link>
-            </p>
+            <div className="mt-4 rounded-xl border border-[#3f3558]/10 bg-white/50 px-4 py-3 text-sm text-[#3f3558]/85">
+              <p className="font-semibold text-[#3f3558]">Signed in as</p>
+              {accountName ? (
+                <p className="mt-1">
+                  <span className="text-[#7c6aa0]">Name: </span>
+                  {accountName}
+                </p>
+              ) : null}
+              {accountEmail ? (
+                <p className="mt-1 break-all">
+                  <span className="text-[#7c6aa0]">Email: </span>
+                  <span className="font-medium text-[#3f3558]">{accountEmail}</span>
+                </p>
+              ) : null}
+              {accountId ? (
+                <p className="mt-1 break-all font-mono text-xs text-[#5b5470]/90">
+                  <span className="font-sans text-[#7c6aa0]">Account ID: </span>
+                  {accountId}
+                </p>
+              ) : null}
+              <p className="mt-2">
+                <Link href="/profile" className="font-semibold text-[#FF3E6C] hover:underline">
+                  View all your orders
+                </Link>
+              </p>
+            </div>
           ) : null}
         </motion.header>
 
@@ -413,7 +443,7 @@ export function TrackOrderClient() {
             disabled={loading}
             className="mt-10 w-full rounded-full bg-[#FF3E6C] py-3.5 text-sm font-semibold text-white shadow-md shadow-pink-500/20 transition hover:brightness-105 disabled:opacity-50 sm:w-auto sm:px-12"
           >
-            {loading ? "Fetching updatesâ€¦" : "Track shipment"}
+            {loading ? "Fetching updates..." : "Track shipment"}
           </button>
         </motion.form>
 
