@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { productUpdateSchema } from "@/lib/validators";
 import { normalizeProductPayloadForValidation } from "@/lib/normalize-product-payload";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { requireAdminRoute } from "@/lib/admin-route-auth";
+import { jsonFromPrismaDeleteError } from "@/lib/prisma-mutation-error";
 import { slugify } from "@/lib/slug";
 import { productToClient } from "@/lib/serialize";
 import type { Prisma } from "@prisma/client";
@@ -141,20 +143,29 @@ export async function PUT(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
-  const { error } = await requireAdmin();
-  if (error) {
-    return NextResponse.json(
-      { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },
-      { status: error === "Forbidden" ? 403 : 401 }
-    );
-  }
+export async function DELETE(req: Request, { params }: Params) {
+  const auth = await requireAdminRoute(req);
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
+  const existing = await prisma.product.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Product not found." }, { status: 404 });
+  }
+
   try {
-    await prisma.product.delete({ where: { id } });
-  } catch {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    await prisma.$transaction([
+      prisma.collectionProduct.deleteMany({ where: { productId: id } }),
+      prisma.wishlist.deleteMany({ where: { productId: id } }),
+      prisma.product.delete({ where: { id } }),
+    ]);
+  } catch (e) {
+    const { status, error } = jsonFromPrismaDeleteError(e, "Product");
+    console.error("[DELETE /api/products/:id]", id, e);
+    return NextResponse.json({ error }, { status });
   }
   return NextResponse.json({ ok: true });
 }

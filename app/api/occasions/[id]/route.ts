@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { occasionUpdateSchema } from "@/lib/validators";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { handleAdminDelete } from "@/lib/admin-delete-record";
 import { slugify } from "@/lib/slug";
 
 type Params = { params: Promise<{ id: string }> };
@@ -62,20 +63,7 @@ export async function PATCH(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
-  const { error } = await requireAdmin();
-  if (error) {
-    return NextResponse.json(
-      { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },
-      { status: error === "Forbidden" ? 403 : 401 }
-    );
-  }
-
+export async function DELETE(req: Request, { params }: Params) {
   const { id } = await params;
-  try {
-    await prisma.occasion.delete({ where: { id } });
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
+  return handleAdminDelete(req, id, () => prisma.occasion.delete({ where: { id } }), "Occasion");
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireAuth } from "@/lib/auth-helpers";
+import { requireAdminRoute } from "@/lib/admin-route-auth";
+import { jsonFromPrismaDeleteError } from "@/lib/prisma-mutation-error";
 import { orderStatusUpdateSchema } from "@/lib/validators";
 import { orderToClient } from "@/lib/serialize";
 import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
@@ -54,13 +56,8 @@ export async function GET(_req: Request, { params }: Params) {
 }
 
 export async function PATCH(req: Request, { params }: Params) {
-  const { error } = await requireAdmin();
-  if (error) {
-    return NextResponse.json(
-      { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },
-      { status: error === "Forbidden" ? 403 : 401 }
-    );
-  }
+  const auth = await requireAdminRoute(req);
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
   let body: unknown;
@@ -152,20 +149,25 @@ export async function PATCH(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
-  const { error } = await requireAdmin();
-  if (error) {
-    return NextResponse.json(
-      { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },
-      { status: error === "Forbidden" ? 403 : 401 }
-    );
-  }
+export async function DELETE(req: Request, { params }: Params) {
+  const auth = await requireAdminRoute(req);
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
+  const existing = await prisma.order.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  }
+
   try {
     await prisma.order.delete({ where: { id } });
-  } catch {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  } catch (e) {
+    const { status, error } = jsonFromPrismaDeleteError(e, "Order");
+    console.error("[DELETE /api/orders/:id]", id, e);
+    return NextResponse.json({ error }, { status });
   }
   return NextResponse.json({ ok: true });
 }

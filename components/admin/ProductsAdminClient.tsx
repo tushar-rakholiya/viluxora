@@ -24,10 +24,14 @@ export function ProductsAdminClient({ initial }: { initial: AdminProductRow[] })
     setErr(null);
     setBusyId(id);
     try {
-      const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
       const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
       if (!res.ok) {
-        setErr(JSON.stringify(data?.error ?? "Failed"));
+        const err = data?.error;
+        setErr(typeof err === "string" ? err : "Could not delete product.");
         return;
       }
       setRows((prev) => prev.filter((p) => p._id !== id));

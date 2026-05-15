@@ -59,9 +59,10 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
     onError(null);
     setSuccessMsg(null);
     try {
-      const res = await fetch(`/api/orders/${id}`, {
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -158,7 +159,10 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
     onError(null);
     setBusyId(id);
     try {
-      const res = await fetch(`/api/orders/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
         onError(data?.error ?? "Failed to delete order");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { handleAdminDelete } from "@/lib/admin-delete-record";
 import { collectionSchema } from "@/lib/validators";
 import {
   collectionImageList,
@@ -104,22 +105,20 @@ export async function PATCH(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
-  const { error } = await requireAdmin();
-  if (error) {
-    return NextResponse.json(
-      { error: error === "Forbidden" ? "Forbidden" : "Unauthorized" },
-      { status: error === "Forbidden" ? 403 : 401 }
-    );
-  }
+export async function DELETE(req: Request, { params }: Params) {
   const { id } = await params;
-  try {
-    const existing = await prisma.collection.findUnique({ where: { id } });
-    await prisma.collection.delete({ where: { id } });
-    revalidatePath("/collections");
-    if (existing?.slug) revalidatePath(`/collections/${existing.slug}`);
-  } catch {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const existing = await prisma.collection.findUnique({ where: { id }, select: { slug: true } });
+  if (!existing) {
+    return NextResponse.json({ error: "Collection not found." }, { status: 404 });
   }
-  return NextResponse.json({ ok: true });
+  return handleAdminDelete(
+    req,
+    id,
+    async () => {
+      await prisma.collection.delete({ where: { id } });
+      revalidatePath("/collections");
+      if (existing.slug) revalidatePath(`/collections/${existing.slug}`);
+    },
+    "Collection"
+  );
 }
