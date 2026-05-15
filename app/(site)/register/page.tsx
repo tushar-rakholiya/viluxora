@@ -2,13 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { vxPageShellAuth } from "@/lib/storefront-classes";
 import { messageFromApiJson } from "@/lib/client-api-error";
 import { useAutofillInteractionUnlock } from "@/lib/use-autofill-interaction-unlock";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { AuthOAuthDivider } from "@/components/auth/AuthOAuthDivider";
 
 export default function RegisterPage() {
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/providers")
+      .then((r) => r.json())
+      .then((providers: Record<string, unknown>) => setGoogleEnabled(Boolean(providers?.google)))
+      .catch(() => setGoogleEnabled(false));
+  }, []);
   const router = useRouter();
   const { bind } = useAutofillInteractionUnlock();
   const [name, setName] = useState("");
@@ -77,7 +86,13 @@ export default function RegisterPage() {
           Create your customer account. Orders and addresses stay saved securely. Each email can only have
           one account (we store your email in lowercase).
         </p>
-        <form onSubmit={onSubmit} autoComplete="off" className="mt-8 space-y-4">
+        {googleEnabled ? (
+          <div className="mt-8">
+            <GoogleSignInButton callbackUrl="/" label="Sign up with Google" />
+            <AuthOAuthDivider />
+          </div>
+        ) : null}
+        <form onSubmit={onSubmit} autoComplete="off" className={googleEnabled ? "space-y-4" : "mt-8 space-y-4"}>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Name</span>
             <input

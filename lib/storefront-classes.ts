@@ -3,9 +3,9 @@
  */
 export const vxPageShell = "vx-storefront-shell";
 
-/** Auth pages: same shell + centered layout */
+/** Auth pages: storefront shell + centered layout; `vx-auth-page` keeps scroll-reveal enabled */
 export const vxPageShellAuth =
-  "vx-storefront-shell flex min-h-[70vh] items-center justify-center px-4 py-16";
+  "vx-storefront-shell vx-auth-page flex min-h-[70vh] items-center justify-center px-4 py-16";
 
 /** Primary nav — Roboto Medium, black; hover pink (#FF3E6C) */
 export const vxNavLinkClass =

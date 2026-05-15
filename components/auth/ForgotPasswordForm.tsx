@@ -18,10 +18,13 @@ export function ForgotPasswordForm() {
   const [resetToken, setResetToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /** Server copy after “Send code” — explains that mail is only sent when an account exists. */
+  const [afterSendNotice, setAfterSendNotice] = useState<string | null>(null);
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setAfterSendNotice(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/forgot-password", {
@@ -51,6 +54,11 @@ export function ForgotPasswordForm() {
         setLoading(false);
         return;
       }
+      setAfterSendNotice(
+        typeof data.message === "string" && data.message.trim()
+          ? data.message.trim()
+          : "If an account exists for that email, you will receive a 6-digit code shortly."
+      );
       setStep("otp");
     } catch {
       setError("Network error. Try again.");
@@ -153,9 +161,9 @@ export function ForgotPasswordForm() {
         </h1>
         <p className="mt-2 text-sm text-[#3f3558]/65">
           {step === "email"
-            ? "Enter your account email. We’ll send a 6-digit verification code."
+            ? "Enter the same email you used to sign up (email + password accounts only). We’ll send a 6-digit code if that account exists."
             : step === "otp"
-              ? `Enter the code we sent to ${email.trim().toLowerCase()}.`
+              ? `Enter the code sent to ${email.trim().toLowerCase()} (check spam).`
               : "Choose a new password."}
         </p>
 
@@ -185,6 +193,11 @@ export function ForgotPasswordForm() {
 
         {step === "otp" ? (
           <form onSubmit={verifyOtpSubmit} className="mt-8 space-y-4">
+            {afterSendNotice ? (
+              <p className="rounded-xl border border-[#3f3558]/15 bg-[#f7f4fb] px-4 py-3 text-sm leading-relaxed text-[#3f3558]/90">
+                {afterSendNotice}
+              </p>
+            ) : null}
             <label className="block text-sm">
               <span className="text-[#3f3558]/70">6-digit code</span>
               <input
@@ -213,6 +226,7 @@ export function ForgotPasswordForm() {
                 setStep("email");
                 setOtp("");
                 setError(null);
+                setAfterSendNotice(null);
               }}
               className="w-full rounded-xl border border-white/60 py-2.5 text-sm font-medium text-[#3f3558]/80"
             >

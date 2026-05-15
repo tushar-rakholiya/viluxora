@@ -8,8 +8,10 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { Button } from "@/components/ui/Button";
 import { vxPageShellAuth } from "@/lib/storefront-classes";
 import { useAutofillInteractionUnlock } from "@/lib/use-autofill-interaction-unlock";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { AuthOAuthDivider } from "@/components/auth/AuthOAuthDivider";
 
-export function LoginForm() {
+export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { bind } = useAutofillInteractionUnlock();
@@ -66,7 +68,13 @@ export function LoginForm() {
         <p className="mt-2 text-sm text-[#3f3558]/65">
           Sign in to track orders and checkout faster.
         </p>
-        <form onSubmit={onSubmit} autoComplete="off" className="mt-8 space-y-4">
+        {googleEnabled ? (
+          <div className="mt-8">
+            <GoogleSignInButton callbackUrl={callbackUrl} />
+            <AuthOAuthDivider />
+          </div>
+        ) : null}
+        <form onSubmit={onSubmit} autoComplete="off" className={googleEnabled ? "space-y-4" : "mt-8 space-y-4"}>
           <label className="block text-sm">
             <span className="text-[#3f3558]/70">Email</span>
             <input

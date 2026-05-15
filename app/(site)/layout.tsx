@@ -2,7 +2,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/home/Footer";
 import { SocialDock } from "@/components/layout/SocialDock";
 import { ScrollToTopOnRouteChange } from "@/components/layout/ScrollToTopOnRouteChange";
-import { AutoScrollReveal } from "@/components/layout/AutoScrollReveal";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ConditionalBreadcrumbs } from "@/components/layout/ConditionalBreadcrumbs";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
@@ -26,7 +25,7 @@ export default function SiteLayout({
         <main className="relative flex-1">
           <ConditionalBreadcrumbs />
           <div className="pt-1 sm:pt-2">
-            <AutoScrollReveal>{children}</AutoScrollReveal>
+            {children}
           </div>
         </main>
         <ScrollReveal as="div" className="block w-full" amount={0.08}>

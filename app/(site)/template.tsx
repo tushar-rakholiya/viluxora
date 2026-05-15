@@ -1,8 +1,13 @@
 "use client";
 
 import { PageTransition } from "@/components/motion/PageTransition";
+import { AutoScrollReveal } from "@/components/layout/AutoScrollReveal";
 
-/** Remounts per navigation; wraps page content with shared premium route transitions. */
+/** Remounts per navigation; page transition + per-section scroll reveal. */
 export default function SiteTemplate({ children }: { children: React.ReactNode }) {
-  return <PageTransition>{children}</PageTransition>;
+  return (
+    <PageTransition>
+      <AutoScrollReveal>{children}</AutoScrollReveal>
+    </PageTransition>
+  );
 }
