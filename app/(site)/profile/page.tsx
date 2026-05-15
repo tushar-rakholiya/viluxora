@@ -245,10 +245,10 @@ export default async function ProfilePage() {
                       </a>
                     ) : null}
                     <Link
-                      href="/track-order"
+                      href={`/track-order?orderId=${encodeURIComponent(o._id)}`}
                       className="text-sm font-semibold text-[#FF3E6C] underline-offset-4 hover:underline"
                     >
-                      Track with order ID →
+                      Track this order →
                     </Link>
                   </div>
                 </li>

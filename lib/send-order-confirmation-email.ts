@@ -54,6 +54,7 @@ export async function sendOrderPaidConfirmationEmail(
   const awb = awbFromTrackingUrl(order.trackingUrl);
   const site = getSiteBaseUrl();
   const successUrl = `${site}/order-success?orderId=${encodeURIComponent(order.id)}`;
+  const trackPageUrl = `${site}/track-order?orderId=${encodeURIComponent(order.id)}`;
 
   const rowsHtml = order.items
     .map(
@@ -99,7 +100,7 @@ export async function sendOrderPaidConfirmationEmail(
       ${addr.phone ? `<p style="margin:8px 0 0">Phone: ${escapeHtml(addr.phone)}</p>` : ""}
     </div>
     ${order.razorpayPaymentId ? `<p style="font-size:12px;color:#888">Payment ref: ${escapeHtml(order.razorpayPaymentId)}</p>` : ""}
-    <p style="margin-top:24px"><a href="${escapeHtml(successUrl)}" style="color:#6b3fa0">View order confirmation</a></p>
+    <p style="margin-top:24px"><a href="${escapeHtml(trackPageUrl)}" style="color:#6b3fa0">Track your order</a> · <a href="${escapeHtml(successUrl)}" style="color:#6b3fa0">Order confirmation</a></p>
   </div>`;
 
   const lines: string[] = [
@@ -127,7 +128,7 @@ export async function sendOrderPaidConfirmationEmail(
   if (addr.country) lines.push(addr.country);
   if (addr.phone) lines.push(`Phone: ${addr.phone}`);
   if (order.razorpayPaymentId) lines.push(``, `Payment ref: ${order.razorpayPaymentId}`);
-  lines.push(``, `View confirmation: ${successUrl}`);
+  lines.push(``, `Track order: ${trackPageUrl}`, `View confirmation: ${successUrl}`);
 
   const text = [`Hi${addr.fullName ? ` ${addr.fullName.split(" ")[0] || addr.fullName}` : ""},`, "", ...lines].join("\n");
 
