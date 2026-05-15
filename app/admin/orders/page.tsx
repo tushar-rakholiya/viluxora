@@ -6,6 +6,15 @@ import {
   type AdminOrderRow,
 } from "@/components/admin/AdminOrdersTable";
 
+function errorMessageFromApi(status: number, data: { error?: unknown }): string {
+  const err = data?.error;
+  if (typeof err === "string") return err;
+  if (status === 401) return "Please sign in as admin.";
+  if (status === 403) return "Admin access required.";
+  if (status === 500) return "Server error loading orders. Check database migration on Railway.";
+  return "Failed to load orders";
+}
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -15,13 +24,26 @@ export default function AdminOrdersPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/orders");
-        const data = (await res.json()) as { orders?: AdminOrderRow[]; error?: string };
-        if (!res.ok) {
-          setError(data.error || "Failed to load orders");
+        const res = await fetch("/api/orders", { credentials: "include" });
+        const raw = await res.text();
+        let data: { orders?: AdminOrderRow[]; error?: unknown } = {};
+        try {
+          data = raw ? (JSON.parse(raw) as typeof data) : {};
+        } catch {
+          if (!cancelled) {
+            setError(
+              res.ok
+                ? "Invalid response from server"
+                : `Server error (${res.status}). Is the app running and database reachable?`
+            );
+          }
           return;
         }
-        if (!cancelled && data.orders) {
+        if (!res.ok) {
+          if (!cancelled) setError(errorMessageFromApi(res.status, data));
+          return;
+        }
+        if (!cancelled && Array.isArray(data.orders)) {
           setOrders(
             data.orders.map((o) => ({
               ...o,
@@ -34,7 +56,11 @@ export default function AdminOrdersPage() {
           );
         }
       } catch {
-        setError("Network error");
+        if (!cancelled) {
+          setError(
+            "Could not reach the server. Start the app with npm run dev, or check your connection."
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

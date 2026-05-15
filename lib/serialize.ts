@@ -34,10 +34,24 @@ export type ClientProduct = ReturnType<typeof productToClient>;
 export function orderToClient(o: PrismaOrder & { items: OrderItem[] }) {
   const shippingAddress = o.shippingAddress as Record<string, unknown>;
   return {
-    ...o,
+    id: o.id,
     _id: o.id,
     userId: o.userId ?? undefined,
+    email: o.email ?? undefined,
+    totalAmount: o.totalAmount,
+    paymentStatus: o.paymentStatus,
+    orderStatus: o.orderStatus,
     shippingAddress,
+    razorpayOrderId: o.razorpayOrderId ?? undefined,
+    razorpayPaymentId: o.razorpayPaymentId ?? undefined,
+    shippingId: o.shippingId ?? undefined,
+    trackingUrl: o.trackingUrl ?? undefined,
+    shiprocketOrderId: o.shiprocketOrderId ?? undefined,
+    createdAt: o.createdAt.toISOString(),
+    updatedAt: o.updatedAt.toISOString(),
+    confirmationEmailSentAt: o.confirmationEmailSentAt?.toISOString() ?? null,
+    shiprocketBookingEmailSentAt: o.shiprocketBookingEmailSentAt?.toISOString() ?? null,
+    shippedEmailSentAt: o.shippedEmailSentAt?.toISOString() ?? null,
     items: o.items.map((i) => ({
       productId: i.productId,
       name: i.name,
