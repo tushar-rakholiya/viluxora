@@ -92,7 +92,7 @@ export function ShopMobileFilterDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-[#FDF8FB] lg:hidden"
+      className="fixed inset-0 z-[75] flex h-[100dvh] max-h-[100dvh] flex-col bg-[#FDF8FB] lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Filters"
@@ -116,8 +116,9 @@ export function ShopMobileFilterDrawer({
         <p className="mt-2 text-xs text-[#3f3558]/55">Scroll for price · tap a filter to apply</p>
       </header>
 
-      <div className="vx-filter-drawer-scroll h-0 min-h-0 flex-1 overflow-y-scroll overscroll-y-contain px-4 py-3 pb-6 [-webkit-overflow-scrolling:touch] touch-pan-y">
+      <div className="vx-filter-drawer-scroll h-0 min-h-0 flex-1 overflow-y-scroll overscroll-y-contain px-4 py-3 pb-8 [-webkit-overflow-scrolling:touch] touch-pan-y">
         {children}
+        <div className="pointer-events-none h-32 shrink-0 sm:h-36" aria-hidden />
       </div>
 
       <footer className="shrink-0 border-t border-[#FF3E6C]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(255,62,108,0.08)]">

@@ -39,7 +39,7 @@ export function ShopPriceRangeFilter({
     : "w-full min-w-0 bg-transparent text-right text-sm focus:outline-none";
 
   return (
-    <div className={`space-y-4 ${isDrawer ? "pb-2" : "space-y-3"}`}>
+    <div className={`space-y-4 ${isDrawer ? "pb-6" : "space-y-3"}`}>
       <div className={isDrawer ? "relative px-0.5 pb-1 pt-3" : "relative pt-1 sm:pt-2"}>
         <div className="h-1.5 w-full rounded-full bg-[#2B2B2B]/15" />
         <div

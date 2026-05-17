@@ -149,7 +149,7 @@ export function ShopFilters({
     <div
       className={
         isDrawer
-          ? `${isPending ? "opacity-80" : ""} pb-4 transition-opacity duration-200`
+          ? `${isPending ? "opacity-80" : ""} pb-6 transition-opacity duration-200`
           : `sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
       }
     >
