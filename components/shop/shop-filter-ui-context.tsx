@@ -2,20 +2,39 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-const ShopFilterUiContext = createContext<ReactNode>(null);
+export type ShopFilterMobileUi = {
+  toolbar: ReactNode;
+  closeDrawer: () => void;
+};
 
-export function ShopFilterUiProvider({
-  mobileTrigger,
+const ShopFilterMobileContext = createContext<ShopFilterMobileUi | null>(null);
+
+export function ShopFilterMobileProvider({
+  value,
   children,
 }: {
-  mobileTrigger: ReactNode;
+  value: ShopFilterMobileUi;
   children: ReactNode;
 }) {
   return (
-    <ShopFilterUiContext.Provider value={mobileTrigger}>{children}</ShopFilterUiContext.Provider>
+    <ShopFilterMobileContext.Provider value={value}>{children}</ShopFilterMobileContext.Provider>
   );
 }
 
+export function useShopFilterMobileUi() {
+  return useContext(ShopFilterMobileContext);
+}
+
+export function useShopFilterMobileToolbar() {
+  return useContext(ShopFilterMobileContext)?.toolbar ?? null;
+}
+
+export function useShopFilterDrawerClose() {
+  const ctx = useContext(ShopFilterMobileContext);
+  return ctx?.closeDrawer;
+}
+
+/** @deprecated use useShopFilterMobileToolbar */
 export function useShopFilterMobileTrigger() {
-  return useContext(ShopFilterUiContext);
+  return useShopFilterMobileToolbar();
 }

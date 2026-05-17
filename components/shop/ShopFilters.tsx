@@ -4,6 +4,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
+import { useShopFilterDrawerClose } from "@/components/shop/shop-filter-ui-context";
 
 function SectionChevron({ open }: { open: boolean }) {
   return (
@@ -45,6 +46,7 @@ export function ShopFilters({
   mode = "sidebar",
 }: Props) {
   const isDrawer = mode === "drawer";
+  const closeDrawer = useShopFilterDrawerClose();
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -66,18 +68,22 @@ export function ShopFilters({
 
   const push = useCallback(
     (updates: Record<string, string | undefined>) => {
+      if (isDrawer) closeDrawer?.();
+
+      const next = stripShopViewSearchParams(sp.toString());
+      Object.entries(updates).forEach(([k, v]) => {
+        if (v === undefined || v === "") next.delete(k);
+        else next.set(k, v);
+      });
+      if (forcedCategory) next.set("category", forcedCategory);
+      const qs = next.toString();
+      const href = qs ? `${pathname}?${qs}` : pathname;
+
       startTransition(() => {
-        const next = stripShopViewSearchParams(sp.toString());
-        Object.entries(updates).forEach(([k, v]) => {
-          if (v === undefined || v === "") next.delete(k);
-          else next.set(k, v);
-        });
-        if (forcedCategory) next.set("category", forcedCategory);
-        const qs = next.toString();
-        router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+        router.replace(href, { scroll: false });
       });
     },
-    [router, pathname, sp, forcedCategory, startTransition]
+    [router, pathname, sp, forcedCategory, startTransition, isDrawer, closeDrawer]
   );
 
   const [colorOpen, setColorOpen] = useState(true);
@@ -158,7 +164,7 @@ export function ShopFilters({
             Filters
           </p>
         ) : null}
-        {isPending ? (
+        {isPending && !isDrawer ? (
           <p
             className="vx-roboto-semibold px-0.5 pb-1 text-[10px] uppercase tracking-[0.2em] text-[#FF3E6C] sm:text-[11px]"
             aria-live="polite"
@@ -402,13 +408,16 @@ export function ShopFilters({
         <button
           type="button"
           onClick={() => {
+            if (isDrawer) closeDrawer?.();
             if (forcedCategory) {
               startTransition(() => {
-                router.push(`${pathname}?category=${encodeURIComponent(forcedCategory)}`);
+                router.replace(`${pathname}?category=${encodeURIComponent(forcedCategory)}`, {
+                  scroll: false,
+                });
               });
             } else {
               startTransition(() => {
-                router.push(pathname);
+                router.replace(pathname, { scroll: false });
               });
             }
           }}

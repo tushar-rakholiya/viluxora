@@ -34,7 +34,7 @@ export function ShopFilterTrigger({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 text-sm font-semibold text-[#3f3558] transition hover:text-[#FF3E6C] lg:hidden"
+      className="inline-flex items-center gap-2 text-sm font-semibold text-[#3f3558] transition hover:text-[#FF3E6C]"
       aria-label="Open filters"
     >
       <FilterSlidersIcon className="text-[#3f3558]" />
@@ -44,6 +44,19 @@ export function ShopFilterTrigger({
           {activeCount}
         </span>
       ) : null}
+    </button>
+  );
+}
+
+export function ShopClearFiltersButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-sm font-semibold text-[#FF3E6C] underline-offset-2 transition hover:underline"
+      aria-label="Clear all filters"
+    >
+      Clear filters
     </button>
   );
 }
@@ -79,12 +92,12 @@ export function ShopMobileFilterDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex flex-col bg-[#FDF8FB] lg:hidden"
+      className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-[#FDF8FB] lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Filters"
     >
-      <header className="shrink-0 border-b border-[#FF3E6C]/10 bg-white px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-sm sm:px-5">
+      <header className="shrink-0 border-b border-[#FF3E6C]/10 bg-white px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-sm sm:px-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-[0.12em] text-[#3f3558]">
             FILTERS
@@ -100,10 +113,10 @@ export function ShopMobileFilterDrawer({
             </svg>
           </button>
         </div>
-        <p className="mt-2 text-xs text-[#3f3558]/55">Scroll down for price, occasion, and more.</p>
+        <p className="mt-2 text-xs text-[#3f3558]/55">Scroll for price · tap a filter to apply</p>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 [-webkit-overflow-scrolling:touch]">
+      <div className="h-0 min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-3 [-webkit-overflow-scrolling:touch] touch-pan-y">
         {children}
       </div>
 
