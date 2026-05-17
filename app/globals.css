@@ -596,3 +596,41 @@ body {
 .vx-storefront-shell select:focus-visible {
   transition: box-shadow 0.2s var(--vx-ease-lux), border-color 0.2s var(--vx-ease-lux);
 }
+
+/* Shop price range slider — visible thumbs on mobile filter drawer */
+.vx-price-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ff3e6c;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(255, 62, 108, 0.35);
+  cursor: pointer;
+}
+.vx-price-range-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ff3e6c;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(255, 62, 108, 0.35);
+  cursor: pointer;
+}
+
+.vx-filter-drawer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 62, 108, 0.45) transparent;
+}
+.vx-filter-drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.vx-filter-drawer-scroll::-webkit-scrollbar-track {
+  background: rgba(63, 53, 88, 0.06);
+  border-radius: 9999px;
+}
+.vx-filter-drawer-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 62, 108, 0.45);
+  border-radius: 9999px;
+}

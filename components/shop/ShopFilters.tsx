@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import type { ShopOccasionRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 import { useShopFilterDrawerClose } from "@/components/shop/shop-filter-ui-context";
+import { ShopPriceRangeFilter } from "@/components/shop/ShopPriceRangeFilter";
 
 function SectionChevron({ open }: { open: boolean }) {
   return (
@@ -148,7 +149,7 @@ export function ShopFilters({
     <div
       className={
         isDrawer
-          ? `${isPending ? "opacity-80" : ""} transition-opacity duration-200`
+          ? `${isPending ? "opacity-80" : ""} pb-4 transition-opacity duration-200`
           : `sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
       }
     >
@@ -303,104 +304,17 @@ export function ShopFilters({
             <SectionChevron open={priceOpen} />
           </button>
           {priceOpen ? (
-            <div className="space-y-3 px-0.5 pt-2 sm:px-1 sm:pt-2">
-            <div className="relative pt-1 sm:pt-2">
-              <div className="h-1 w-full rounded-full bg-[#2B2B2B]/20" />
-              <div
-                className="pointer-events-none absolute left-0 right-0 top-[0.55rem] h-1 rounded-full bg-[#2B2B2B]"
-                style={{
-                  left: `${((minV - absMin) / (absMax - absMin || 1)) * 100}%`,
-                  right: `${100 - ((maxV - absMin) / (absMax - absMin || 1)) * 100}%`,
-                }}
+            <div className="px-0.5 pt-2 sm:px-1">
+              <ShopPriceRangeFilter
+                variant={isDrawer ? "drawer" : "default"}
+                absMin={absMin}
+                absMax={absMax}
+                minV={minV}
+                maxV={maxV}
+                setMinV={setMinV}
+                setMaxV={setMaxV}
+                onCommit={syncPrice}
               />
-              <input
-                type="range"
-                min={absMin}
-                max={absMax}
-                value={minV}
-                onChange={(e) => setMinV(Number(e.target.value))}
-                onMouseUp={() => syncPrice(minV, maxV)}
-                onTouchEnd={() => syncPrice(minV, maxV)}
-                className="absolute left-0 top-0 h-8 w-full cursor-pointer appearance-none bg-transparent"
-              />
-              <input
-                type="range"
-                min={absMin}
-                max={absMax}
-                value={maxV}
-                onChange={(e) => setMaxV(Number(e.target.value))}
-                onMouseUp={() => syncPrice(minV, maxV)}
-                onTouchEnd={() => syncPrice(minV, maxV)}
-                className="absolute left-0 top-0 h-8 w-full cursor-pointer appearance-none bg-transparent"
-              />
-            </div>
-
-            <div className={`grid grid-cols-2 gap-3 pt-1 ${isDrawer ? "" : "lg:hidden"}`}>
-              <label className="block text-[11px] font-medium text-[#3f3558]/70">
-                Min price
-                <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5">
-                  <span className="text-sm text-[#3f3558]">₹</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={minV}
-                    min={absMin}
-                    max={absMax}
-                    onChange={(e) => setMinV(Number(e.target.value || absMin))}
-                    onBlur={() => syncPrice(minV, maxV)}
-                    className="w-full min-w-[4.5rem] bg-transparent text-right text-base font-medium tabular-nums text-[#3f3558] focus:outline-none"
-                  />
-                </div>
-              </label>
-              <label className="block text-[11px] font-medium text-[#3f3558]/70">
-                Max price
-                <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5">
-                  <span className="text-sm text-[#3f3558]">₹</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={maxV}
-                    min={absMin}
-                    max={absMax}
-                    onChange={(e) => setMaxV(Number(e.target.value || absMax))}
-                    onBlur={() => syncPrice(minV, maxV)}
-                    className="w-full min-w-[4.5rem] bg-transparent text-right text-base font-medium tabular-nums text-[#3f3558] focus:outline-none"
-                  />
-                </div>
-              </label>
-            </div>
-
-            <div className={`${isDrawer ? "hidden" : "hidden lg:grid"} grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2`}>
-              <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
-                <span className="text-sm">₹</span>
-                <input
-                  type="number"
-                  value={minV}
-                  min={absMin}
-                  max={absMax}
-                  onChange={(e) => setMinV(Number(e.target.value || absMin))}
-                  onBlur={() => syncPrice(minV, maxV)}
-                  className="w-full min-w-0 bg-transparent text-right text-sm focus:outline-none"
-                />
-              </div>
-              <span className="text-center text-sm text-[#3f3558]/70">To</span>
-              <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
-                <span className="text-sm">₹</span>
-                <input
-                  type="number"
-                  value={maxV}
-                  min={absMin}
-                  max={absMax}
-                  onChange={(e) => setMaxV(Number(e.target.value || absMax))}
-                  onBlur={() => syncPrice(minV, maxV)}
-                  className="w-full min-w-0 bg-transparent text-right text-sm focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <p className={`leading-snug text-[#3f3558]/55 ${isDrawer ? "text-xs" : "text-[9px] sm:text-[10px]"}`}>
-              Inventory range: ₹{absMin} – ₹{absMax}
-            </p>
             </div>
           ) : null}
         </div>

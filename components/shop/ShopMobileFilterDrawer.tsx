@@ -116,7 +116,7 @@ export function ShopMobileFilterDrawer({
         <p className="mt-2 text-xs text-[#3f3558]/55">Scroll for price · tap a filter to apply</p>
       </header>
 
-      <div className="h-0 min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-3 [-webkit-overflow-scrolling:touch] touch-pan-y">
+      <div className="vx-filter-drawer-scroll h-0 min-h-0 flex-1 overflow-y-scroll overscroll-y-contain px-4 py-3 pb-6 [-webkit-overflow-scrolling:touch] touch-pan-y">
         {children}
       </div>
 

@@ -59,11 +59,11 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
             <h2 className="vx-roboto-semibold mt-3 text-3xl tracking-tight text-[#111111] sm:text-4xl">
               Best sellers
             </h2>
-            <p className="vx-roboto-semibold mt-3 text-[#666666]">
-              {list.length > 0
-                ? "On your phone: one set at a time — swipe or use the arrows to move to the next."
-                : "Browse the full shop — curated highlights will appear here when your team selects them."}
-            </p>
+            {list.length === 0 ? (
+              <p className="vx-roboto-semibold mt-3 text-[#666666]">
+                Browse the full shop — curated highlights will appear here when your team selects them.
+              </p>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-3">
