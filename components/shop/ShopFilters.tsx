@@ -291,13 +291,13 @@ export function ShopFilters({
           <button
             type="button"
             onClick={() => setPriceOpen(!priceOpen)}
-            className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
+            className={`flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 ${isDrawer ? "text-base" : "text-xs sm:text-sm"}`}
           >
             Price
             <SectionChevron open={priceOpen} />
           </button>
           {priceOpen ? (
-            <div className="space-y-2 px-0.5 pt-1 sm:space-y-3 sm:px-1 sm:pt-2">
+            <div className="space-y-3 px-0.5 pt-2 sm:px-1 sm:pt-2">
             <div className="relative pt-1 sm:pt-2">
               <div className="h-1 w-full rounded-full bg-[#2B2B2B]/20" />
               <div
@@ -392,7 +392,7 @@ export function ShopFilters({
               </div>
             </div>
 
-            <p className="text-[9px] leading-snug text-[#3f3558]/45 sm:text-[10px] lg:text-[10px]">
+            <p className={`leading-snug text-[#3f3558]/55 ${isDrawer ? "text-xs" : "text-[9px] sm:text-[10px]"}`}>
               Inventory range: ₹{absMin} – ₹{absMax}
             </p>
             </div>
@@ -412,7 +412,7 @@ export function ShopFilters({
               });
             }
           }}
-          className="w-full rounded-lg border border-black/10 bg-white py-2 text-xs font-medium text-[#5b5470] transition hover:bg-black/[0.03] sm:rounded-xl sm:py-2.5 sm:text-sm"
+          className={`w-full rounded-lg border border-black/10 bg-white font-medium text-[#5b5470] transition hover:bg-black/[0.03] sm:rounded-xl ${isDrawer ? "py-3 text-sm" : "py-2 text-xs sm:py-2.5 sm:text-sm"}`}
         >
           Clear all filters
         </button>

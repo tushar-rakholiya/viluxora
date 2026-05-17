@@ -78,22 +78,21 @@ export function ShopMobileFilterDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-      <button
-        type="button"
-        className="absolute inset-0 bg-[#3f3558]/30 backdrop-blur-[6px]"
-        aria-label="Close filters"
-        onClick={onClose}
-      />
-      <div className="absolute inset-x-0 bottom-0 flex max-h-[min(88dvh,100%)] flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-[0_-12px_48px_rgba(63,53,88,0.18)]">
-        <div className="flex shrink-0 items-center justify-between border-b border-black/8 px-5 py-4">
+    <div
+      className="fixed inset-0 z-[60] flex flex-col bg-[#FDF8FB] lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filters"
+    >
+      <header className="shrink-0 border-b border-[#FF3E6C]/10 bg-white px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-sm sm:px-5">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-[0.12em] text-[#3f3558]">
             FILTERS
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#3f3558] text-white shadow-md transition hover:bg-[#FF3E6C]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3f3558] text-white shadow-md transition hover:bg-[#FF3E6C]"
             aria-label="Close filters"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -101,19 +100,22 @@ export function ShopMobileFilterDrawer({
             </svg>
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pt-2 [-webkit-overflow-scrolling:touch]">
-          <div className="pb-32">{children}</div>
-        </div>
-        <div className="shrink-0 border-t border-black/8 bg-[#FFF3F8]/95 px-4 py-3 backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full rounded-xl bg-[#FF3E6C] py-3 text-sm font-semibold text-white shadow-md shadow-[#FF3E6C]/25"
-          >
-            Show results
-          </button>
-        </div>
+        <p className="mt-2 text-xs text-[#3f3558]/55">Scroll down for price, occasion, and more.</p>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 [-webkit-overflow-scrolling:touch]">
+        {children}
       </div>
+
+      <footer className="shrink-0 border-t border-[#FF3E6C]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(255,62,108,0.08)]">
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full rounded-xl bg-[#FF3E6C] py-3.5 text-sm font-semibold text-white shadow-md shadow-[#FF3E6C]/25 transition hover:brightness-105"
+        >
+          Show results
+        </button>
+      </footer>
     </div>
   );
 }
