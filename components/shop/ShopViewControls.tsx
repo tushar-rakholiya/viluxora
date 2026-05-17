@@ -6,8 +6,10 @@ type Props = {
   layout: ShopGridView["layout"];
   cols: ShopGridView["cols"];
   onViewChange: (v: ShopGridView) => void;
-  /** Hide 5-column on mobile (list / 2 / 3 only). */
+  /** Hide 5-column on mobile. */
   showFiveColumn?: boolean;
+  /** Hide 3-column on mobile (list / 2 only). */
+  showThreeColumn?: boolean;
 };
 
 const btn =
@@ -20,6 +22,7 @@ export function ShopViewControls({
   cols,
   onViewChange,
   showFiveColumn = true,
+  showThreeColumn = true,
 }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -47,16 +50,18 @@ export function ShopViewControls({
       >
         2
       </button>
-      <button
-        type="button"
-        onClick={() => onViewChange({ layout: "grid", cols: "3" })}
-        className={`flex h-9 w-9 items-center justify-center ${btn} ${layout === "grid" && cols === "3" ? active : inactive}`}
-        aria-label="3 columns"
-        title="3 columns"
-        aria-pressed={layout === "grid" && cols === "3"}
-      >
-        3
-      </button>
+      {showThreeColumn ? (
+        <button
+          type="button"
+          onClick={() => onViewChange({ layout: "grid", cols: "3" })}
+          className={`flex h-9 w-9 items-center justify-center ${btn} ${layout === "grid" && cols === "3" ? active : inactive}`}
+          aria-label="3 columns"
+          title="3 columns"
+          aria-pressed={layout === "grid" && cols === "3"}
+        >
+          3
+        </button>
+      ) : null}
       {showFiveColumn ? (
         <button
           type="button"

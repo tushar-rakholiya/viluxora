@@ -11,8 +11,9 @@ import { readShopGridView, writeShopGridView, type ShopGridView } from "@/lib/sh
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 import { clampShopGridViewForMobile } from "@/lib/shop-grid";
 import { useIsMobileViewport } from "@/lib/use-mobile-viewport";
+import { useShopFilterMobileTrigger } from "@/components/shop/shop-filter-ui-context";
 
-const defaultView: ShopGridView = { layout: "grid", cols: "3" };
+const defaultView: ShopGridView = { layout: "grid", cols: "2" };
 
 function parseCols(v: string | null): ShopGridView["cols"] {
   if (v === "2" || v === "4" || v === "5") return v;
@@ -36,6 +37,7 @@ export function ShopProductAreaClient({
   const hydrated = useRef(false);
   const [view, setView] = useState<ShopGridView>(defaultView);
   const isMobile = useIsMobileViewport();
+  const mobileFilterTrigger = useShopFilterMobileTrigger();
 
   const displayView = useMemo(
     () => (isMobile ? clampShopGridViewForMobile(view) : view),
@@ -72,13 +74,17 @@ export function ShopProductAreaClient({
   return (
     <>
       <div className="vx-glass-saas mb-3 flex flex-col gap-3 rounded-2xl px-3 py-3 shadow-md shadow-violet-900/8 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:rounded-3xl sm:px-5">
-        <ShopSort currentSort={currentSort} className="w-full min-w-0 sm:w-auto" />
+        <div className="flex w-full min-w-0 items-end justify-between gap-3 sm:w-auto sm:items-center">
+          <ShopSort currentSort={currentSort} className="min-w-0 flex-1 sm:w-auto" />
+          {mobileFilterTrigger}
+        </div>
         <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-4">
           <ShopViewControls
             layout={displayView.layout}
             cols={displayView.cols}
             onViewChange={onViewChange}
             showFiveColumn={!isMobile}
+            showThreeColumn={!isMobile}
           />
           <p className="shrink-0 text-xs font-medium text-[#3f3558]/60 sm:text-sm">
             {products.length} products

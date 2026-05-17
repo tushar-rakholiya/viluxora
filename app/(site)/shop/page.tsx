@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { ShopCatalogLayout } from "@/components/shop/ShopCatalogLayout";
@@ -78,10 +79,21 @@ export default async function ShopPage({
   return (
     <div className={`${vxPageShell} py-8 sm:py-10`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
+        <Suspense fallback={<div className="mt-6 min-h-[40vh] animate-pulse rounded-2xl bg-white/50" />}>
         <ShopCatalogLayout
           filters={
             <ShopFilters
-              rail
+              mode="sidebar"
+              colors={sidebar.colors}
+              occasions={sidebar.occasions}
+              nailDesigns={sidebar.nailDesigns}
+              priceMin={sidebar.priceMin}
+              priceMax={sidebar.priceMax}
+            />
+          }
+          filtersDrawer={
+            <ShopFilters
+              mode="drawer"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
               nailDesigns={sidebar.nailDesigns}
@@ -111,6 +123,7 @@ export default async function ShopPage({
               <ShopProductAreaClient products={products} currentSort={sp.sort ?? ""} />
             )}
         </ShopCatalogLayout>
+        </Suspense>
       </div>
     </div>
   );

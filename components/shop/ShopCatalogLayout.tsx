@@ -1,22 +1,60 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { ShopFilterTrigger, ShopMobileFilterDrawer } from "@/components/shop/ShopMobileFilterDrawer";
+import { ShopFilterUiProvider } from "@/components/shop/shop-filter-ui-context";
 
 /**
- * Shop / collection catalog: filters in a left column, products on the right.
- * On mobile uses a narrow filter rail (~36%) + product area (~64%).
+ * Desktop: filters in left sidebar. Mobile: full-width products + Filter drawer (Glossora-style).
  */
 export function ShopCatalogLayout({
   filters,
+  filtersDrawer,
   children,
 }: {
+  /** Sidebar filters (desktop). */
   filters: ReactNode;
+  /** Same filters for mobile drawer (usually duplicate with drawer mode). */
+  filtersDrawer: ReactNode;
   children: ReactNode;
 }) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const sp = useSearchParams();
+
+  const activeFilterCount = useMemo(() => {
+    let n = 0;
+    if (sp.get("q")) n++;
+    if (sp.get("colors") || sp.get("color")) n++;
+    if (sp.get("occasion")) n++;
+    if (sp.get("design")) n++;
+    if (sp.get("minPrice") || sp.get("maxPrice")) n++;
+    if (sp.get("category") && sp.get("category") !== "all") n++;
+    return n;
+  }, [sp]);
+
   return (
-    <div className="mt-4 flex flex-row items-start gap-2 sm:mt-6 sm:gap-4 lg:gap-10">
-      <aside className="w-[36%] min-w-[6.75rem] max-w-[10.5rem] shrink-0 sm:max-w-[11.5rem] lg:w-72 lg:max-w-none">
-        {filters}
-      </aside>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <>
+      <div className="mt-4 lg:mt-6 lg:flex lg:flex-row lg:items-start lg:gap-10">
+        <aside className="hidden shrink-0 lg:block lg:w-72">{filters}</aside>
+
+        <div className="min-w-0 w-full flex-1">
+          <ShopFilterUiProvider
+            mobileTrigger={
+              <ShopFilterTrigger
+                onClick={() => setDrawerOpen(true)}
+                activeCount={activeFilterCount}
+              />
+            }
+          >
+            {children}
+          </ShopFilterUiProvider>
+        </div>
+      </div>
+
+      <ShopMobileFilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+        {filtersDrawer}
+      </ShopMobileFilterDrawer>
+    </>
   );
 }

@@ -28,8 +28,10 @@ type Props = {
   priceMin: number;
   priceMax: number;
   forcedCategory?: string;
-  /** Narrow left rail on mobile shop/collection layout. */
+  /** Narrow left rail (legacy). */
   rail?: boolean;
+  /** Full-screen mobile drawer vs desktop sidebar. */
+  mode?: "sidebar" | "drawer";
 };
 
 export function ShopFilters({
@@ -40,7 +42,9 @@ export function ShopFilters({
   priceMax,
   forcedCategory,
   rail = false,
+  mode = "sidebar",
 }: Props) {
+  const isDrawer = mode === "drawer";
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -114,9 +118,15 @@ export function ShopFilters({
     });
   }
 
-  const chipBase = rail
-    ? "min-h-[28px] rounded-md border px-1 py-0.5 text-left text-[9px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm"
-    : "min-h-[30px] rounded-lg border px-1.5 py-1 text-left text-[10px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 sm:min-h-[34px] sm:text-[11px] lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm";
+  const chipBase = isDrawer
+    ? "min-h-[40px] rounded-xl border px-2.5 py-2 text-left text-sm font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30"
+    : rail
+      ? "min-h-[28px] rounded-md border px-1 py-0.5 text-left text-[9px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm"
+      : "min-h-[30px] rounded-lg border px-1.5 py-1 text-left text-[10px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 sm:min-h-[34px] sm:text-[11px] lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm";
+
+  const optionGrid = isDrawer
+    ? "grid grid-cols-2 gap-2 px-0.5 pt-2"
+    : "flex flex-col gap-1.5 px-0.5 pt-1 sm:gap-2 sm:px-1 sm:pt-2 lg:flex-row lg:flex-wrap";
   const chipIdle = "border-[#e8e4ef] bg-white text-[#3f3558] hover:border-[#FF3E6C]/30 hover:bg-[#FFF3F8]";
   const chipActive = "border-[#FF3E6C] bg-[#FF3E6C]/14 text-[#111111] ring-1 ring-[#FF3E6C]/22 shadow-sm";
 
@@ -130,18 +140,24 @@ export function ShopFilters({
 
   return (
     <div
-      className={`sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`}
+      className={
+        isDrawer
+          ? `${isPending ? "opacity-80" : ""} transition-opacity duration-200`
+          : `sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
+      }
     >
-      <div className={`space-y-2 ${rail ? "lg:space-y-4" : "sm:space-y-3 lg:space-y-4"}`}>
-        <p
-          className={
-            rail
-              ? "px-0.5 text-xs font-semibold leading-tight text-[#2B2B2B] lg:vx-roboto-semibold lg:text-4xl"
-              : "vx-roboto-semibold px-0.5 text-base leading-tight text-[#2B2B2B] sm:text-lg lg:px-1 lg:text-4xl"
-          }
-        >
-          Filters
-        </p>
+      <div className={`space-y-2 ${isDrawer ? "space-y-4" : rail ? "lg:space-y-4" : "sm:space-y-3 lg:space-y-4"}`}>
+        {!isDrawer ? (
+          <p
+            className={
+              rail
+                ? "px-0.5 text-xs font-semibold leading-tight text-[#2B2B2B] lg:vx-roboto-semibold lg:text-4xl"
+                : "vx-roboto-semibold px-0.5 text-base leading-tight text-[#2B2B2B] sm:text-lg lg:px-1 lg:text-4xl"
+            }
+          >
+            Filters
+          </p>
+        ) : null}
         {isPending ? (
           <p
             className="vx-roboto-semibold px-0.5 pb-1 text-[10px] uppercase tracking-[0.2em] text-[#FF3E6C] sm:text-[11px]"
@@ -155,18 +171,20 @@ export function ShopFilters({
           <button
             type="button"
             onClick={() => setColorOpen(!colorOpen)}
-            className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
+            className={`flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 ${isDrawer ? "text-base" : "text-xs sm:text-sm"}`}
           >
             <span>
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7c6aa0] sm:text-[10px] sm:tracking-[0.2em]">
-                Refine
-              </span>
-              <span className="mt-0.5 block leading-tight">Color</span>
+              {!isDrawer ? (
+                <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7c6aa0] sm:text-[10px] sm:tracking-[0.2em]">
+                  Refine
+                </span>
+              ) : null}
+              <span className={`block leading-tight ${isDrawer ? "text-base" : "mt-0.5"}`}>Color</span>
             </span>
             <SectionChevron open={colorOpen} />
           </button>
           {colorOpen ? (
-            <div className="flex flex-col gap-1.5 px-0.5 pt-1 sm:gap-2 sm:px-1 sm:pt-2 lg:flex-row lg:flex-wrap">
+            <div className={optionGrid}>
               {colors.length === 0 ? (
                 <p className="text-xs text-[#3f3558]/55">
                   Admin: add colors under Admin → Filter colors.
@@ -217,7 +235,7 @@ export function ShopFilters({
               <SectionChevron open={occasionOpen} />
             </button>
             {occasionOpen ? (
-              <div className="flex flex-col gap-1.5 px-0.5 pt-1 sm:gap-2 sm:px-1 sm:pt-2 lg:flex-row lg:flex-wrap">
+              <div className={optionGrid}>
                 {occasions.map((o) => {
                   const active = current.occasion === o.slug;
                   return (
@@ -249,7 +267,7 @@ export function ShopFilters({
               <SectionChevron open={designOpen} />
             </button>
             {designOpen ? (
-              <div className="flex flex-col gap-1.5 px-0.5 pt-1 sm:gap-2 sm:px-1 sm:pt-2 lg:flex-row lg:flex-wrap">
+              <div className={optionGrid}>
                 {nailDesigns.map((d) => {
                   const active = current.design === d;
                   return (
@@ -311,8 +329,7 @@ export function ShopFilters({
               />
             </div>
 
-            {/* Mobile: one row (min – max) so the control does not read as two duplicate full-width filters */}
-            <div className="grid grid-cols-2 gap-3 pt-1 lg:hidden">
+            <div className={`grid grid-cols-2 gap-3 pt-1 ${isDrawer ? "" : "lg:hidden"}`}>
               <label className="block text-[11px] font-medium text-[#3f3558]/70">
                 Min price
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5">
@@ -347,7 +364,7 @@ export function ShopFilters({
               </label>
             </div>
 
-            <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2 lg:grid">
+            <div className={`${isDrawer ? "hidden" : "hidden lg:grid"} grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2`}>
               <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
                 <span className="text-sm">₹</span>
                 <input

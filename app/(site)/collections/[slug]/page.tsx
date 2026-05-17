@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -147,10 +148,21 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
           {collection?.title ?? "Collection"}
         </h1>
 
+        <Suspense fallback={<div className="mt-6 min-h-[40vh] animate-pulse rounded-2xl bg-white/50" />}>
         <ShopCatalogLayout
           filters={
             <ShopFilters
-              rail
+              mode="sidebar"
+              colors={sidebar.colors}
+              occasions={sidebar.occasions}
+              nailDesigns={sidebar.nailDesigns}
+              priceMin={sidebar.priceMin}
+              priceMax={sidebar.priceMax}
+            />
+          }
+          filtersDrawer={
+            <ShopFilters
+              mode="drawer"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
               nailDesigns={sidebar.nailDesigns}
@@ -206,6 +218,7 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
               />
             )}
         </ShopCatalogLayout>
+        </Suspense>
       </div>
     </div>
   );
