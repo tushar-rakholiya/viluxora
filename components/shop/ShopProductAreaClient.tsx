@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { ShopProductGridReveal } from "@/components/shop/ShopProductGridReveal";
@@ -9,6 +9,8 @@ import { ShopViewControls } from "@/components/shop/ShopViewControls";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
 import { readShopGridView, writeShopGridView, type ShopGridView } from "@/lib/shop-view-storage";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
+import { clampShopGridViewForMobile } from "@/lib/shop-grid";
+import { useIsMobileViewport } from "@/lib/use-mobile-viewport";
 
 const defaultView: ShopGridView = { layout: "grid", cols: "3" };
 
@@ -33,6 +35,12 @@ export function ShopProductAreaClient({
   const pathname = usePathname();
   const hydrated = useRef(false);
   const [view, setView] = useState<ShopGridView>(defaultView);
+  const isMobile = useIsMobileViewport();
+
+  const displayView = useMemo(
+    () => (isMobile ? clampShopGridViewForMobile(view) : view),
+    [isMobile, view]
+  );
 
   useEffect(() => {
     if (hydrated.current) return;
@@ -63,19 +71,33 @@ export function ShopProductAreaClient({
 
   return (
     <>
-      <div className="vx-glass-saas mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl px-4 py-3 shadow-md shadow-violet-900/8 sm:px-5">
-        <ShopSort currentSort={currentSort} />
-        <div className="flex flex-wrap items-center gap-4">
-          <ShopViewControls layout={view.layout} cols={view.cols} onViewChange={onViewChange} />
-          <p className="text-sm font-medium text-[#3f3558]/60">{products.length} products</p>
+      <div className="vx-glass-saas mb-3 flex flex-col gap-3 rounded-2xl px-3 py-3 shadow-md shadow-violet-900/8 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:rounded-3xl sm:px-5">
+        <ShopSort currentSort={currentSort} className="w-full min-w-0 sm:w-auto" />
+        <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-4">
+          <ShopViewControls
+            layout={displayView.layout}
+            cols={displayView.cols}
+            onViewChange={onViewChange}
+            showFiveColumn={!isMobile}
+          />
+          <p className="shrink-0 text-xs font-medium text-[#3f3558]/60 sm:text-sm">
+            {products.length} products
+          </p>
         </div>
       </div>
 
       {products.length === 0 ? (
-        <GlassPanel className="p-10 text-center text-[#3f3558]/70">{emptyMessage}</GlassPanel>
+        <GlassPanel className="p-6 text-center text-sm text-[#3f3558]/70 sm:p-10 sm:text-base">
+          {emptyMessage}
+        </GlassPanel>
       ) : (
-        <div className="bg-white p-0">
-          <ShopProductGridReveal products={products} layout={view.layout} cols={view.cols} />
+        <div className="min-w-0 bg-white p-0">
+          <ShopProductGridReveal
+            products={products}
+            layout={displayView.layout}
+            cols={displayView.cols}
+            isMobile={isMobile}
+          />
         </div>
       )}
     </>

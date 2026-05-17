@@ -18,13 +18,16 @@ export function ShopProductGridReveal({
   products,
   layout,
   cols,
+  isMobile = false,
 }: {
   products: ProductCardProduct[];
   layout: LayoutMode;
   cols: "2" | "3" | "4" | "5";
+  isMobile?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const gridClass = layout === "list" ? "flex flex-col gap-8" : shopGridClass(layout, cols);
+  const gridClass =
+    layout === "list" ? shopGridClass("list", cols, isMobile) : shopGridClass(layout, cols, isMobile);
   const gridKey = products.map((p) => String(p._id)).join("|");
 
   const container = {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { ShopCatalogLayout } from "@/components/shop/ShopCatalogLayout";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { ShopProductAreaClient } from "@/components/shop/ShopProductAreaClient";
 import { buildProductWhere, sortOrderFromParam, type ShopParams } from "@/lib/prisma-products";
@@ -146,19 +147,19 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
           {collection?.title ?? "Collection"}
         </h1>
 
-        <div className="mt-8 flex flex-col gap-10 lg:flex-row">
-          <aside className="shrink-0 lg:w-72">
+        <ShopCatalogLayout
+          filters={
             <ShopFilters
+              rail
               colors={sidebar.colors}
               occasions={sidebar.occasions}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}
               priceMax={sidebar.priceMax}
             />
-          </aside>
-
-          <div className="min-w-0 flex-1">
-            <GlassPanel strong className="mb-6 rounded-3xl p-4 sm:p-5">
+          }
+        >
+            <GlassPanel strong className="mb-4 rounded-2xl p-3 sm:mb-6 sm:rounded-3xl sm:p-5">
               <form
                 className="flex flex-col gap-3 sm:flex-row sm:items-end"
                 method="get"
@@ -204,8 +205,7 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
                 emptyMessage="No products match these filters."
               />
             )}
-          </div>
-        </div>
+        </ShopCatalogLayout>
       </div>
     </div>
   );

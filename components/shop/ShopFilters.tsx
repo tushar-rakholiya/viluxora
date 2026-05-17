@@ -28,6 +28,8 @@ type Props = {
   priceMin: number;
   priceMax: number;
   forcedCategory?: string;
+  /** Narrow left rail on mobile shop/collection layout. */
+  rail?: boolean;
 };
 
 export function ShopFilters({
@@ -37,6 +39,7 @@ export function ShopFilters({
   priceMin,
   priceMax,
   forcedCategory,
+  rail = false,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -111,8 +114,9 @@ export function ShopFilters({
     });
   }
 
-  const chipBase =
-    "min-h-[30px] rounded-lg border px-1.5 py-1 text-left text-[10px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 sm:min-h-[34px] sm:text-[11px] lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm";
+  const chipBase = rail
+    ? "min-h-[28px] rounded-md border px-1 py-0.5 text-left text-[9px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm"
+    : "min-h-[30px] rounded-lg border px-1.5 py-1 text-left text-[10px] font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30 sm:min-h-[34px] sm:text-[11px] lg:min-h-[42px] lg:rounded-2xl lg:px-3 lg:py-2 lg:text-sm";
   const chipIdle = "border-[#e8e4ef] bg-white text-[#3f3558] hover:border-[#FF3E6C]/30 hover:bg-[#FFF3F8]";
   const chipActive = "border-[#FF3E6C] bg-[#FF3E6C]/14 text-[#111111] ring-1 ring-[#FF3E6C]/22 shadow-sm";
 
@@ -126,10 +130,16 @@ export function ShopFilters({
 
   return (
     <div
-      className={`sticky top-16 max-h-[calc(100svh-5.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`}
+      className={`sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`}
     >
-      <div className="space-y-2 sm:space-y-3 lg:space-y-4">
-        <p className="vx-roboto-semibold px-0.5 text-base leading-tight text-[#2B2B2B] sm:text-lg lg:px-1 lg:text-4xl">
+      <div className={`space-y-2 ${rail ? "lg:space-y-4" : "sm:space-y-3 lg:space-y-4"}`}>
+        <p
+          className={
+            rail
+              ? "px-0.5 text-xs font-semibold leading-tight text-[#2B2B2B] lg:vx-roboto-semibold lg:text-4xl"
+              : "vx-roboto-semibold px-0.5 text-base leading-tight text-[#2B2B2B] sm:text-lg lg:px-1 lg:text-4xl"
+          }
+        >
           Filters
         </p>
         {isPending ? (

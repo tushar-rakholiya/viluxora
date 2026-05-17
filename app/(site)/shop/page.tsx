@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
+import { ShopCatalogLayout } from "@/components/shop/ShopCatalogLayout";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { ShopProductAreaClient } from "@/components/shop/ShopProductAreaClient";
 import { buildProductWhere, sortOrderFromParam, type ShopParams } from "@/lib/prisma-products";
@@ -77,18 +78,18 @@ export default async function ShopPage({
   return (
     <div className={`${vxPageShell} py-8 sm:py-10`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
-        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
-          <aside className="w-full shrink-0 min-w-0 lg:w-72">
+        <ShopCatalogLayout
+          filters={
             <ShopFilters
+              rail
               colors={sidebar.colors}
               occasions={sidebar.occasions}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}
               priceMax={sidebar.priceMax}
             />
-          </aside>
-
-          <div className="min-w-0 flex-1">
+          }
+        >
             {dbError ? (
               <div className="mx-auto max-w-lg text-center">
                 <p className="text-sm leading-relaxed text-red-600/90">
@@ -109,8 +110,7 @@ export default async function ShopPage({
             ) : (
               <ShopProductAreaClient products={products} currentSort={sp.sort ?? ""} />
             )}
-          </div>
-        </div>
+        </ShopCatalogLayout>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import {
 import { useCart } from "@/context/cart-context";
 import { formatRsInr } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { SiteBrandLogo } from "@/components/layout/SiteBrandLogo";
 import { vxPageShell } from "@/lib/storefront-classes";
 import { messageFromApiJson } from "@/lib/client-api-error";
 
@@ -387,25 +388,21 @@ export function CheckoutPageClient() {
       />
 
       <div className={`${vxPageShell} min-h-screen pb-28`}>
-        <header className="sticky top-0 z-20 border-b border-[#FF3E6C]/10 bg-[#FDF8FB]/90 px-3 py-3 backdrop-blur-md sm:px-4">
-          <div className="mx-auto flex max-w-lg items-center gap-2">
+        <header className="sticky top-0 z-20 border-b border-[#FF3E6C]/8 bg-transparent px-3 py-2.5 backdrop-blur-sm sm:px-4 sm:py-3">
+          <div className="mx-auto grid max-w-lg grid-cols-[2.25rem_1fr_2.25rem] items-center gap-2">
             <Link
               href="/cart"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#FF3E6C]/20 bg-white text-[#3f3558] shadow-sm shadow-[#FF3E6C]/10 transition hover:bg-[#FFF3F8]"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#3f3558] transition hover:bg-[#FF3E6C]/10"
               aria-label="Back to cart"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
-            <div className="min-w-0 flex-1 text-center">
-              <p className="truncate font-[family-name:var(--font-display)] text-lg font-semibold text-[#FF3E6C] sm:text-xl">
-                Vi.Luxora
-              </p>
-              <p className="truncate text-[9px] uppercase tracking-[0.18em] text-[#3f3558]/50 sm:text-[10px]">
-                Let your nails do the sparkling
-              </p>
-            </div>
+            <Link href="/" className="col-start-2 flex justify-center bg-transparent">
+              <SiteBrandLogo variant="checkout" />
+            </Link>
+            <span className="h-9 w-9" aria-hidden />
           </div>
         </header>
 
