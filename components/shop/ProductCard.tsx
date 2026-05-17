@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LUX_EASE_OUT, PRODUCT_CARD } from "@/lib/motion-presets";
@@ -63,8 +63,10 @@ function HeartOutline({ className }: { className?: string }) {
   );
 }
 
-const hoverActionShow =
-  "pointer-events-none opacity-0 translate-y-6 scale-[0.96] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:pointer-events-auto motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:scale-100 max-md:pointer-events-auto max-md:opacity-100 max-md:translate-y-0 max-md:scale-100 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/card:translate-y-0 group-hover/card:scale-100";
+const actionHidden =
+  "pointer-events-none opacity-0 translate-y-5 scale-[0.94] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:pointer-events-auto motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:scale-100";
+const actionVisible =
+  "pointer-events-auto opacity-100 translate-y-0 scale-100 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export function ProductCard({
   product,
@@ -83,6 +85,24 @@ export function ProductCard({
   const imgs = product.images ?? [];
   const [wishPulse, setWishPulse] = useState(false);
   const [eyePulse, setEyePulse] = useState(false);
+  const [actionsRevealed, setActionsRevealed] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!actionsRevealed || variant === "list") return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!cardRef.current?.contains(e.target as Node)) setActionsRevealed(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [actionsRevealed, variant]);
+
+  const overlayActionClass =
+    reduce || variant === "list"
+      ? actionVisible
+      : actionsRevealed
+        ? actionVisible
+        : `${actionHidden} group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/card:translate-y-0 group-hover/card:scale-100`;
   /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
   const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
   const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
@@ -175,7 +195,7 @@ export function ProductCard({
             <motion.button
               type="button"
               onClick={toggleWishlist}
-              className={`vx-product-wishlist-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${hoverActionShow}`}
+              className={`vx-product-wishlist-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${overlayActionClass}`}
               aria-label="Add to wishlist"
               title="Wishlist"
               whileTap={reduce ? undefined : { scale: 0.9 }}
@@ -187,7 +207,7 @@ export function ProductCard({
             <motion.button
               type="button"
               onClick={quickView}
-              className={`vx-product-action-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${hoverActionShow} motion-safe:delay-100`}
+              className={`vx-product-action-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${overlayActionClass} motion-safe:delay-75`}
               aria-label="Quick view"
               title="Quick view"
               whileTap={reduce ? undefined : { scale: 0.92 }}
@@ -199,7 +219,7 @@ export function ProductCard({
           </div>
           <Link
             href={productHref}
-            className={`pointer-events-none absolute bottom-0 left-0 right-0 z-10 ${hoverActionShow} motion-safe:delay-150`}
+            className={`absolute bottom-0 left-0 right-0 z-10 ${overlayActionClass} motion-safe:delay-100`}
           >
             <span className="vx-product-action-blink pointer-events-auto mx-auto mb-2 block w-[calc(100%-1rem)] max-w-[18rem] rounded-[12px] border border-[#F0F0F0] bg-white px-3 py-2 text-center text-xs font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)] sm:mb-3 sm:w-[calc(100%-1.5rem)] sm:rounded-[14px] sm:px-5 sm:py-2.5 sm:text-sm">
               Select options
@@ -234,14 +254,6 @@ export function ProductCard({
           {formatRsInr(product.price)}
         </p>
       </Link>
-      {variant === "grid" ? (
-        <Link
-          href={productHref}
-          className="mt-2 w-full rounded-xl border border-[#F0F0F0] bg-white px-3 py-2 text-center text-xs font-semibold text-[#111111] shadow-sm transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] md:hidden"
-        >
-          Select options
-        </Link>
-      ) : null}
       {variant === "list" ? (
         <>
           <p className="mt-3 line-clamp-2 font-[family-name:var(--font-ui)] text-sm text-[#171717]/50">
@@ -290,11 +302,15 @@ export function ProductCard({
       className={variant === "list" ? "w-full" : undefined}
     >
       <div
+        ref={cardRef}
         className={
           variant === "list"
             ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
             : "group/card flex flex-col"
         }
+        onPointerEnter={() => variant !== "list" && setActionsRevealed(true)}
+        onPointerLeave={() => variant !== "list" && setActionsRevealed(false)}
+        onTouchStart={() => variant !== "list" && setActionsRevealed(true)}
       >
         {variant === "list" ? (
           <>

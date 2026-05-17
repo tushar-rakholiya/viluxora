@@ -85,7 +85,7 @@ export function ShopMobileFilterDrawer({
         aria-label="Close filters"
         onClick={onClose}
       />
-      <div className="absolute inset-x-0 bottom-0 top-[10%] flex max-h-[90svh] flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-[0_-12px_48px_rgba(63,53,88,0.18)]">
+      <div className="absolute inset-x-0 bottom-0 flex max-h-[min(88dvh,100%)] flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-[0_-12px_48px_rgba(63,53,88,0.18)]">
         <div className="flex shrink-0 items-center justify-between border-b border-black/8 px-5 py-4">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-[0.12em] text-[#3f3558]">
             FILTERS
@@ -101,8 +101,10 @@ export function ShopMobileFilterDrawer({
             </svg>
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-2">{children}</div>
-        <div className="shrink-0 border-t border-black/8 bg-[#FFF3F8]/80 px-4 py-3 backdrop-blur-sm">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pt-2 [-webkit-overflow-scrolling:touch]">
+          <div className="pb-32">{children}</div>
+        </div>
+        <div className="shrink-0 border-t border-black/8 bg-[#FFF3F8]/95 px-4 py-3 backdrop-blur-sm">
           <button
             type="button"
             onClick={onClose}
