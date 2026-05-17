@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { LUX_EASE_OUT } from "@/lib/motion-presets";
 
 function FilterSlidersIcon({ className }: { className?: string }) {
   return (
@@ -88,14 +90,20 @@ export function ShopMobileFilterDrawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  const reduce = useReducedMotion();
 
   return (
-    <div
+    <AnimatePresence>
+      {open ? (
+    <motion.div
       className="fixed inset-0 z-[75] flex h-[100dvh] max-h-[100dvh] flex-col bg-[#FDF8FB] lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Filters"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      animate={reduce ? undefined : { opacity: 1, y: 0 }}
+      exit={reduce ? undefined : { opacity: 0, y: 16 }}
+      transition={{ duration: 0.32, ease: LUX_EASE_OUT }}
     >
       <header className="shrink-0 border-b border-[#FF3E6C]/10 bg-white px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-sm sm:px-5">
         <div className="flex items-center justify-between gap-3">
@@ -116,9 +124,18 @@ export function ShopMobileFilterDrawer({
         <p className="mt-2 text-xs text-[#3f3558]/55">Scroll for price · tap a filter to apply</p>
       </header>
 
-      <div className="vx-filter-drawer-scroll h-0 min-h-0 flex-1 overflow-y-scroll overscroll-y-contain px-4 py-3 pb-8 [-webkit-overflow-scrolling:touch] touch-pan-y">
-        {children}
-        <div className="pointer-events-none h-32 shrink-0 sm:h-36" aria-hidden />
+      <div className="relative min-h-0 flex-1">
+        <div
+          className="vx-filter-scroll-rail"
+          aria-hidden
+        >
+          <span />
+          <span />
+        </div>
+        <div className="vx-filter-drawer-scroll h-full min-h-0 overflow-y-scroll overscroll-y-contain px-4 py-3 pr-5 pb-8 [-webkit-overflow-scrolling:touch] touch-pan-y">
+          {children}
+          <div className="pointer-events-none h-36 shrink-0" aria-hidden />
+        </div>
       </div>
 
       <footer className="shrink-0 border-t border-[#FF3E6C]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(255,62,108,0.08)]">
@@ -130,6 +147,8 @@ export function ShopMobileFilterDrawer({
           Show results
         </button>
       </footer>
-    </div>
+    </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }

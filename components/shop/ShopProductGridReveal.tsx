@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
+import { ProductCardRevealProvider } from "@/components/shop/product-card-reveal-context";
 import { shopGridClass } from "@/lib/shop-grid";
 import { LUX_EASE_OUT } from "@/lib/motion-presets";
 
@@ -51,6 +52,7 @@ export function ShopProductGridReveal({
   };
 
   return (
+    <ProductCardRevealProvider>
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={`${viewKey}|${gridKey}`}
@@ -74,5 +76,6 @@ export function ShopProductGridReveal({
         ))}
       </motion.div>
     </AnimatePresence>
+    </ProductCardRevealProvider>
   );
 }

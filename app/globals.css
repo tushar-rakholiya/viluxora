@@ -619,18 +619,33 @@ body {
   cursor: pointer;
 }
 
+/* Mobile filter drawer: minimal 2-dot scroll rail (no multi-segment native thumb) */
 .vx-filter-drawer-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 62, 108, 0.45) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .vx-filter-drawer-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+.vx-filter-scroll-rail {
+  pointer-events: none;
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.vx-filter-scroll-rail span {
+  height: 6px;
   width: 6px;
-}
-.vx-filter-drawer-scroll::-webkit-scrollbar-track {
-  background: rgba(63, 53, 88, 0.06);
   border-radius: 9999px;
+  background: rgba(255, 62, 108, 0.28);
 }
-.vx-filter-drawer-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 62, 108, 0.45);
-  border-radius: 9999px;
+.vx-filter-scroll-rail span:last-child {
+  background: rgba(255, 62, 108, 0.62);
 }

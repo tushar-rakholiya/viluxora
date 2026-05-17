@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LUX_EASE_OUT, PRODUCT_CARD } from "@/lib/motion-presets";
 import { useQuickView } from "@/context/quick-view-context";
+import { useProductCardReveal } from "@/components/shop/product-card-reveal-context";
 import { formatRsInr } from "@/lib/format";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 
@@ -85,24 +86,40 @@ export function ProductCard({
   const imgs = product.images ?? [];
   const [wishPulse, setWishPulse] = useState(false);
   const [eyePulse, setEyePulse] = useState(false);
-  const [actionsRevealed, setActionsRevealed] = useState(false);
+  const revealCtx = useProductCardReveal();
+  const [localRevealed, setLocalRevealed] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const actionsRevealed = revealCtx ? revealCtx.activeId === product._id : localRevealed;
+
+  const setRevealed = useCallback(
+    (on: boolean) => {
+      if (variant === "list") return;
+      if (revealCtx) {
+        if (on) revealCtx.reveal(product._id);
+        else if (revealCtx.activeId === product._id) revealCtx.hide();
+      } else {
+        setLocalRevealed(on);
+      }
+    },
+    [revealCtx, product._id, variant]
+  );
 
   useEffect(() => {
     if (!actionsRevealed || variant === "list") return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!cardRef.current?.contains(e.target as Node)) setActionsRevealed(false);
+      if (!cardRef.current?.contains(e.target as Node)) setRevealed(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [actionsRevealed, variant]);
+  }, [actionsRevealed, variant, setRevealed]);
 
   const overlayActionClass =
     reduce || variant === "list"
       ? actionVisible
       : actionsRevealed
         ? actionVisible
-        : `${actionHidden} group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/card:translate-y-0 group-hover/card:scale-100`;
+        : `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`;
   /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
   const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
   const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
@@ -219,7 +236,7 @@ export function ProductCard({
           </div>
           <Link
             href={productHref}
-            className={`absolute bottom-0 left-0 right-0 z-10 ${overlayActionClass} motion-safe:delay-100`}
+            className={`absolute bottom-0 left-0 right-0 z-20 ${overlayActionClass} motion-safe:delay-100`}
           >
             <span className="vx-product-action-blink pointer-events-auto mx-auto mb-2 block w-[calc(100%-1rem)] max-w-[18rem] rounded-[12px] border border-[#F0F0F0] bg-white px-3 py-2 text-center text-xs font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)] sm:mb-3 sm:w-[calc(100%-1.5rem)] sm:rounded-[14px] sm:px-5 sm:py-2.5 sm:text-sm">
               Select options
@@ -308,9 +325,11 @@ export function ProductCard({
             ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
             : "group/card flex flex-col"
         }
-        onPointerEnter={() => variant !== "list" && setActionsRevealed(true)}
-        onPointerLeave={() => variant !== "list" && setActionsRevealed(false)}
-        onTouchStart={() => variant !== "list" && setActionsRevealed(true)}
+        onPointerEnter={() => variant !== "list" && setRevealed(true)}
+        onPointerLeave={(e) => {
+          if (variant !== "list" && e.pointerType === "mouse") setRevealed(false);
+        }}
+        onTouchStart={() => variant !== "list" && setRevealed(true)}
       >
         {variant === "list" ? (
           <>
