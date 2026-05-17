@@ -1,6 +1,7 @@
 import { formatInr } from "@/lib/format";
 import type { CheckoutPricing } from "@/lib/checkout-pricing";
 import {
+  COD_SURCHARGE_INR,
   PREPAID_ONLINE_DISCOUNT_INR,
   SECOND_ITEM_DISCOUNT_PERCENT,
 } from "@/lib/checkout-pricing";
@@ -20,22 +21,30 @@ export function CheckoutPricingBreakdown({ pricing, paymentMethod = "prepaid", c
       </div>
       {pricing.secondSetApplied && pricing.secondSetDiscount > 0 ? (
         <div className="flex justify-between text-emerald-700">
-          <span>Buy 1 — {SECOND_ITEM_DISCOUNT_PERCENT}% off 2nd set</span>
+          <span>Buy 1 — {SECOND_ITEM_DISCOUNT_PERCENT}% off cheaper 2nd set</span>
           <span>−{formatInr(pricing.secondSetDiscount)}</span>
         </div>
       ) : pricing.unitCount === 1 ? (
         <p className="text-xs text-[#3f3558]/55">
-          Add one more set to get {SECOND_ITEM_DISCOUNT_PERCENT}% off the second item.
+          Add one more set for {SECOND_ITEM_DISCOUNT_PERCENT}% off the lower-priced item.
         </p>
       ) : null}
       {paymentMethod === "prepaid" && pricing.prepaidApplied ? (
         <div className="flex justify-between text-emerald-700">
-          <span>Prepaid (UPI / card) discount</span>
+          <span>Online payment (UPI / card)</span>
           <span>−{formatInr(pricing.prepaidDiscount)}</span>
         </div>
-      ) : paymentMethod === "cod" ? (
+      ) : null}
+      {paymentMethod === "cod" && pricing.codApplied ? (
+        <div className="flex justify-between text-[#3f3558]/80">
+          <span>COD handling</span>
+          <span>+{formatInr(pricing.codSurcharge)}</span>
+        </div>
+      ) : null}
+      {paymentMethod === "cod" ? (
         <p className="text-xs text-[#3f3558]/55">
-          ₹{PREPAID_ONLINE_DISCOUNT_INR} prepaid discount applies when you pay online, not on COD.
+          ₹{PREPAID_ONLINE_DISCOUNT_INR} online discount not available on COD. COD fee ₹
+          {COD_SURCHARGE_INR}.
         </p>
       ) : null}
       <div

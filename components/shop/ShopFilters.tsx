@@ -302,37 +302,42 @@ export function ShopFilters({
             </div>
 
             {/* Mobile: one row (min – max) so the control does not read as two duplicate full-width filters */}
-            <div className="flex items-center gap-2 pt-1 sm:hidden">
-              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558]">
-                <span className="shrink-0 text-[10px] text-[#3f3558]/70">Min</span>
-                <span className="shrink-0 text-xs">₹</span>
-                <input
-                  type="number"
-                  value={minV}
-                  min={absMin}
-                  max={absMax}
-                  onChange={(e) => setMinV(Number(e.target.value || absMin))}
-                  onBlur={() => syncPrice(minV, maxV)}
-                  className="min-w-0 flex-1 bg-transparent text-right text-xs tabular-nums focus:outline-none"
-                />
-              </div>
-              <span className="shrink-0 text-xs font-medium text-[#3f3558]/45">–</span>
-              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-black/10 bg-white px-2 py-1.5 text-[#3f3558]">
-                <span className="shrink-0 text-[10px] text-[#3f3558]/70">Max</span>
-                <span className="shrink-0 text-xs">₹</span>
-                <input
-                  type="number"
-                  value={maxV}
-                  min={absMin}
-                  max={absMax}
-                  onChange={(e) => setMaxV(Number(e.target.value || absMax))}
-                  onBlur={() => syncPrice(minV, maxV)}
-                  className="min-w-0 flex-1 bg-transparent text-right text-xs tabular-nums focus:outline-none"
-                />
-              </div>
+            <div className="grid grid-cols-2 gap-3 pt-1 lg:hidden">
+              <label className="block text-[11px] font-medium text-[#3f3558]/70">
+                Min price
+                <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5">
+                  <span className="text-sm text-[#3f3558]">₹</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={minV}
+                    min={absMin}
+                    max={absMax}
+                    onChange={(e) => setMinV(Number(e.target.value || absMin))}
+                    onBlur={() => syncPrice(minV, maxV)}
+                    className="w-full min-w-[4.5rem] bg-transparent text-right text-base font-medium tabular-nums text-[#3f3558] focus:outline-none"
+                  />
+                </div>
+              </label>
+              <label className="block text-[11px] font-medium text-[#3f3558]/70">
+                Max price
+                <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2.5">
+                  <span className="text-sm text-[#3f3558]">₹</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={maxV}
+                    min={absMin}
+                    max={absMax}
+                    onChange={(e) => setMaxV(Number(e.target.value || absMax))}
+                    onBlur={() => syncPrice(minV, maxV)}
+                    className="w-full min-w-[4.5rem] bg-transparent text-right text-base font-medium tabular-nums text-[#3f3558] focus:outline-none"
+                  />
+                </div>
+              </label>
             </div>
 
-            <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2 sm:grid">
+            <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 pt-2 lg:grid">
               <div className="flex items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 py-2 text-[#3f3558]">
                 <span className="text-sm">₹</span>
                 <input

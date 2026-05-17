@@ -87,10 +87,42 @@ export async function POST(req: Request) {
       subtotal: pricing.subtotal,
       secondSetDiscount: pricing.secondSetDiscount,
       prepaidDiscount: pricing.prepaidDiscount,
+      codSurcharge: pricing.codSurcharge,
       total: pricing.total,
       paymentMethod,
     },
   };
+
+  if (paymentMethod === "cod") {
+    const order = await prisma.order.create({
+      data: {
+        userId: session?.user?.id ?? null,
+        email: email ?? undefined,
+        totalAmount,
+        paymentStatus: "COD",
+        orderStatus: "Pending",
+        shippingAddress: shippingPayload as Prisma.InputJsonValue,
+        items: {
+          create: lineCreates.map((i) => ({
+            productId: i.productId,
+            name: i.name,
+            quantity: i.quantity,
+            price: i.price,
+            image: i.image,
+            nailShape: i.nailShape,
+            nailSize: i.nailSize,
+          })),
+        },
+      },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      orderId: order.id,
+      paymentMethod: "cod",
+      pricing,
+    });
+  }
 
   const order = await prisma.order.create({
     data: {
@@ -147,6 +179,7 @@ export async function POST(req: Request) {
     amount: amountPaise,
     currency: "INR",
     keyId: process.env.RAZORPAY_KEY_ID,
+    paymentMethod: "prepaid",
     pricing,
   });
 }

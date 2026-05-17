@@ -2,12 +2,12 @@ export function shopGridClass(layout: string, cols: string) {
   if (layout === "list") return "";
   switch (cols) {
     case "2":
-      return "grid gap-6 grid-cols-1 sm:grid-cols-2";
+      return "grid grid-cols-2 gap-3 sm:gap-5";
     case "4":
-      return "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+      return "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5";
     case "5":
-      return "grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
+      return "grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 md:gap-4";
     default:
-      return "grid gap-8 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
+      return "grid grid-cols-3 gap-2 sm:gap-4 md:gap-5 lg:gap-6";
   }
 }

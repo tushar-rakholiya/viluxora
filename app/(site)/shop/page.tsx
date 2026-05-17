@@ -77,8 +77,8 @@ export default async function ShopPage({
   return (
     <div className={`${vxPageShell} py-8 sm:py-10`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
-        <div className="mt-6 flex flex-row items-start gap-3 sm:gap-5 lg:gap-10">
-          <aside className="w-[min(36vw,10rem)] shrink-0 min-w-0 sm:w-40 md:w-48 lg:w-72">
+        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+          <aside className="w-full shrink-0 min-w-0 lg:w-72">
             <ShopFilters
               colors={sidebar.colors}
               occasions={sidebar.occasions}

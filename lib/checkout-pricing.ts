@@ -1,8 +1,11 @@
-/** Buy 1 full price, second set in each pair gets this % off (cheaper item in the pair). */
+/** Buy 1 full price — cheaper item in each pair gets this % off. */
 export const SECOND_ITEM_DISCOUNT_PERCENT = 40;
 
-/** Online payment (Razorpay UPI/card) — not applied for cash on delivery. */
+/** Razorpay (UPI / card / netbanking / wallet) — not on COD. */
 export const PREPAID_ONLINE_DISCOUNT_INR = 100;
+
+/** Extra charge for cash on delivery (no prepaid discount). */
+export const COD_SURCHARGE_INR = 50;
 
 export type PaymentMethod = "prepaid" | "cod";
 
@@ -15,10 +18,12 @@ export type CheckoutPricing = {
   subtotal: number;
   secondSetDiscount: number;
   prepaidDiscount: number;
+  codSurcharge: number;
   total: number;
   unitCount: number;
   secondSetApplied: boolean;
   prepaidApplied: boolean;
+  codApplied: boolean;
 };
 
 export function expandUnitPrices(lines: CartLineForPricing[]): number[] {
@@ -30,7 +35,7 @@ export function expandUnitPrices(lines: CartLineForPricing[]): number[] {
   return units;
 }
 
-/** Pairs highest-first: 1st in pair full price, 2nd gets 40% off. */
+/** Pairs highest-first: 1st full price, 2nd (cheaper in pair) gets 40% off. */
 export function computeSecondSetDiscount(unitPrices: number[]): number {
   if (unitPrices.length < 2) return 0;
   const sorted = [...unitPrices].sort((a, b) => b - a);
@@ -49,20 +54,32 @@ export function computeCheckoutPricing(
   const subtotal = roundInr(units.reduce((s, p) => s + p, 0));
   const secondSetDiscount = computeSecondSetDiscount(units);
   const afterSecond = subtotal - secondSetDiscount;
+
   const prepaidDiscount =
     paymentMethod === "prepaid"
       ? Math.min(PREPAID_ONLINE_DISCOUNT_INR, Math.max(0, afterSecond))
       : 0;
-  const total = Math.max(0, roundInr(afterSecond - prepaidDiscount));
+  const codSurcharge = paymentMethod === "cod" ? COD_SURCHARGE_INR : 0;
+  const total = Math.max(0, roundInr(afterSecond - prepaidDiscount + codSurcharge));
 
   return {
     subtotal,
     secondSetDiscount,
     prepaidDiscount,
+    codSurcharge,
     total,
     unitCount: units.length,
     secondSetApplied: units.length >= 2,
     prepaidApplied: prepaidDiscount > 0,
+    codApplied: codSurcharge > 0,
+  };
+}
+
+/** Both payment totals for checkout UI (compare online vs COD). */
+export function computeCheckoutPricingPair(lines: CartLineForPricing[]) {
+  return {
+    prepaid: computeCheckoutPricing(lines, "prepaid"),
+    cod: computeCheckoutPricing(lines, "cod"),
   };
 }
 

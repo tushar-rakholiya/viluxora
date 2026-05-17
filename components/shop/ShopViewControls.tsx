@@ -15,7 +15,7 @@ const active = "border-[#FF3E6C]/35 bg-[#FF3E6C]/18 text-[#3f3558] ring-1 ring-[
 
 export function ShopViewControls({ layout, cols, onViewChange }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         onClick={() => onViewChange({ layout: "list", cols })}
