@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ProductDisplayImage } from "@/components/shop/ProductDisplayImage";
 import { isProductImageUnoptimized, normalizeProductImages } from "@/lib/product-images";
 
 type Props = {
@@ -43,23 +44,9 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   const [slideDir, setSlideDir] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
-  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
 
   const safeIdx = list.length ? idx % list.length : 0;
   const activeSrc = list[safeIdx] ?? "";
-  const activeUnoptimized = isProductImageUnoptimized(activeSrc);
-
-  const markLoaded = useCallback((src: string) => {
-    setLoadedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
-  }, []);
-
-  useEffect(() => {
-    for (const src of list) {
-      const img = new window.Image();
-      img.onload = () => markLoaded(src);
-      img.src = src;
-    }
-  }, [list, markLoaded]);
 
   useEffect(() => {
     setPortalReady(true);
@@ -158,7 +145,6 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                 className="object-cover"
                 sizes="80px"
                 unoptimized={r}
-                onLoad={() => markLoaded(src)}
               />
             </span>
           </button>
@@ -203,39 +189,39 @@ export function ProductGallery({ images, name, className = "" }: Props) {
             <IconZoom />
           </button>
 
-          <AnimatePresence mode="wait" initial={false} custom={slideDir}>
-            <motion.div
-              key={`${safeIdx}-${activeSrc}`}
-              custom={slideDir}
-              variants={imgVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: reduce ? 0.12 : 0.28, ease }}
-              className="absolute inset-0"
-            >
-              {!loadedSrcs[activeSrc] ? (
-                <div
-                  className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#fdf6f7] to-[#f5f2f4]"
-                  aria-hidden
+          {list.length > 1 ? (
+            <AnimatePresence mode="sync" initial={false} custom={slideDir}>
+              <motion.div
+                key={`${safeIdx}-${activeSrc}`}
+                custom={slideDir}
+                variants={imgVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: reduce ? 0.12 : 0.28, ease }}
+                className="absolute inset-0 size-full"
+              >
+                <ProductDisplayImage
+                  src={activeSrc}
+                  alt={name}
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  priority={safeIdx === 0}
+                  loading="eager"
                 />
-              ) : null}
-              <Image
+              </motion.div>
+            </AnimatePresence>
+          ) : (
+            <div className="absolute inset-0 size-full">
+              <ProductDisplayImage
                 src={activeSrc}
                 alt={name}
-                fill
-                className={`object-cover transition-opacity duration-300 ${
-                  loadedSrcs[activeSrc] ? "opacity-100" : "opacity-0"
-                }`}
-                priority={safeIdx === 0}
-                loading={safeIdx === 0 ? undefined : "eager"}
-                fetchPriority={safeIdx === 0 ? "high" : "auto"}
-                unoptimized={activeUnoptimized}
+                className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                onLoad={() => markLoaded(activeSrc)}
+                priority
               />
-            </motion.div>
-          </AnimatePresence>
+            </div>
+          )}
 
           {list.length > 1 ? (
             <>
@@ -340,37 +326,36 @@ export function ProductGallery({ images, name, className = "" }: Props) {
 
                       <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
                         <div className="relative z-[1] h-[min(78dvh,78vw)] w-full max-w-5xl overflow-hidden sm:h-[min(82dvh,900px)]">
-                          <AnimatePresence mode="wait" initial={false} custom={slideDir}>
-                            <motion.div
-                              key={`lb-main-${safeIdx}-${activeSrc}`}
-                              custom={slideDir}
-                              variants={imgVariants}
-                              initial="enter"
-                              animate="center"
-                              exit="exit"
-                              transition={{ duration: reduce ? 0.12 : 0.32, ease }}
-                              className="absolute inset-0"
-                            >
-                              {!loadedSrcs[activeSrc] ? (
-                                <div
-                                  className="absolute inset-0 animate-pulse bg-[#f5f2f4]/80"
-                                  aria-hidden
+                          {list.length > 1 ? (
+                            <AnimatePresence mode="sync" initial={false} custom={slideDir}>
+                              <motion.div
+                                key={`lb-main-${safeIdx}-${activeSrc}`}
+                                custom={slideDir}
+                                variants={imgVariants}
+                                initial="enter"
+                                animate="center"
+                                exit="exit"
+                                transition={{ duration: reduce ? 0.12 : 0.32, ease }}
+                                className="absolute inset-0 size-full"
+                              >
+                                <ProductDisplayImage
+                                  src={activeSrc}
+                                  alt={name}
+                                  className="object-contain"
+                                  sizes="100vw"
+                                  priority
                                 />
-                              ) : null}
-                              <Image
-                                src={activeSrc}
-                                alt={name}
-                                fill
-                                className={`object-contain transition-opacity duration-300 ${
-                                  loadedSrcs[activeSrc] ? "opacity-100" : "opacity-0"
-                                }`}
-                                unoptimized={activeUnoptimized}
-                                priority
-                                sizes="100vw"
-                                onLoad={() => markLoaded(activeSrc)}
-                              />
-                            </motion.div>
-                          </AnimatePresence>
+                              </motion.div>
+                            </AnimatePresence>
+                          ) : (
+                            <ProductDisplayImage
+                              src={activeSrc}
+                              alt={name}
+                              className="object-contain"
+                              sizes="100vw"
+                              priority
+                            />
+                          )}
                         </div>
 
                         {list.length > 1 ? (

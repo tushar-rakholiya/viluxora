@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { ProductDisplayImage } from "@/components/shop/ProductDisplayImage";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useQuickView } from "@/context/quick-view-context";
@@ -93,7 +93,6 @@ export function ProductQuickView() {
 
   const imgs = product?.images ?? preview?.images ?? [];
   const mainImg = imgs[imgIdx] ?? imgs[0] ?? "";
-  const remote = mainImg.startsWith("http");
   const canNav = imgs.length > 1;
 
   const shapeOpts = useMemo(
@@ -192,13 +191,11 @@ export function ProductQuickView() {
                       transition={{ duration: reduceMotion ? 0.08 : dur + 0.02, ease }}
                       className="absolute inset-0"
                     >
-                      <Image
+                      <ProductDisplayImage
                         src={mainImg}
                         alt={product?.name ?? ""}
-                        fill
                         className="object-cover"
                         sizes="(max-width: 768px) 92vw, 440px"
-                        unoptimized={remote}
                         priority
                       />
                     </motion.div>

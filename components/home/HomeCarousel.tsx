@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import { HeroSlideImage } from "@/components/home/HeroSlideImage";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export type Slide = { src: string; alt: string; caption?: string };
@@ -38,15 +38,11 @@ const arrowBtnClass =
 /** Time each hero slide stays visible before auto-advancing (ms). */
 const AUTO_ADVANCE_MS = 12_000;
 
-/** Crossfade between stacked slides (seconds) — slightly longer reads smoother than a quick opacity blink. */
-const HERO_CROSSFADE_SEC = 1.15;
+/** Crossfade between stacked slides (seconds). */
+const HERO_CROSSFADE_SEC = 0.55;
 
 /** If the next slide is still loading, wait up to this long before advancing anyway. */
 const AUTO_ADVANCE_MAX_WAIT_MS = 4_000;
-
-function isLocalHeroAsset(src: string) {
-  return src.startsWith("/") && !src.startsWith("//");
-}
 
 export function HomeCarousel({
   slides,
@@ -96,6 +92,7 @@ export function HomeCarousel({
       img.onload = () => markLoaded(s.src);
       img.onerror = () => markFailed(s.src);
       img.src = s.src;
+      if (img.complete) markLoaded(s.src);
     }
     return () => {
       for (const link of controllers) link.remove();
@@ -153,64 +150,37 @@ export function HomeCarousel({
       : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
 
   const imageLayer = (s: Slide, idx: number, active: boolean) => {
-    const isLoaded = !!loadedSrcs[s.src];
     const isFailed = !!failedSrcs[s.src];
 
     return (
     <motion.div
       key={s.src}
       initial={false}
-      animate={{
-        opacity: active ? 1 : 0,
-        scale: reduce ? 1 : active ? 1 : 1.06,
-      }}
+      animate={{ opacity: active ? 1 : 0 }}
       transition={{
         opacity: {
-          duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
-          ease: [0.33, 0, 0.2, 1],
-        },
-        scale: {
-          duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
+          duration: reduce ? 0.15 : HERO_CROSSFADE_SEC,
           ease: [0.33, 0, 0.2, 1],
         },
       }}
-      className="absolute inset-0 will-change-[opacity,transform]"
+      className="absolute inset-0"
       style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
       aria-hidden={!active}
     >
-      {active && !isLoaded && !isFailed ? (
+      {active && !loadedSrcs[s.src] && !isFailed ? (
         <div
-          className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#FFF3F8] via-white to-[#E9E1FC]/40"
+          className="absolute inset-0 bg-gradient-to-br from-[#FFF3F8] via-white to-[#E9E1FC]/40"
           aria-hidden
         />
       ) : null}
-      <motion.div
-        className="absolute inset-0"
-        animate={
-          reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }
-        }
-        transition={
-          reduce || slides.length > 1
-            ? { duration: 0 }
-            : { duration: 14, repeat: Infinity, ease: "easeInOut" }
-        }
-      >
-        <Image
+      <div className="absolute inset-0 size-full">
+        <HeroSlideImage
           src={s.src}
           alt={s.alt}
-          fill
-          className={`object-cover object-center transition-opacity duration-300 ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          } ${premiumOverlay ? "brightness-[1.03]" : ""}`}
-          sizes="100vw"
-          priority={idx < 2}
-          loading="eager"
-          fetchPriority={idx < 2 ? "high" : "auto"}
-          unoptimized={s.src.startsWith("http") || isLocalHeroAsset(s.src)}
-          onLoad={() => markLoaded(s.src)}
-          onError={() => markFailed(s.src)}
+          priority={idx === 0}
+          className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
         />
-      </motion.div>
+      </div>
       {variant === "full" && premiumOverlay && active ? (
         <>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
@@ -230,40 +200,23 @@ export function HomeCarousel({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${slide.src}-${i}`}
-              initial={{ opacity: 0, scale: reduce ? 1 : 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: reduce ? 1 : 1.04 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{
-                duration: reduce ? 0.22 : HERO_CROSSFADE_SEC,
+                duration: reduce ? 0.15 : HERO_CROSSFADE_SEC,
                 ease: [0.33, 0, 0.2, 1],
               }}
-              className="absolute inset-0 will-change-[opacity,transform]"
+              className="absolute inset-0"
             >
-              <motion.div
-                className="absolute inset-0"
-                animate={
-                  reduce || slides.length > 1 ? { scale: 1 } : { scale: [1, 1.035, 1] }
-                }
-                transition={
-                  reduce || slides.length > 1
-                    ? { duration: 0 }
-                    : { duration: 14, repeat: Infinity, ease: "easeInOut" }
-                }
-              >
-                <Image
+              <div className="absolute inset-0 size-full">
+                <HeroSlideImage
                   src={slide.src}
                   alt={slide.alt}
-                  fill
-                  className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
-                  sizes="100vw"
                   priority
-                  loading="eager"
-                  fetchPriority="high"
-                  unoptimized={slide.src.startsWith("http") || isLocalHeroAsset(slide.src)}
-                  onLoad={() => markLoaded(slide.src)}
-                  onError={() => markFailed(slide.src)}
+                  className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
                 />
-              </motion.div>
+              </div>
               {variant === "full" && premiumOverlay ? (
                 <>
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
@@ -286,13 +239,9 @@ export function HomeCarousel({
               className="max-w-xl pb-12 pt-28 sm:pb-16 sm:pt-32 lg:pb-24"
               initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : 0.04, ease: [0.22, 1, 0.36, 1] }}
             >
-              <motion.p
-                className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#111111]"
-                animate={reduce ? undefined : { opacity: [0.85, 1, 0.85] }}
-                transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-              >
+              <motion.p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#111111] opacity-90">
                 Vi.Luxora · Nail couture
               </motion.p>
               <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-semibold leading-[1.05] tracking-tight text-[#111111] sm:text-5xl lg:text-[3.35rem]">

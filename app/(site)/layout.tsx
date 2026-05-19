@@ -2,7 +2,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/home/Footer";
 import { SocialDock } from "@/components/layout/SocialDock";
 import { ScrollToTopOnRouteChange } from "@/components/layout/ScrollToTopOnRouteChange";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { ConditionalBreadcrumbs } from "@/components/layout/ConditionalBreadcrumbs";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SiteDynamicOverlays } from "@/components/layout/SiteDynamicOverlays";
@@ -28,9 +27,7 @@ export default function SiteLayout({
             {children}
           </div>
         </main>
-        <ScrollReveal as="div" className="block w-full" amount={0.08}>
-          <Footer />
-        </ScrollReveal>
+        <Footer />
         <SiteDynamicOverlays />
         <SocialDock />
       </div>

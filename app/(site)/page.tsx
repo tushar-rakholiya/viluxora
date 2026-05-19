@@ -1,4 +1,6 @@
+import { preload } from "react-dom";
 import { TrustBar } from "@/components/home/TrustBar";
+import { HOME_HERO_SLIDES } from "@/lib/home-hero-slides";
 import { WhyUs } from "@/components/home/WhyUs";
 import { SocialProof } from "@/components/home/SocialProof";
 import { Reviews } from "@/components/home/Reviews";
@@ -17,6 +19,9 @@ function mapProducts(docs: Awaited<ReturnType<typeof getHomeBestSellerProducts>>
 }
 
 export default async function HomePage() {
+  preload(HOME_HERO_SLIDES[0]!.src, { as: "image", fetchPriority: "high" });
+  preload(HOME_HERO_SLIDES[1]!.src, { as: "image" });
+
   const featured = await getHomeBestSellerProducts(24);
   const products = mapProducts(featured);
 
@@ -24,19 +29,7 @@ export default async function HomePage() {
     <>
       <section className="w-full bg-white">
         <div className="relative w-full">
-          <HomeCarousel
-            variant="full"
-            slides={[
-              {
-                src: "/home/home-hero.jpeg",
-                alt: "Vi.Luxora — luxury handcrafted press-on nails",
-              },
-              {
-                src: "/home/home-hero-2.jpeg",
-                alt: "Vi.Luxora — offer banner",
-              },
-            ]}
-          />
+          <HomeCarousel variant="full" slides={[...HOME_HERO_SLIDES]} />
         </div>
       </section>
 

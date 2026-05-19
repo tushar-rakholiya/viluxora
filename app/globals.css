@@ -545,6 +545,12 @@ body {
 .vx-ambient-blob {
   will-change: transform;
 }
+@media (max-width: 768px) {
+  .vx-ambient-blob {
+    animation: none !important;
+    will-change: auto;
+  }
+}
 .vx-ambient-blob--a {
   animation: vx-ambient-drift-a 28s ease-in-out infinite;
 }

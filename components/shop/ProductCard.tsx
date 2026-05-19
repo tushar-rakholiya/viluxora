@@ -9,6 +9,7 @@ import { useQuickView } from "@/context/quick-view-context";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useProductCardReveal } from "@/components/shop/product-card-reveal-context";
 import { formatRsInr } from "@/lib/format";
+import { isProductImageUnoptimized } from "@/lib/product-images";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 
 export type ProductCardProduct = {
@@ -123,8 +124,8 @@ export function ProductCard({
   /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
   const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
   const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
-  const primaryRemote = primary.startsWith("http");
-  const secondaryRemote = secondary?.startsWith("http") ?? false;
+  const primaryUnopt = isProductImageUnoptimized(primary);
+  const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
@@ -178,7 +179,7 @@ export function ProductCard({
                   : "(max-width: 640px) 90vw, (max-width: 1280px) 33vw, 360px"
               }
               loading="lazy"
-              unoptimized={primaryRemote}
+              unoptimized={primaryUnopt}
             />
           </div>
           {secondary ? (
@@ -193,7 +194,7 @@ export function ProductCard({
                   : "(max-width: 640px) 90vw, (max-width: 1280px) 33vw, 360px"
               }
               loading="lazy"
-              unoptimized={secondaryRemote}
+              unoptimized={secondaryUnopt}
             />
           ) : null}
         </div>

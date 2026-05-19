@@ -22,8 +22,8 @@ export function SitePreloader() {
       /* private mode */
     }
     setShow(true);
-    const minMs = 520;
-    const maxMs = 1400;
+    const minMs = 120;
+    const maxMs = 650;
     const t0 = performance.now();
     const done = () => {
       const elapsed = performance.now() - t0;
