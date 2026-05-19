@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -41,6 +41,13 @@ const AUTO_ADVANCE_MS = 12_000;
 /** Crossfade between stacked slides (seconds) — slightly longer reads smoother than a quick opacity blink. */
 const HERO_CROSSFADE_SEC = 1.15;
 
+/** If the next slide is still loading, wait up to this long before advancing anyway. */
+const AUTO_ADVANCE_MAX_WAIT_MS = 4_000;
+
+function isLocalHeroAsset(src: string) {
+  return src.startsWith("/") && !src.startsWith("//");
+}
+
 export function HomeCarousel({
   slides,
   variant = "boxed",
@@ -54,6 +61,46 @@ export function HomeCarousel({
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
   const [timerEpoch, setTimerEpoch] = useState(0);
+  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
+  const [failedSrcs, setFailedSrcs] = useState<Record<string, true>>({});
+  const waitingForSrc = useRef<string | null>(null);
+  const waitStartedAt = useRef<number>(0);
+
+  const markLoaded = useCallback((src: string) => {
+    setLoadedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+    setFailedSrcs((prev) => {
+      if (!prev[src]) return prev;
+      const next = { ...prev };
+      delete next[src];
+      return next;
+    });
+  }, []);
+
+  const markFailed = useCallback((src: string) => {
+    setFailedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  }, []);
+
+  /** Preload every slide up front so slide 2 is ready before the crossfade (fixes intermittent blank second hero). */
+  useEffect(() => {
+    const controllers: HTMLLinkElement[] = [];
+    for (const s of slides) {
+      if (typeof document !== "undefined") {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.href = s.src;
+        document.head.appendChild(link);
+        controllers.push(link);
+      }
+      const img = new window.Image();
+      img.onload = () => markLoaded(s.src);
+      img.onerror = () => markFailed(s.src);
+      img.src = s.src;
+    }
+    return () => {
+      for (const link of controllers) link.remove();
+    };
+  }, [slides, markLoaded, markFailed]);
 
   const go = useCallback(
     (delta: number) => {
@@ -65,9 +112,29 @@ export function HomeCarousel({
 
   useEffect(() => {
     if (slides.length < 2) return;
-    const t = setInterval(() => setI((x) => (x + 1) % slides.length), AUTO_ADVANCE_MS);
-    return () => clearInterval(t);
-  }, [slides.length, timerEpoch]);
+    const t = window.setInterval(() => {
+      setI((current) => {
+        const next = (current + 1) % slides.length;
+        const nextSrc = slides[next]!.src;
+        if (loadedSrcs[nextSrc] || failedSrcs[nextSrc]) {
+          waitingForSrc.current = null;
+          return next;
+        }
+        const now = Date.now();
+        if (waitingForSrc.current !== nextSrc) {
+          waitingForSrc.current = nextSrc;
+          waitStartedAt.current = now;
+          return current;
+        }
+        if (now - waitStartedAt.current >= AUTO_ADVANCE_MAX_WAIT_MS) {
+          waitingForSrc.current = null;
+          return next;
+        }
+        return current;
+      });
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(t);
+  }, [slides, loadedSrcs, failedSrcs, timerEpoch]);
 
   if (slides.length === 0) return null;
   const slide = slides[i]!;
@@ -85,7 +152,11 @@ export function HomeCarousel({
       ? "aspect-[21/11] min-h-[220px] sm:aspect-[2.5/1] md:aspect-[21/9]"
       : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
 
-  const imageLayer = (s: Slide, idx: number, active: boolean) => (
+  const imageLayer = (s: Slide, idx: number, active: boolean) => {
+    const isLoaded = !!loadedSrcs[s.src];
+    const isFailed = !!failedSrcs[s.src];
+
+    return (
     <motion.div
       key={s.src}
       initial={false}
@@ -107,6 +178,12 @@ export function HomeCarousel({
       style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
       aria-hidden={!active}
     >
+      {active && !isLoaded && !isFailed ? (
+        <div
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#FFF3F8] via-white to-[#E9E1FC]/40"
+          aria-hidden
+        />
+      ) : null}
       <motion.div
         className="absolute inset-0"
         animate={
@@ -122,12 +199,16 @@ export function HomeCarousel({
           src={s.src}
           alt={s.alt}
           fill
-          className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
+          className={`object-cover object-center transition-opacity duration-300 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          } ${premiumOverlay ? "brightness-[1.03]" : ""}`}
           sizes="100vw"
-          priority={idx === 0}
-          loading={idx === 0 ? undefined : "eager"}
-          fetchPriority={idx <= 1 ? "high" : "auto"}
-          unoptimized={s.src.startsWith("http")}
+          priority={idx < 2}
+          loading="eager"
+          fetchPriority={idx < 2 ? "high" : "auto"}
+          unoptimized={s.src.startsWith("http") || isLocalHeroAsset(s.src)}
+          onLoad={() => markLoaded(s.src)}
+          onError={() => markFailed(s.src)}
         />
       </motion.div>
       {variant === "full" && premiumOverlay && active ? (
@@ -138,6 +219,7 @@ export function HomeCarousel({
       ) : null}
     </motion.div>
   );
+  };
 
   return (
     <div className={wrapClass}>
@@ -174,9 +256,12 @@ export function HomeCarousel({
                   fill
                   className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
                   sizes="100vw"
-                  priority={i === 0}
-                  loading={i === 0 ? undefined : "lazy"}
-                  unoptimized={slide.src.startsWith("http")}
+                  priority
+                  loading="eager"
+                  fetchPriority="high"
+                  unoptimized={slide.src.startsWith("http") || isLocalHeroAsset(slide.src)}
+                  onLoad={() => markLoaded(slide.src)}
+                  onError={() => markFailed(slide.src)}
                 />
               </motion.div>
               {variant === "full" && premiumOverlay ? (
