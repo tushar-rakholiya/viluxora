@@ -26,7 +26,14 @@ export default async function WishlistPage() {
       where: { userId: session.user.id },
       include: { product: true },
     });
-    products = rows.map((r) => clientProductToCard(productToClient(r.product)));
+    const live = rows.filter((r) => r.product);
+    const staleIds = rows.filter((r) => !r.product).map((r) => r.productId);
+    if (staleIds.length > 0) {
+      await prisma.wishlist.deleteMany({
+        where: { userId: session.user.id, productId: { in: staleIds } },
+      });
+    }
+    products = live.map((r) => clientProductToCard(productToClient(r.product)));
   } catch {
     products = [];
   }

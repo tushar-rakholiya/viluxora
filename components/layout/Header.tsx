@@ -245,14 +245,25 @@ export function Header() {
         </Link>
       )}
 
-      <Link href="/wishlist" className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]" aria-label="Wishlist" title="Wishlist">
+      <Link
+        href={session?.user ? "/wishlist" : "/login?callbackUrl=/wishlist"}
+        className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
+        aria-label="Wishlist"
+        title="Wishlist"
+      >
         <IconHeart />
         <WishlistCount />
       </Link>
 
       <motion.button
         type="button"
-        onClick={toggleCart}
+        onClick={() => {
+          if (!session?.user) {
+            router.push("/login?callbackUrl=/cart");
+            return;
+          }
+          toggleCart();
+        }}
         className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
         aria-label="Shopping bag"
         title="Bag"

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRequireLogin } from "@/lib/use-require-login";
 import { useCart } from "@/context/cart-context";
 import type { ClientProduct } from "@/lib/serialize";
 import { formatRsInr } from "@/lib/format";
@@ -137,6 +138,7 @@ export function ProductDetailClient({
 }) {
   const router = useRouter();
   const { addItem } = useCart();
+  const { requireLogin } = useRequireLogin();
   const defaults = useMemo(() => defaultNailSelections(product), [product]);
 
   const shapeOpts = useMemo(() => mergeShapeOptions(product.extraShapes ?? []), [product.extraShapes]);
@@ -174,6 +176,7 @@ export function ProductDetailClient({
 
   const addLineToCart = useCallback(() => {
     if (!canAdd) return;
+    if (!requireLogin(`/product/${product.slug}`)) return;
     addItem({
       productId: String(product._id),
       slug: product.slug,
@@ -184,7 +187,7 @@ export function ProductDetailClient({
       nailShape: shape || undefined,
       nailSize: size || undefined,
     });
-  }, [addItem, canAdd, product, mainImg, qty, shape, size]);
+  }, [addItem, canAdd, product, mainImg, qty, shape, size, requireLogin]);
 
   const handleAddToCart = useCallback(() => {
     addLineToCart();
@@ -192,8 +195,8 @@ export function ProductDetailClient({
 
   const handleBuyNow = useCallback(() => {
     addLineToCart();
-    router.push("/checkout");
-  }, [addLineToCart, router]);
+    if (requireLogin("/checkout")) router.push("/checkout");
+  }, [addLineToCart, router, requireLogin]);
 
   const prepaidBadgeShort = prepaidHighlightLabel(product.prepaidOfferText);
 

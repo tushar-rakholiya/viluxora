@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LUX_EASE_OUT, PRODUCT_CARD } from "@/lib/motion-presets";
 import { useQuickView } from "@/context/quick-view-context";
+import { useRequireLogin } from "@/lib/use-require-login";
 import { useProductCardReveal } from "@/components/shop/product-card-reveal-context";
 import { formatRsInr } from "@/lib/format";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
@@ -80,8 +80,8 @@ export function ProductCard({
   disableHoverMotion?: boolean;
 }) {
   const productHref = `/product/${encodeURIComponent(product.slug)}`;
-  const { data: session } = useSession();
   const { open: openQuickView } = useQuickView();
+  const { requireLogin } = useRequireLogin();
   const reduce = useReducedMotion();
   const imgs = product.images ?? [];
   const [wishPulse, setWishPulse] = useState(false);
@@ -131,10 +131,7 @@ export function ProductCard({
     e.stopPropagation();
     setWishPulse(true);
     window.setTimeout(() => setWishPulse(false), 260);
-    if (!session?.user) {
-      window.location.href = `/login?callbackUrl=/shop`;
-      return;
-    }
+    if (!requireLogin(`/product/${product.slug}`)) return;
     const res = await fetch("/api/wishlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

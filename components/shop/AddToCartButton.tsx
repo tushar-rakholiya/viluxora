@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/context/cart-context";
+import { useRequireLogin } from "@/lib/use-require-login";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export function AddToCartButton({
@@ -21,6 +22,7 @@ export function AddToCartButton({
   onAdded?: () => void;
 }) {
   const { addItem } = useCart();
+  const { requireLogin } = useRequireLogin();
 
   return (
     <MagneticButton strength={0.35} className="inline-block w-full sm:w-auto">
@@ -28,6 +30,7 @@ export function AddToCartButton({
         type="button"
         disabled={disabled}
         onClick={() => {
+          if (!requireLogin()) return;
           addItem({
             productId: product._id,
             slug: product.slug,

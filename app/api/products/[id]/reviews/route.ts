@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { productReviewSchema } from "@/lib/validators";
-import { getSession } from "@/lib/auth-helpers";
+import { requireAuth } from "@/lib/auth-helpers";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -34,7 +34,10 @@ export async function GET(_req: Request, { params }: Params) {
 }
 
 export async function POST(req: Request, { params }: Params) {
-  const session = await getSession();
+  const { session, error: authError } = await requireAuth();
+  if (authError) {
+    return NextResponse.json({ error: "Sign in to write a review." }, { status: 401 });
+  }
 
   const { id } = await params;
 
@@ -69,7 +72,7 @@ export async function POST(req: Request, { params }: Params) {
         anonymous: !!parsed.data.anonymous,
         image: parsed.data.image,
         featureRequested: !!parsed.data.featureRequested,
-        userId: session?.user?.id ?? null,
+        userId: session!.user.id,
       },
       include: { user: { select: { name: true } } },
     });

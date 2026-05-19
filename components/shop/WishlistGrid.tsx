@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { clientProductToCard } from "@/lib/product-card-map";
+import type { ClientProduct } from "@/lib/serialize";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
 import { ScrollRevealList } from "@/components/motion/ScrollReveal";
 import Link from "next/link";
@@ -10,6 +12,25 @@ import { dispatchWishlistChanged } from "@/lib/wishlist-events";
 export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
   const [items, setItems] = useState<ProductCardProduct[]>(initial);
   const ids = useMemo(() => new Set(items.map((p) => p._id)), [items]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/wishlist", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { products?: ClientProduct[] };
+        const next = (data.products ?? []).map((p) => clientProductToCard(p));
+        if (!cancelled) setItems(next);
+        dispatchWishlistChanged({ count: next.length });
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function remove(productId: string) {
     try {

@@ -1,7 +1,9 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useRequireLogin } from "@/lib/use-require-login";
 import { compressReviewPhotoFile } from "@/lib/review-image-compress";
 
 export type ReviewDto = {
@@ -21,6 +23,9 @@ export function ProductReviews({
   initialReviews: ReviewDto[];
 }) {
   const { data: session } = useSession();
+  const pathname = usePathname();
+  const { requireLogin } = useRequireLogin();
+  const modalRef = useRef<HTMLDivElement>(null);
   const [reviews, setReviews] = useState<ReviewDto[]>(initialReviews);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"rating" | "comment" | "about" | "photo" | "done">("rating");
@@ -38,6 +43,14 @@ export function ProductReviews({
     if (!reviews.length) return 0;
     return reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
   }, [reviews]);
+
+  useEffect(() => {
+    if (!open || !modalRef.current) return;
+    const t = window.setTimeout(() => {
+      modalRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 40);
+    return () => window.clearTimeout(t);
+  }, [open, step]);
 
   const refresh = useCallback(async () => {
     const res = await fetch(`/api/products/${productId}/reviews`);
@@ -125,6 +138,7 @@ export function ProductReviews({
         <button
           type="button"
           onClick={() => {
+            if (!requireLogin(pathname ?? `/product`)) return;
             setOpen(true);
             setStep("rating");
             setMsg(null);
@@ -143,8 +157,11 @@ export function ProductReviews({
       </div>
 
       {open ? (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
+        <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-[max(4.5rem,env(safe-area-inset-top))] pb-10 sm:pt-20">
+          <div
+            ref={modalRef}
+            className="my-auto w-full max-w-lg scroll-mt-24 rounded-2xl bg-white p-5 shadow-2xl"
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-lg font-semibold text-[#2B2B2B]">

@@ -22,6 +22,14 @@ export async function GET() {
     where: { id: { in: ids } },
   });
 
+  const validIds = new Set(products.map((p) => p.id));
+  const staleIds = ids.filter((id) => !validIds.has(id));
+  if (staleIds.length > 0) {
+    await prisma.wishlist.deleteMany({
+      where: { userId: session!.user.id, productId: { in: staleIds } },
+    });
+  }
+
   return NextResponse.json({ products: products.map(productToClient) });
 }
 

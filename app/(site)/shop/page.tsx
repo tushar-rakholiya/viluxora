@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { requireCustomerAuth } from "@/lib/require-customer-auth";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { ShopCatalogLayout } from "@/components/shop/ShopCatalogLayout";
@@ -35,6 +36,7 @@ export default async function ShopPage({
 }: {
   searchParams: Promise<SP>;
 }) {
+  await requireCustomerAuth("/shop");
   const sp = await searchParams;
   let products: ProductCardProduct[] = [];
   let dbError = false;

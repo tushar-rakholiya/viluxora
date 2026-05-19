@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { getCartLineKey } from "@/lib/cart-line-key";
+import { pruneCartLinesToExistingProducts } from "@/lib/prune-cart-lines";
 import { VILUXORA_CART_STORAGE_KEY } from "@/lib/viluxora-shop-memory";
 
 export type CartLine = {
@@ -54,17 +55,47 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw && raw.trim()) {
-        const parsed = JSON.parse(raw) as Partial<CartLine>[];
-        setItems(parsed.map((p) => normalizeLine(p as CartLine)));
+    let cancelled = false;
+    (async () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        let lines: CartLine[] = [];
+        if (raw && raw.trim()) {
+          const parsed = JSON.parse(raw) as Partial<CartLine>[];
+          lines = parsed.map((p) => normalizeLine(p as CartLine));
+        }
+        const pruned = await pruneCartLinesToExistingProducts(lines);
+        if (!cancelled) setItems(pruned);
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
-    setHydrated(true);
+      if (!cancelled) setHydrated(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    async function pruneFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw?.trim()) return;
+        const parsed = JSON.parse(raw) as Partial<CartLine>[];
+        const lines = parsed.map((p) => normalizeLine(p as CartLine));
+        const pruned = await pruneCartLinesToExistingProducts(lines);
+        setItems((prev) => (JSON.stringify(prev) === JSON.stringify(pruned) ? prev : pruned));
+      } catch {
+        /* ignore */
+      }
+    }
+    function onFocus() {
+      void pruneFromStorage();
+    }
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;

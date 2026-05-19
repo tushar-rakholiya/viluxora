@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkoutInitSchema } from "@/lib/validators";
 import { getRazorpay } from "@/lib/razorpay";
-import { getSession } from "@/lib/auth-helpers";
+import { requireAuth } from "@/lib/auth-helpers";
 import type { Prisma } from "@prisma/client";
 import { validateCartVariants } from "@/lib/checkout-variants";
 import { computeCheckoutPricing } from "@/lib/checkout-pricing";
@@ -23,15 +23,15 @@ export async function POST(req: Request) {
     );
   }
 
-  const { items, shippingAddress, email: bodyEmail, paymentMethod } = parsed.data;
-  const session = await getSession();
-  const email = session?.user?.email ?? bodyEmail;
+  const { items, shippingAddress, paymentMethod } = parsed.data;
+  const { session, error: authError } = await requireAuth();
+  if (authError) {
+    return NextResponse.json({ error: "Sign in to place an order." }, { status: 401 });
+  }
+  const email = session!.user.email;
 
   if (!email?.trim()) {
-    return NextResponse.json(
-      { error: "Email is required. Sign in or provide your email." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Account email is required." }, { status: 400 });
   }
 
   const lineCreates: Array<{
@@ -96,8 +96,8 @@ export async function POST(req: Request) {
   if (paymentMethod === "cod") {
     const order = await prisma.order.create({
       data: {
-        userId: session?.user?.id ?? null,
-        email: email ?? undefined,
+        userId: session!.user.id,
+        email,
         totalAmount,
         paymentStatus: "COD",
         orderStatus: "Pending",
@@ -126,8 +126,8 @@ export async function POST(req: Request) {
 
   const order = await prisma.order.create({
     data: {
-      userId: session?.user?.id ?? null,
-      email: email ?? undefined,
+      userId: session!.user.id,
+      email,
       totalAmount,
       paymentStatus: "Pending",
       orderStatus: "Pending",
