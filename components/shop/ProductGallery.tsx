@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ProductDisplayImage } from "@/components/shop/ProductDisplayImage";
-import { isProductImageUnoptimized, normalizeProductImages } from "@/lib/product-images";
+import { normalizeProductImages } from "@/lib/product-images";
 
 type Props = {
   images: string[];
@@ -37,16 +35,42 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const scrollbarNone =
   "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
+function GalleryPicture({
+  src,
+  alt,
+  visible,
+  priority = false,
+  fit = "cover",
+}: {
+  src: string;
+  alt: string;
+  visible: boolean;
+  priority?: boolean;
+  fit?: "cover" | "contain";
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      decoding="async"
+      fetchPriority={priority ? "high" : "auto"}
+      loading={priority ? "eager" : "lazy"}
+      className={`absolute inset-0 size-full transition-opacity duration-300 ${
+        fit === "contain" ? "object-contain" : "object-cover"
+      } ${visible ? "z-[2] opacity-100" : "z-[1] opacity-0 pointer-events-none"}`}
+    />
+  );
+}
+
 export function ProductGallery({ images, name, className = "" }: Props) {
   const list = useMemo(() => normalizeProductImages(images), [images]);
   const reduce = useReducedMotion();
   const [idx, setIdx] = useState(0);
-  const [slideDir, setSlideDir] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
 
   const safeIdx = list.length ? idx % list.length : 0;
-  const activeSrc = list[safeIdx] ?? "";
 
   useEffect(() => {
     setPortalReady(true);
@@ -58,34 +82,18 @@ export function ProductGallery({ images, name, className = "" }: Props) {
 
   const next = useCallback(() => {
     if (list.length < 2) return;
-    setSlideDir(1);
     setIdx((i) => (i + 1) % list.length);
   }, [list.length]);
 
   const prev = useCallback(() => {
     if (list.length < 2) return;
-    setSlideDir(-1);
     setIdx((i) => (i - 1 + list.length) % list.length);
   }, [list.length]);
 
   function goToThumb(i: number) {
     if (list.length < 2 || i === safeIdx) return;
-    setSlideDir(i > safeIdx ? 1 : -1);
     setIdx(i);
   }
-
-  /** Keep opacity at 1 so images never stay invisible if the slide animation is interrupted. */
-  const imgVariants = {
-    enter: (d: number) => ({
-      opacity: 1,
-      x: reduce ? 0 : d * 18,
-    }),
-    center: { opacity: 1, x: 0 },
-    exit: (d: number) => ({
-      opacity: 1,
-      x: reduce ? 0 : d * -18,
-    }),
-  };
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -106,7 +114,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   if (list.length === 0) {
     return (
       <div
-        className={`relative flex aspect-square items-center justify-center rounded-3xl bg-[#f5f2f4] text-[#2B2B2B]/40 ${className}`}
+        className={`relative flex aspect-square w-full items-center justify-center rounded-3xl bg-[#f5f2f4] text-[#2B2B2B]/40 ${className}`}
       >
         No image
       </div>
@@ -126,31 +134,77 @@ export function ProductGallery({ images, name, className = "" }: Props) {
 
   const thumbInner = (
     <>
-      {list.map((src, i) => {
-        const r = isProductImageUnoptimized(src);
-        return (
-          <button
-            key={`thumb-${src}-${i}`}
-            type="button"
-            onClick={() => goToThumb(i)}
-            className={thumbButtonClasses(i)}
-            aria-label={`Show image ${i + 1}`}
-            aria-current={i === safeIdx ? "true" : undefined}
-          >
-            <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-[#fdf6f7]">
-              <Image
-                src={src}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="80px"
-                unoptimized={r}
-              />
-            </span>
-          </button>
-        );
-      })}
+      {list.map((src, i) => (
+        <button
+          key={`thumb-${src}-${i}`}
+          type="button"
+          onClick={() => goToThumb(i)}
+          className={thumbButtonClasses(i)}
+          aria-label={`Show image ${i + 1}`}
+          aria-current={i === safeIdx ? "true" : undefined}
+        >
+          <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-[#fdf6f7]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" className="size-full object-cover" loading="lazy" />
+          </span>
+        </button>
+      ))}
     </>
+  );
+
+  const mainStage = (
+    <div className="relative aspect-square w-full min-h-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
+      {list.map((src, i) => (
+        <GalleryPicture
+          key={`main-${src}-${i}`}
+          src={src}
+          alt={i === safeIdx ? name : ""}
+          visible={i === safeIdx}
+          priority={i === 0}
+        />
+      ))}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setLightboxOpen(true);
+        }}
+        className="absolute right-4 top-4 z-[30] inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-black/80 bg-white text-black shadow-md transition hover:bg-[#fafafa]"
+        aria-label="Open full screen gallery"
+        title="Zoom"
+      >
+        <IconZoom />
+      </button>
+      {list.length > 1 ? (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              prev();
+            }}
+            className="absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-xl font-light text-white shadow-lg transition hover:brightness-110"
+            aria-label="Previous image"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              next();
+            }}
+            className="absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-xl font-light text-white shadow-lg transition hover:brightness-110"
+            aria-label="Next image"
+          >
+            ›
+          </button>
+        </>
+      ) : null}
+    </div>
   );
 
   return (
@@ -173,85 +227,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
             {thumbInner}
           </div>
         ) : null}
-
-        <div className="relative aspect-square overflow-hidden rounded-3xl bg-[#f5f2f4] md:aspect-square">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setLightboxOpen(true);
-            }}
-            className="absolute right-4 top-4 z-[30] inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-black/80 bg-white text-black shadow-md transition hover:bg-[#fafafa]"
-            aria-label="Open full screen gallery"
-            title="Zoom"
-          >
-            <IconZoom />
-          </button>
-
-          {list.length > 1 ? (
-            <AnimatePresence mode="sync" initial={false} custom={slideDir}>
-              <motion.div
-                key={`${safeIdx}-${activeSrc}`}
-                custom={slideDir}
-                variants={imgVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: reduce ? 0.12 : 0.28, ease }}
-                className="absolute inset-0 size-full"
-              >
-                <ProductDisplayImage
-                  src={activeSrc}
-                  alt={name}
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  priority={safeIdx === 0}
-                  loading="eager"
-                />
-              </motion.div>
-            </AnimatePresence>
-          ) : (
-            <div className="absolute inset-0 size-full">
-              <ProductDisplayImage
-                src={activeSrc}
-                alt={name}
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
-              />
-            </div>
-          )}
-
-          {list.length > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  prev();
-                }}
-                className="absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-xl font-light text-white shadow-lg transition hover:brightness-110"
-                aria-label="Previous image"
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  next();
-                }}
-                className="absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-xl font-light text-white shadow-lg transition hover:brightness-110"
-                aria-label="Next image"
-              >
-                ›
-              </button>
-            </>
-          ) : null}
-        </div>
+        {mainStage}
       </div>
 
       {portalReady
@@ -325,37 +301,17 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                       ) : null}
 
                       <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
-                        <div className="relative z-[1] h-[min(78dvh,78vw)] w-full max-w-5xl overflow-hidden sm:h-[min(82dvh,900px)]">
-                          {list.length > 1 ? (
-                            <AnimatePresence mode="sync" initial={false} custom={slideDir}>
-                              <motion.div
-                                key={`lb-main-${safeIdx}-${activeSrc}`}
-                                custom={slideDir}
-                                variants={imgVariants}
-                                initial="enter"
-                                animate="center"
-                                exit="exit"
-                                transition={{ duration: reduce ? 0.12 : 0.32, ease }}
-                                className="absolute inset-0 size-full"
-                              >
-                                <ProductDisplayImage
-                                  src={activeSrc}
-                                  alt={name}
-                                  className="object-contain"
-                                  sizes="100vw"
-                                  priority
-                                />
-                              </motion.div>
-                            </AnimatePresence>
-                          ) : (
-                            <ProductDisplayImage
-                              src={activeSrc}
-                              alt={name}
-                              className="object-contain"
-                              sizes="100vw"
+                        <div className="relative aspect-square w-full max-w-5xl sm:max-h-[min(82dvh,900px)] sm:aspect-auto sm:h-[min(82dvh,900px)]">
+                          {list.map((src, i) => (
+                            <GalleryPicture
+                              key={`lb-main-${src}-${i}`}
+                              src={src}
+                              alt={i === safeIdx ? name : ""}
+                              visible={i === safeIdx}
                               priority
+                              fit="contain"
                             />
-                          )}
+                          ))}
                         </div>
 
                         {list.length > 1 ? (

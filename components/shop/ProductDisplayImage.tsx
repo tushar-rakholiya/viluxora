@@ -27,7 +27,7 @@ export function ProductDisplayImage({
       <img
         src={src}
         alt={alt}
-        className={`absolute inset-0 h-full w-full ${className}`}
+        className={`block size-full max-w-none ${className}`}
         decoding="async"
         fetchPriority={priority ? "high" : "auto"}
         loading={loading ?? (priority ? "eager" : "lazy")}
