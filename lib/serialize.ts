@@ -1,8 +1,9 @@
 import type { Order as PrismaOrder, OrderItem, Product } from "@prisma/client";
+import { normalizeProductImages } from "@/lib/product-images";
 
 /** Client payloads historically used `_id` (Mongo). Keep compatibility. */
 export function productToClient(p: Product) {
-  const images = (p.images as unknown as string[]) ?? [];
+  const images = normalizeProductImages(p.images);
   const colorSlugs = (p.colorSlugs as unknown as string[]) ?? [];
   const occasionSlugs = (p.occasionSlugs as unknown as string[]) ?? [];
   const enabledShapes = (p.enabledShapes as unknown as string[]) ?? [];

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireCustomerAuth } from "@/lib/require-customer-auth";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -38,7 +37,6 @@ function toCard(p: ReturnType<typeof productToClient>): ProductCardProduct {
 export default async function CollectionDetailPage({ params, searchParams }: Params) {
   noStore();
   const { slug } = await params;
-  await requireCustomerAuth(`/collections/${slug}`);
   const sp = await searchParams;
   const collection = await prisma.collection.findUnique({
     where: { slug },

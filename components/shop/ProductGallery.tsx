@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { isProductImageUnoptimized, normalizeProductImages } from "@/lib/product-images";
 
 type Props = {
   images: string[];
@@ -36,16 +37,29 @@ const scrollbarNone =
   "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 export function ProductGallery({ images, name, className = "" }: Props) {
-  const list = images.filter(Boolean);
+  const list = useMemo(() => normalizeProductImages(images), [images]);
   const reduce = useReducedMotion();
   const [idx, setIdx] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
+  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
 
   const safeIdx = list.length ? idx % list.length : 0;
   const activeSrc = list[safeIdx] ?? "";
-  const activeRemote = activeSrc.startsWith("http");
+  const activeUnoptimized = isProductImageUnoptimized(activeSrc);
+
+  const markLoaded = useCallback((src: string) => {
+    setLoadedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  }, []);
+
+  useEffect(() => {
+    for (const src of list) {
+      const img = new window.Image();
+      img.onload = () => markLoaded(src);
+      img.src = src;
+    }
+  }, [list, markLoaded]);
 
   useEffect(() => {
     setPortalReady(true);
@@ -73,17 +87,16 @@ export function ProductGallery({ images, name, className = "" }: Props) {
     setIdx(i);
   }
 
+  /** Keep opacity at 1 so images never stay invisible if the slide animation is interrupted. */
   const imgVariants = {
     enter: (d: number) => ({
-      opacity: reduce ? 1 : 0,
-      x: reduce ? 0 : d * 22,
-      scale: reduce ? 1 : 0.99,
+      opacity: 1,
+      x: reduce ? 0 : d * 18,
     }),
-    center: { opacity: 1, x: 0, scale: 1 },
+    center: { opacity: 1, x: 0 },
     exit: (d: number) => ({
-      opacity: reduce ? 1 : 0,
-      x: reduce ? 0 : d * -22,
-      scale: reduce ? 1 : 0.99,
+      opacity: 1,
+      x: reduce ? 0 : d * -18,
     }),
   };
 
@@ -127,7 +140,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   const thumbInner = (
     <>
       {list.map((src, i) => {
-        const r = src.startsWith("http");
+        const r = isProductImageUnoptimized(src);
         return (
           <button
             key={`thumb-${src}-${i}`}
@@ -138,7 +151,15 @@ export function ProductGallery({ images, name, className = "" }: Props) {
             aria-current={i === safeIdx ? "true" : undefined}
           >
             <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-[#fdf6f7]">
-              <Image src={src} alt="" fill className="object-cover" sizes="80px" unoptimized={r} />
+              <Image
+                src={src}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="80px"
+                unoptimized={r}
+                onLoad={() => markLoaded(src)}
+              />
             </span>
           </button>
         );
@@ -190,17 +211,28 @@ export function ProductGallery({ images, name, className = "" }: Props) {
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: reduce ? 0.12 : 0.3, ease }}
+              transition={{ duration: reduce ? 0.12 : 0.28, ease }}
               className="absolute inset-0"
             >
+              {!loadedSrcs[activeSrc] ? (
+                <div
+                  className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#fdf6f7] to-[#f5f2f4]"
+                  aria-hidden
+                />
+              ) : null}
               <Image
                 src={activeSrc}
                 alt={name}
                 fill
-                className="object-cover"
+                className={`object-cover transition-opacity duration-300 ${
+                  loadedSrcs[activeSrc] ? "opacity-100" : "opacity-0"
+                }`}
                 priority={safeIdx === 0}
-                unoptimized={activeRemote}
+                loading={safeIdx === 0 ? undefined : "eager"}
+                fetchPriority={safeIdx === 0 ? "high" : "auto"}
+                unoptimized={activeUnoptimized}
                 sizes="(max-width: 1024px) 100vw, 50vw"
+                onLoad={() => markLoaded(activeSrc)}
               />
             </motion.div>
           </AnimatePresence>
@@ -317,16 +349,25 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                               animate="center"
                               exit="exit"
                               transition={{ duration: reduce ? 0.12 : 0.32, ease }}
-                              className="absolute inset-0 flex items-center justify-center overflow-hidden bg-transparent"
+                              className="absolute inset-0"
                             >
+                              {!loadedSrcs[activeSrc] ? (
+                                <div
+                                  className="absolute inset-0 animate-pulse bg-[#f5f2f4]/80"
+                                  aria-hidden
+                                />
+                              ) : null}
                               <Image
                                 src={activeSrc}
                                 alt={name}
-                                width={1400}
-                                height={1400}
-                                className="max-h-full max-w-full object-contain"
-                                unoptimized={activeRemote}
+                                fill
+                                className={`object-contain transition-opacity duration-300 ${
+                                  loadedSrcs[activeSrc] ? "opacity-100" : "opacity-0"
+                                }`}
+                                unoptimized={activeUnoptimized}
                                 priority
+                                sizes="100vw"
+                                onLoad={() => markLoaded(activeSrc)}
                               />
                             </motion.div>
                           </AnimatePresence>

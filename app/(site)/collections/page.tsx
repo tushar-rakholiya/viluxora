@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { requireCustomerAuth } from "@/lib/require-customer-auth";
 import { prisma } from "@/lib/prisma";
 import { CollectionCard } from "@/components/collections/CollectionCard";
 import { collectionImageList } from "@/lib/collection-images";
@@ -15,7 +14,6 @@ export const metadata = {
 };
 
 export default async function CollectionsPage() {
-  await requireCustomerAuth("/collections");
   let items: Array<{
     _id: string;
     title: string;

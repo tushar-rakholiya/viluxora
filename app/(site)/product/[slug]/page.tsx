@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireCustomerAuth } from "@/lib/require-customer-auth";
 import { prisma } from "@/lib/prisma";
 import { getProductBySlug } from "@/lib/data/products";
 import { clientProductToCard } from "@/lib/product-card-map";
@@ -25,7 +24,6 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  await requireCustomerAuth(`/product/${slug}`);
   const p = await getProductBySlug(slug);
   if (!p) notFound();
 
