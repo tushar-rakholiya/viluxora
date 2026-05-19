@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth-helpers";
 
-/** Redirect guests to login before cart, checkout, shop, wishlist, etc. */
+/** Redirect guests to login before cart, checkout, wishlist, etc. */
 export async function requireCustomerAuth(callbackPath: string) {
   const session = await getSession();
   if (!session?.user) {
