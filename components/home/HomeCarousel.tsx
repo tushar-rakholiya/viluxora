@@ -38,8 +38,10 @@ const arrowBtnClass =
 /** Time each hero slide stays visible before auto-advancing (ms). */
 const AUTO_ADVANCE_MS = 12_000;
 
-/** Crossfade between stacked slides (seconds). */
-const HERO_CROSSFADE_SEC = 0.55;
+/** Crossfade + gentle zoom between hero slides (seconds). */
+const HERO_CROSSFADE_SEC = 0.85;
+
+const heroEase = [0.33, 0, 0.2, 1] as const;
 
 /** If the next slide is still loading, wait up to this long before advancing anyway. */
 const AUTO_ADVANCE_MAX_WAIT_MS = 4_000;
@@ -56,6 +58,7 @@ export function HomeCarousel({
 }) {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
+  const [slideDir, setSlideDir] = useState(1);
   const [timerEpoch, setTimerEpoch] = useState(0);
   const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
   const [failedSrcs, setFailedSrcs] = useState<Record<string, true>>({});
@@ -101,6 +104,7 @@ export function HomeCarousel({
 
   const go = useCallback(
     (delta: number) => {
+      setSlideDir(delta >= 0 ? 1 : -1);
       setI((x) => (x + delta + slides.length * 10) % slides.length);
       setTimerEpoch((e) => e + 1);
     },
@@ -129,6 +133,7 @@ export function HomeCarousel({
         }
         return current;
       });
+      setSlideDir(1);
     }, AUTO_ADVANCE_MS);
     return () => window.clearInterval(t);
   }, [slides, loadedSrcs, failedSrcs, timerEpoch]);
@@ -151,19 +156,27 @@ export function HomeCarousel({
 
   const imageLayer = (s: Slide, idx: number, active: boolean) => {
     const isFailed = !!failedSrcs[s.src];
+    const fadeDuration = reduce ? 0.15 : HERO_CROSSFADE_SEC;
 
     return (
     <motion.div
       key={s.src}
       initial={false}
-      animate={{ opacity: active ? 1 : 0 }}
+      animate={
+        reduce
+          ? { opacity: active ? 1 : 0, scale: 1, x: 0 }
+          : {
+              opacity: active ? 1 : 0,
+              scale: active ? 1 : 1.06,
+              x: active ? 0 : slideDir * -28,
+            }
+      }
       transition={{
-        opacity: {
-          duration: reduce ? 0.15 : HERO_CROSSFADE_SEC,
-          ease: [0.33, 0, 0.2, 1],
-        },
+        opacity: { duration: fadeDuration, ease: heroEase },
+        scale: { duration: fadeDuration * 1.05, ease: heroEase },
+        x: { duration: fadeDuration, ease: heroEase },
       }}
-      className="absolute inset-0"
+      className="absolute inset-0 overflow-hidden"
       style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
       aria-hidden={!active}
     >
@@ -197,17 +210,26 @@ export function HomeCarousel({
         {stackSlides ? (
           slides.map((s, idx) => imageLayer(s, idx, idx === i))
         ) : (
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="sync" initial={false} custom={slideDir}>
             <motion.div
               key={`${slide.src}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              custom={slideDir}
+              initial={
+                reduce
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 1.06, x: slideDir * 28 }
+              }
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              exit={
+                reduce
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 1.04, x: slideDir * -28 }
+              }
               transition={{
                 duration: reduce ? 0.15 : HERO_CROSSFADE_SEC,
-                ease: [0.33, 0, 0.2, 1],
+                ease: heroEase,
               }}
-              className="absolute inset-0"
+              className="absolute inset-0 overflow-hidden"
             >
               <div className="absolute inset-0 size-full">
                 <HeroSlideImage
@@ -326,6 +348,8 @@ export function HomeCarousel({
               type="button"
               aria-label={`Slide ${idx + 1}`}
               onClick={() => {
+                if (idx === i) return;
+                setSlideDir(idx > i ? 1 : -1);
                 setI(idx);
                 setTimerEpoch((e) => e + 1);
               }}
