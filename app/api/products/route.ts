@@ -96,6 +96,8 @@ export async function POST(req: Request) {
         bestSeller: data.bestSeller ?? false,
         colorSlugs: (data.colorSlugs ?? []) as Prisma.InputJsonValue,
         occasionSlugs: (data.occasionSlugs ?? []) as Prisma.InputJsonValue,
+        keywordSlugs: (data.keywordSlugs ?? []) as Prisma.InputJsonValue,
+        typeSlugs: (data.typeSlugs ?? []) as Prisma.InputJsonValue,
         nailDesign: data.nailDesign ?? "",
         badge: data.badge ?? "",
         b1g1: data.b1g1 ?? false,

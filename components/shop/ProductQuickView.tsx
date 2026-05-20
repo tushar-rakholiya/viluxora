@@ -348,6 +348,7 @@ export function ProductQuickView() {
                 <div className="mt-auto flex flex-col gap-3 p-6 pt-6">
                   {product && mainImg ? (
                     <AddToCartButton
+                      fullWidth
                       disabled={!canAdd}
                       product={{
                         _id: String(product._id),

@@ -22,6 +22,8 @@ type SP = {
   color?: string;
   colors?: string;
   occasion?: string;
+  keyword?: string;
+  type?: string;
   design?: string;
   minPrice?: string;
   maxPrice?: string;
@@ -56,6 +58,8 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
   let sidebar: Awaited<ReturnType<typeof getCollectionFilterSidebarData>> = {
     colors: [],
     occasions: [],
+    keywords: [],
+    types: [],
     nailDesigns: [],
     priceMin: 99,
     priceMax: 9999,
@@ -73,6 +77,8 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
           color: sp.color,
           colors: sp.colors,
           occasion: sp.occasion,
+          keyword: sp.keyword,
+          type: sp.type,
           design: sp.design,
           minPrice: sp.minPrice,
           maxPrice: sp.maxPrice,
@@ -155,6 +161,8 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
               mode="sidebar"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
+              keywords={sidebar.keywords}
+              types={sidebar.types}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}
               priceMax={sidebar.priceMax}
@@ -165,6 +173,8 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
               mode="drawer"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
+              keywords={sidebar.keywords}
+              types={sidebar.types}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}
               priceMax={sidebar.priceMax}

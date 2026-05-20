@@ -127,7 +127,7 @@ export function SecondaryOfferBar() {
     if (n === 0) return { segmentCycles: 0, durationSec: 40 };
     const cycles = Math.max(22, Math.ceil(40 / n));
     const units = cycles * n;
-    const durationSec = Math.min(95, Math.max(22, Math.round(units * 2.2)));
+    const durationSec = Math.min(110, Math.max(28, Math.round(units * 2.65)));
     return { segmentCycles: cycles, durationSec };
   }, [offers]);
 

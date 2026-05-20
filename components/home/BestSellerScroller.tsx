@@ -123,7 +123,7 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
             */}
             <div
               ref={scrollerRef}
-              className="flex snap-x snap-mandatory touch-pan-x gap-0 overflow-x-auto scroll-smooth scroll-pl-4 scroll-pr-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 sm:scroll-pr-0 [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory gap-0 overflow-x-auto overscroll-x-contain scroll-smooth scroll-pl-4 scroll-pr-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-6 sm:scroll-pl-0 sm:scroll-pr-0 [&::-webkit-scrollbar]:hidden"
             >
               {list.length === 0 ? (
                 <div className="w-full min-w-full max-w-xl shrink-0 snap-center rounded-2xl border border-[#F0F0F0] bg-[#fafafa] px-6 py-10 text-center sm:min-w-0 sm:px-10">

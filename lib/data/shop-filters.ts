@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { prismaProductTable } from "@/lib/mysql-product-table";
+import { productIdsMatchingJsonSlugs } from "@/lib/prisma-json-slugs";
 
 export type ShopColorRow = {
   _id: string;
@@ -17,6 +18,8 @@ export type ShopOccasionRow = {
   count: number;
 };
 
+export type ShopTaxonomyRow = ShopOccasionRow;
+
 async function countProductsWithColorSlug(slug: string): Promise<number> {
   const rows = await prisma.$queryRaw<[{ c: bigint }]>(
     Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable} WHERE JSON_SEARCH(\`colorSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
@@ -24,30 +27,41 @@ async function countProductsWithColorSlug(slug: string): Promise<number> {
   return Number(rows[0]?.c ?? 0);
 }
 
-async function countProductsWithOccasionSlug(slug: string, restrictIds?: string[]): Promise<number> {
+async function countProductsWithJsonSlug(
+  column: "occasionSlugs" | "keywordSlugs" | "typeSlugs",
+  slug: string,
+  restrictIds?: string[]
+): Promise<number> {
+  const ids = await productIdsMatchingJsonSlugs(column, [slug], restrictIds);
+  return ids?.length ?? 0;
+}
+
+async function loadTaxonomySidebar(
+  column: "occasionSlugs" | "keywordSlugs" | "typeSlugs",
+  findMany: () => Promise<{ id: string; name: string; slug: string }[]>,
+  restrictIds?: string[]
+): Promise<ShopTaxonomyRow[]> {
   try {
-    if (restrictIds && restrictIds.length === 0) return 0;
-    if (restrictIds?.length) {
-      const rows = await prisma.$queryRaw<[{ c: bigint }]>(
-        Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable}
-          WHERE id IN (${Prisma.join(restrictIds.map((id) => Prisma.sql`${id}`))})
-          AND JSON_SEARCH(\`occasionSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
-      );
-      return Number(rows[0]?.c ?? 0);
-    }
-    const rows = await prisma.$queryRaw<[{ c: bigint }]>(
-      Prisma.sql`SELECT COUNT(*) AS c FROM ${prismaProductTable}
-        WHERE JSON_SEARCH(\`occasionSlugs\`, 'one', ${slug}, NULL, '$[*]') IS NOT NULL`
+    const opts = await findMany();
+    const counts = await Promise.all(
+      opts.map((o) => countProductsWithJsonSlug(column, o.slug, restrictIds))
     );
-    return Number(rows[0]?.c ?? 0);
+    return opts.map((o, i) => ({
+      _id: o.id,
+      name: o.name,
+      slug: o.slug,
+      count: counts[i] ?? 0,
+    }));
   } catch {
-    return 0;
+    return [];
   }
 }
 
 export async function getShopFilterSidebarData(): Promise<{
   colors: ShopColorRow[];
   occasions: ShopOccasionRow[];
+  keywords: ShopTaxonomyRow[];
+  types: ShopTaxonomyRow[];
   nailDesigns: string[];
   priceMin: number;
   priceMax: number;
@@ -69,18 +83,15 @@ export async function getShopFilterSidebarData(): Promise<{
       count: counts[i] ?? 0,
     }));
 
-    const occasionOpts = await prisma.occasion.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    });
-    const occasionCounts = await Promise.all(
-      occasionOpts.map((o) => countProductsWithOccasionSlug(o.slug))
+    const occasions = await loadTaxonomySidebar("occasionSlugs", () =>
+      prisma.occasion.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
     );
-    const occasions: ShopOccasionRow[] = occasionOpts.map((o, i) => ({
-      _id: o.id,
-      name: o.name,
-      slug: o.slug,
-      count: occasionCounts[i] ?? 0,
-    }));
+    const keywords = await loadTaxonomySidebar("keywordSlugs", () =>
+      prisma.productKeyword.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
+    );
+    const types = await loadTaxonomySidebar("typeSlugs", () =>
+      prisma.productType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
+    );
 
     const designs = await prisma.product.findMany({
       where: { nailDesign: { not: "" } },
@@ -95,6 +106,8 @@ export async function getShopFilterSidebarData(): Promise<{
     return {
       colors,
       occasions,
+      keywords,
+      types,
       nailDesigns,
       priceMin: PRICE_MIN,
       priceMax: PRICE_MAX,
@@ -103,6 +116,8 @@ export async function getShopFilterSidebarData(): Promise<{
     return {
       colors: [],
       occasions: [],
+      keywords: [],
+      types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,
       priceMax: PRICE_MAX,
@@ -113,6 +128,8 @@ export async function getShopFilterSidebarData(): Promise<{
 export async function getCollectionFilterSidebarData(productIds: string[]): Promise<{
   colors: ShopColorRow[];
   occasions: ShopOccasionRow[];
+  keywords: ShopTaxonomyRow[];
+  types: ShopTaxonomyRow[];
   nailDesigns: string[];
   priceMin: number;
   priceMax: number;
@@ -124,6 +141,8 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors: [],
       occasions: [],
+      keywords: [],
+      types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,
       priceMax: PRICE_MAX,
@@ -155,18 +174,21 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
       count: counts[i] ?? 0,
     }));
 
-    const occasionOpts = await prisma.occasion.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    });
-    const occasionCounts = await Promise.all(
-      occasionOpts.map((o) => countProductsWithOccasionSlug(o.slug, ids))
+    const occasions = await loadTaxonomySidebar(
+      "occasionSlugs",
+      () => prisma.occasion.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+      ids
     );
-    const occasions: ShopOccasionRow[] = occasionOpts.map((o, i) => ({
-      _id: o.id,
-      name: o.name,
-      slug: o.slug,
-      count: occasionCounts[i] ?? 0,
-    }));
+    const keywords = await loadTaxonomySidebar(
+      "keywordSlugs",
+      () => prisma.productKeyword.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+      ids
+    );
+    const types = await loadTaxonomySidebar(
+      "typeSlugs",
+      () => prisma.productType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+      ids
+    );
 
     const designs = await prisma.product.findMany({
       where: { id: { in: ids }, nailDesign: { not: "" } },
@@ -181,6 +203,8 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors,
       occasions,
+      keywords,
+      types,
       nailDesigns,
       priceMin: PRICE_MIN,
       priceMax: PRICE_MAX,
@@ -189,6 +213,8 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors: [],
       occasions: [],
+      keywords: [],
+      types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,
       priceMax: PRICE_MAX,

@@ -6,6 +6,8 @@ export function productToClient(p: Product) {
   const images = normalizeProductImages(p.images);
   const colorSlugs = (p.colorSlugs as unknown as string[]) ?? [];
   const occasionSlugs = (p.occasionSlugs as unknown as string[]) ?? [];
+  const keywordSlugs = (p.keywordSlugs as unknown as string[]) ?? [];
+  const typeSlugs = (p.typeSlugs as unknown as string[]) ?? [];
   const enabledShapes = (p.enabledShapes as unknown as string[]) ?? [];
   const enabledSizes = (p.enabledSizes as unknown as string[]) ?? [];
   const extraShapes = (p.extraShapes as unknown as string[]) ?? [];
@@ -20,6 +22,8 @@ export function productToClient(p: Product) {
     images,
     colorSlugs,
     occasionSlugs,
+    keywordSlugs,
+    typeSlugs,
     enabledShapes,
     enabledSizes,
     extraShapes,

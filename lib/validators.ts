@@ -60,6 +60,8 @@ export const productCreateSchema = z.object({
   bestSeller: z.boolean().optional().default(false),
   colorSlugs: z.array(z.string()).optional().default([]),
   occasionSlugs: z.array(z.string().max(80)).max(24).optional().default([]),
+  keywordSlugs: z.array(z.string().max(80)).max(32).optional().default([]),
+  typeSlugs: z.array(z.string().max(80)).max(24).optional().default([]),
   nailDesign: z.string().max(100).optional().default(""),
   badge: z.string().max(40).optional().default(""),
   b1g1: z.boolean().optional().default(false),
@@ -96,6 +98,9 @@ export const occasionCreateSchema = z.object({
 });
 
 export const occasionUpdateSchema = occasionCreateSchema.partial();
+
+export const taxonomyCreateSchema = occasionCreateSchema;
+export const taxonomyUpdateSchema = occasionUpdateSchema;
 
 export const colorOptionSchema = z.object({
   name: z.string().min(1).max(80),

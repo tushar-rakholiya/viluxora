@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import type { ShopOccasionRow } from "@/lib/data/shop-filters";
+import type { ShopOccasionRow, ShopTaxonomyRow } from "@/lib/data/shop-filters";
 import { stripShopViewSearchParams } from "@/lib/shop-url";
 import { useShopFilterDrawerClose } from "@/components/shop/shop-filter-ui-context";
 import { ShopPriceRangeFilter } from "@/components/shop/ShopPriceRangeFilter";
@@ -26,6 +26,8 @@ export type ColorRow = {
 type Props = {
   colors: ColorRow[];
   occasions?: ShopOccasionRow[];
+  keywords?: ShopTaxonomyRow[];
+  types?: ShopTaxonomyRow[];
   nailDesigns: string[];
   priceMin: number;
   priceMax: number;
@@ -39,6 +41,8 @@ type Props = {
 export function ShopFilters({
   colors,
   occasions = [],
+  keywords = [],
+  types = [],
   nailDesigns,
   priceMin,
   priceMax,
@@ -60,6 +64,8 @@ export function ShopFilters({
       color: sp.get("color") ?? "",
       colors: sp.get("colors")?.split(",").filter(Boolean) ?? [],
       occasion: sp.get("occasion") ?? "",
+      keyword: sp.get("keyword") ?? "",
+      type: sp.get("type") ?? "",
       design: sp.get("design") ?? "",
       minPrice: sp.get("minPrice") ?? "",
       maxPrice: sp.get("maxPrice") ?? "",
@@ -89,6 +95,8 @@ export function ShopFilters({
 
   const [colorOpen, setColorOpen] = useState(true);
   const [occasionOpen, setOccasionOpen] = useState(true);
+  const [keywordOpen, setKeywordOpen] = useState(true);
+  const [typeOpen, setTypeOpen] = useState(true);
   const [designOpen, setDesignOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
 
@@ -255,6 +263,70 @@ export function ShopFilters({
                     >
                       <span className="font-medium">{o.name}</span>
                       <span className="text-[#3f3558]/45">({o.count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {keywords.length > 0 ? (
+          <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
+            <button
+              type="button"
+              onClick={() => setKeywordOpen(!keywordOpen)}
+              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
+            >
+              <span className="leading-tight">Keyword</span>
+              <SectionChevron open={keywordOpen} />
+            </button>
+            {keywordOpen ? (
+              <div className={optionGrid}>
+                {keywords.map((k) => {
+                  const active = current.keyword === k.slug;
+                  return (
+                    <button
+                      key={k.slug}
+                      type="button"
+                      onClick={() => push({ keyword: active ? undefined : k.slug })}
+                      aria-pressed={active}
+                      className={`${chipBase} inline-flex w-full max-w-full items-baseline justify-between gap-1 sm:w-auto sm:max-w-full ${active ? chipActive : chipIdle}`}
+                    >
+                      <span className="font-medium">{k.name}</span>
+                      <span className="text-[#3f3558]/45">({k.count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {types.length > 0 ? (
+          <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
+            <button
+              type="button"
+              onClick={() => setTypeOpen(!typeOpen)}
+              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
+            >
+              <span className="leading-tight">Type</span>
+              <SectionChevron open={typeOpen} />
+            </button>
+            {typeOpen ? (
+              <div className={optionGrid}>
+                {types.map((t) => {
+                  const active = current.type === t.slug;
+                  return (
+                    <button
+                      key={t.slug}
+                      type="button"
+                      onClick={() => push({ type: active ? undefined : t.slug })}
+                      aria-pressed={active}
+                      className={`${chipBase} inline-flex w-full max-w-full items-baseline justify-between gap-1 sm:w-auto sm:max-w-full ${active ? chipActive : chipIdle}`}
+                    >
+                      <span className="font-medium">{t.name}</span>
+                      <span className="text-[#3f3558]/45">({t.count})</span>
                     </button>
                   );
                 })}

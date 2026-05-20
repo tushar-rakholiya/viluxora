@@ -61,6 +61,8 @@ model Product {
   bestSeller  Boolean  @default(false) // homepage “Best sellers” — set in Admin → Best sellers (home)
   colorSlugs  Json     @default("[]") // string[] — JSON array for filters
   occasionSlugs Json   @default("[]") // string[] — Occasion.slug values
+  keywordSlugs  Json   @default("[]") // string[] — ProductKeyword.slug values
+  typeSlugs     Json   @default("[]") // string[] — ProductType.slug values
   nailDesign  String   @default("")
   badge       String   @default("")
   b1g1        Boolean  @default(false) // Buy 1 Get 1 — pairs cheapest free at checkout
@@ -130,6 +132,26 @@ model ColorOption {
 
 // Shop occasion filter (e.g. Wedding, Party). Products use JSON occasionSlugs.
 model Occasion {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Admin-defined search keywords — products tagged in admin; shoppers filter/search by slug.
+model ProductKeyword {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Product “type” filter (e.g. Glitter, French) — same pattern as occasions.
+model ProductType {
   id        String   @id @default(cuid())
   name      String
   slug      String   @unique

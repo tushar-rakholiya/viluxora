@@ -56,7 +56,7 @@ function GalleryPicture({
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       loading={priority ? "eager" : "lazy"}
-      className={`absolute inset-0 size-full transition-opacity duration-300 ${
+      className={`absolute left-0 top-0 block h-full w-full max-w-none transition-opacity duration-500 ease-out ${
         fit === "contain" ? "object-contain" : "object-cover"
       } ${visible ? "z-[2] opacity-100" : "z-[1] opacity-0 pointer-events-none"}`}
     />
@@ -153,7 +153,9 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   );
 
   const mainStage = (
-    <div className="relative aspect-square w-full min-h-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
+    <div className="relative w-full min-w-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
+      <div className="relative w-full pb-[100%]" aria-hidden />
+      <div className="absolute inset-0 min-h-[280px] sm:min-h-0">
       {list.map((src, i) => (
         <GalleryPicture
           key={`main-${src}-${i}`}
@@ -204,6 +206,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
           </button>
         </>
       ) : null}
+      </div>
     </div>
   );
 

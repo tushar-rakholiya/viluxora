@@ -18,6 +18,8 @@ export type ProductFormInitial = {
   category: string;
   colorSlugs: string[];
   occasionSlugs?: string[];
+  keywordSlugs?: string[];
+  typeSlugs?: string[];
   enabledShapes?: string[];
   enabledSizes?: string[];
   extraShapes?: string[];
@@ -106,8 +108,13 @@ export function ProductForm({ productId, initial }: Props) {
   const [category, setCategory] = useState(initial?.category ?? "Press-On Nails");
   const [colorSlugs, setColorSlugs] = useState<string[]>(initial?.colorSlugs ?? []);
   const [occasionSlugs, setOccasionSlugs] = useState<string[]>(initial?.occasionSlugs ?? []);
+  const [keywordSlugs, setKeywordSlugs] = useState<string[]>(initial?.keywordSlugs ?? []);
+  const [typeSlugs, setTypeSlugs] = useState<string[]>(initial?.typeSlugs ?? []);
+  const [keywordSearch, setKeywordSearch] = useState("");
   const [colors, setColors] = useState<ColorOpt[]>([]);
   const [occasions, setOccasions] = useState<OccasionOpt[]>([]);
+  const [keywords, setKeywords] = useState<OccasionOpt[]>([]);
+  const [types, setTypes] = useState<OccasionOpt[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -219,17 +226,22 @@ export function ProductForm({ productId, initial }: Props) {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/occasions");
-        const data = (await res.json()) as { occasions?: OccasionOpt[] };
-        if (res.ok && data.occasions) {
-          setOccasions(
-            data.occasions.map((o: OccasionOpt & { id?: string }) => ({
-              _id: String(o._id || o.id || ""),
-              name: o.name,
-              slug: o.slug,
-            }))
-          );
-        }
+        const [occRes, kwRes, typeRes] = await Promise.all([
+          fetch("/api/occasions"),
+          fetch("/api/product-keywords"),
+          fetch("/api/product-types"),
+        ]);
+        const occData = (await occRes.json()) as { occasions?: OccasionOpt[] };
+        const kwData = (await kwRes.json()) as { keywords?: OccasionOpt[] };
+        const typeData = (await typeRes.json()) as { types?: OccasionOpt[] };
+        const mapRow = (o: OccasionOpt & { id?: string }) => ({
+          _id: String(o._id || o.id || ""),
+          name: o.name,
+          slug: o.slug,
+        });
+        if (occRes.ok && occData.occasions) setOccasions(occData.occasions.map(mapRow));
+        if (kwRes.ok && kwData.keywords) setKeywords(kwData.keywords.map(mapRow));
+        if (typeRes.ok && typeData.types) setTypes(typeData.types.map(mapRow));
       } catch {
         /* optional */
       }
@@ -268,6 +280,26 @@ export function ProductForm({ productId, initial }: Props) {
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
     );
   }
+
+  function toggleKeywordSlug(slug: string) {
+    setKeywordSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  }
+
+  function toggleTypeSlug(slug: string) {
+    setTypeSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  }
+
+  const filteredKeywords = useMemo(() => {
+    const q = keywordSearch.trim().toLowerCase();
+    if (!q) return keywords;
+    return keywords.filter(
+      (k) => k.name.toLowerCase().includes(q) || k.slug.toLowerCase().includes(q)
+    );
+  }, [keywords, keywordSearch]);
 
   function toggleShape(slug: string) {
     setEnabledShapes((prev) =>
@@ -347,6 +379,8 @@ export function ProductForm({ productId, initial }: Props) {
         category,
         colorSlugs,
         occasionSlugs,
+        keywordSlugs,
+        typeSlugs,
         enabledShapes: shapePayload,
         enabledSizes: sizePayload,
         extraShapes,
@@ -836,6 +870,77 @@ export function ProductForm({ productId, initial }: Props) {
                     className="rounded border-white/30"
                   />
                   {o.name}
+                </label>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-white/15 bg-black/15 p-4">
+          <p className="text-sm font-medium text-white/90">Keywords</p>
+          <p className="mt-1 text-xs text-white/50">
+            Searchable tags — create under{" "}
+            <a href="/admin/keywords" className="underline">
+              Keywords
+            </a>
+            .
+          </p>
+          <input
+            type="search"
+            value={keywordSearch}
+            onChange={(e) => setKeywordSearch(e.target.value)}
+            placeholder="Search keywords…"
+            className="mt-3 block w-full max-w-md rounded-xl border border-white/20 bg-black/20 px-3 py-2 text-sm text-white"
+          />
+          <div className="mt-3 flex flex-wrap gap-3">
+            {keywords.length === 0 ? (
+              <p className="text-xs text-amber-300/90">No keywords yet — add them under Admin → Keywords.</p>
+            ) : filteredKeywords.length === 0 ? (
+              <p className="text-xs text-white/50">No keywords match your search.</p>
+            ) : (
+              filteredKeywords.map((k) => (
+                <label
+                  key={k._id}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white/90"
+                >
+                  <input
+                    type="checkbox"
+                    checked={keywordSlugs.includes(k.slug)}
+                    onChange={() => toggleKeywordSlug(k.slug)}
+                    className="rounded border-white/30"
+                  />
+                  {k.name}
+                </label>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-white/15 bg-black/15 p-4">
+          <p className="text-sm font-medium text-white/90">Type</p>
+          <p className="mt-1 text-xs text-white/50">
+            Shop type filter — create under{" "}
+            <a href="/admin/types" className="underline">
+              Type filters
+            </a>
+            .
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {types.length === 0 ? (
+              <p className="text-xs text-amber-300/90">No types yet — add them under Admin → Type filters.</p>
+            ) : (
+              types.map((t) => (
+                <label
+                  key={t._id}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white/90"
+                >
+                  <input
+                    type="checkbox"
+                    checked={typeSlugs.includes(t.slug)}
+                    onChange={() => toggleTypeSlug(t.slug)}
+                    className="rounded border-white/30"
+                  />
+                  {t.name}
                 </label>
               ))
             )}
