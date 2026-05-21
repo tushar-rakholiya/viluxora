@@ -258,7 +258,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                 <>
                   <motion.div
                     key="lb-bg"
-                    className="fixed inset-0 z-[9998] bg-black/45 backdrop-blur-md"
+                    className="fixed inset-0 z-[9998] bg-black/50"
                     role="presentation"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}

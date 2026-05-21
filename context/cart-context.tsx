@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { getCartLineKey } from "@/lib/cart-line-key";
@@ -50,9 +51,12 @@ function normalizeLine(raw: Partial<CartLine> & { productId: string }): CartLine
   };
 }
 
+const PERSIST_DEBOUNCE_MS = 120;
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,8 +103,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new Event("viluxora-cart-changed"));
+    if (persistTimer.current) clearTimeout(persistTimer.current);
+    persistTimer.current = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      window.dispatchEvent(new Event("viluxora-cart-changed"));
+    }, PERSIST_DEBOUNCE_MS);
+    return () => {
+      if (persistTimer.current) clearTimeout(persistTimer.current);
+    };
   }, [items, hydrated]);
 
   useEffect(() => {
@@ -121,24 +131,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    function onCartSync() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed =
-          raw && raw.trim()
-            ? (JSON.parse(raw) as Partial<CartLine>[]).map((p) => normalizeLine(p as CartLine))
-            : [];
-        setItems((prev) => (JSON.stringify(prev) === JSON.stringify(parsed) ? prev : parsed));
-      } catch {
-        /* ignore */
-      }
-    }
-    window.addEventListener("viluxora-cart-changed", onCartSync);
-    return () => window.removeEventListener("viluxora-cart-changed", onCartSync);
-  }, [hydrated]);
 
   const addItem = useCallback(
     (line: Omit<CartLine, "quantity"> & { quantity?: number }) => {

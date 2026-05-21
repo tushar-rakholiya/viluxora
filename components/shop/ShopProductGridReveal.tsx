@@ -1,19 +1,18 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { usePathname } from "next/navigation";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
 import { ProductCardRevealProvider } from "@/components/shop/product-card-reveal-context";
 import { shopGridClass } from "@/lib/shop-grid";
-import { LUX_EASE_OUT } from "@/lib/motion-presets";
+import { GRID_STAGGER_CAP, LUX_EASE_OUT } from "@/lib/motion-presets";
 
 type LayoutMode = "grid" | "list";
 
-const STAGGER_S = 0.034;
-const ITEM_DURATION = 0.34;
+const STAGGER_S = 0.028;
+const ITEM_DURATION = 0.3;
 
 /**
- * Product grid with staggered cards and animated list ↔ grid switches on mobile/desktop.
+ * Product grid with staggered cards (capped) and smooth list ↔ grid switches.
  */
 export function ShopProductGridReveal({
   products,
@@ -27,31 +26,34 @@ export function ShopProductGridReveal({
   isMobile?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const pathname = usePathname();
   const gridClass =
     layout === "list" ? shopGridClass("list", cols, isMobile) : shopGridClass(layout, cols, isMobile);
   const viewKey = `${layout}-${cols}-${isMobile ? "m" : "d"}`;
   const gridKey = products.map((p) => String(p._id)).join("|");
-  const mountKey = `${pathname}|${viewKey}|${gridKey}`;
+  const mountKey = `${viewKey}|${gridKey}`;
 
   const container = {
     hidden: {},
     visible: {
       transition: {
         staggerChildren: reduce ? 0 : STAGGER_S,
-        delayChildren: reduce ? 0 : 0.04,
+        delayChildren: reduce ? 0 : 0.03,
       },
     },
   };
 
   const item = {
-    hidden: { opacity: 0, y: reduce ? 0 : 14, scale: reduce ? 1 : 0.97 },
+    hidden: { opacity: 0, y: reduce ? 0 : 12 },
     visible: {
       opacity: 1,
       y: 0,
-      scale: 1,
       transition: { duration: reduce ? 0 : ITEM_DURATION, ease: LUX_EASE_OUT },
     },
+  };
+
+  const instantItem = {
+    hidden: { opacity: 1, y: 0 },
+    visible: { opacity: 1, y: 0 },
   };
 
   return (
@@ -63,13 +65,12 @@ export function ShopProductGridReveal({
         animate="visible"
         variants={container}
       >
-        {products.map((p) => (
+        {products.map((p, index) => (
           <motion.div
             key={p._id}
-            layout={reduce ? false : "position"}
-            variants={item}
-            transition={{ layout: { duration: 0.28, ease: LUX_EASE_OUT } }}
+            variants={reduce || index >= GRID_STAGGER_CAP ? instantItem : item}
             className={layout === "list" ? "w-full" : "min-w-0"}
+            style={index < GRID_STAGGER_CAP ? { willChange: "transform, opacity" } : undefined}
           >
             <ProductCard product={p} variant={layout === "list" ? "list" : "grid"} />
           </motion.div>

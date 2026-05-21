@@ -81,7 +81,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full scroll-smooth antialiased ${inter.variable} ${outfit.variable} ${roboto.variable}`}
+      className={`h-full antialiased ${inter.variable} ${outfit.variable} ${roboto.variable}`}
     >
       <body className="min-h-full bg-white text-[#111111] antialiased">
         <script

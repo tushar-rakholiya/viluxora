@@ -67,15 +67,7 @@ export function AddToCartButton({
           reduce || disabled
             ? undefined
             : added
-              ? {
-                  scale: [1, 0.94, 1.06, 1],
-                  boxShadow: [
-                    "0 8px 22px rgba(255,62,108,0.28)",
-                    "0 12px 32px rgba(255,62,108,0.45)",
-                    "0 10px 28px rgba(255,62,108,0.35)",
-                    "0 8px 22px rgba(255,62,108,0.28)",
-                  ],
-                }
+              ? { scale: [1, 0.94, 1.06, 1] }
               : { scale: 1 }
         }
         transition={{ duration: 0.42, ease }}

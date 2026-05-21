@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { LUX_EASE_OUT, PRODUCT_CARD } from "@/lib/motion-presets";
+import { LUX_EASE_OUT } from "@/lib/motion-presets";
 import { useQuickView } from "@/context/quick-view-context";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useProductCardReveal } from "@/components/shop/product-card-reveal-context";
@@ -352,17 +352,11 @@ export function ProductCard({
     </div>
   );
 
+  const hoverClass =
+    variant !== "list" && !reduce && !disableHoverMotion ? "vx-product-card-hover" : "";
+
   return (
-    <motion.div
-      initial={false}
-      whileHover={reduce || disableHoverMotion ? undefined : { y: PRODUCT_CARD.hoverLift }}
-      transition={{
-        type: "tween",
-        duration: PRODUCT_CARD.hoverDuration,
-        ease: LUX_EASE_OUT,
-      }}
-      className={variant === "list" ? "w-full" : undefined}
-    >
+    <div className={`${variant === "list" ? "w-full" : ""} ${hoverClass}`.trim() || undefined}>
       <div
         ref={cardRef}
         className={
@@ -388,6 +382,6 @@ export function ProductCard({
           </>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

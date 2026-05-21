@@ -154,7 +154,7 @@ export function ProductQuickView() {
           <motion.button
             type="button"
             aria-label="Close quick view"
-            className="fixed inset-0 z-[85] bg-black/30 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[85] bg-black/35"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

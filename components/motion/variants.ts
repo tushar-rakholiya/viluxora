@@ -10,10 +10,9 @@ export const fadeUpItem = {
   },
   exit: {
     opacity: 0,
-    y: 20,
-    scale: 0.98,
-    filter: "blur(8px)",
-    transition: { duration: 0.6, ease: EASE_LUX },
+    y: 16,
+    scale: 0.99,
+    transition: { duration: 0.4, ease: EASE_LUX },
   },
 } as const;
 

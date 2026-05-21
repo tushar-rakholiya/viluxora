@@ -46,7 +46,7 @@ const staggerItem: Variants = {
 };
 
 /**
- * Route transitions: blur + fade + slide, `mode="wait"` to avoid white flash between routes.
+ * Route transitions: opacity + slide (GPU-friendly), `mode="wait"` to avoid overlap jank.
  */
 export function PageTransition({
   children,
@@ -85,24 +85,23 @@ export function PageTransition({
   const skipEnter = backNavigation;
 
   return (
-    <AnimatePresence mode="sync">
+    <AnimatePresence mode="wait">
       <motion.div
         key={pathname}
         className={className}
-        initial={
-          skipEnter
-            ? false
-            : { opacity: 0, y: PAGE.enterY, filter: `blur(${PAGE.blurPx}px)` }
-        }
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={skipEnter ? false : { opacity: 0, y: PAGE.enterY }}
+        animate={{ opacity: 1, y: 0 }}
         exit={{
-          opacity: 0.98,
+          opacity: 0,
           y: PAGE.exitY,
-          filter: `blur(${Math.round(PAGE.blurPx * 0.35)}px)`,
           transition: transitionOut,
         }}
         transition={transitionIn}
-        style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+        style={{
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          willChange: "transform, opacity",
+        }}
       >
         {useStagger ? (
           <motion.div variants={staggerContainer} initial="hidden" animate="visible">

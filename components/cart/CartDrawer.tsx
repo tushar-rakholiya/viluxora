@@ -24,7 +24,7 @@ export function CartDrawer() {
           <motion.button
             type="button"
             aria-label="Close cart"
-            className="fixed inset-0 z-[60] bg-black/35 backdrop-blur-md"
+            className="fixed inset-0 z-[60] bg-black/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -35,7 +35,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-drawer-title"
-            className="fixed right-0 top-0 z-[70] flex h-full w-full max-w-md flex-col border-l border-black/10 bg-white/98 shadow-2xl shadow-black/10 backdrop-blur-xl"
+            className="fixed right-0 top-0 z-[70] flex h-full w-full max-w-md flex-col border-l border-black/10 bg-white shadow-2xl shadow-black/10 will-change-transform"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

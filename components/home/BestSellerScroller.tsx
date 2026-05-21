@@ -132,20 +132,16 @@ export function BestSellerScroller({ products }: { products: ProductCardProduct[
                   </p>
                 </div>
               ) : (
-                list.map((p, i) => (
-                  <motion.div
+                list.map((p) => (
+                  <div
                     key={p._id}
                     data-bestseller-card
                     className="relative isolate min-w-full shrink-0 snap-center snap-always px-3 sm:min-w-0 sm:w-[300px] sm:max-w-none sm:snap-start sm:snap-normal sm:px-0"
-                    initial={reduce ? false : { opacity: 0, y: 16 }}
-                    whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: 0.42, ease: LUX_EASE_OUT, delay: reduce ? 0 : i * 0.06 }}
                   >
                     <div className="mx-auto w-full max-w-[400px] sm:max-w-none">
                       <ProductCard product={p} disableHoverMotion />
                     </div>
-                  </motion.div>
+                  </div>
                 ))
               )}
             </div>

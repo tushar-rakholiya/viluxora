@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { AUTO_REVEAL } from "@/lib/motion-presets";
 
 const SHELL_MARKER = "vx-storefront-shell";
 const AUTH_PAGE_MARKER = "vx-auth-page";
@@ -60,7 +61,9 @@ export function AutoScrollReveal({ children }: { children: ReactNode }) {
           <ScrollReveal
             key={child.key ?? `sr-block-${index}`}
             className="block w-full min-w-0"
-            amount={0.1}
+            amount={0.14}
+            duration={AUTO_REVEAL.duration}
+            distance={AUTO_REVEAL.distance}
           >
             {child}
           </ScrollReveal>

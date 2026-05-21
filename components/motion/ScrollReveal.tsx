@@ -72,7 +72,7 @@ export function ScrollRevealList({
   };
 
   const item: Variants = {
-    hidden: { opacity: 0, y: 40 },
+    hidden: { opacity: 0, y: reduce ? 0 : Math.min(DEFAULT_DISTANCE, 28) },
     visible: {
       opacity: 1,
       y: 0,

@@ -115,7 +115,10 @@ export function HomeCarousel({
 
   useEffect(() => {
     if (slides.length < 2) return;
-    const t = window.setInterval(() => {
+    let t: number | undefined;
+    const start = () => {
+      if (t) clearInterval(t);
+      t = window.setInterval(() => {
       setI((current) => {
         const next = (current + 1) % slides.length;
         const nextSrc = slides[next]!.src;
@@ -136,8 +139,22 @@ export function HomeCarousel({
         return current;
       });
       setSlideDir(1);
-    }, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(t);
+      }, AUTO_ADVANCE_MS);
+    };
+    const stop = () => {
+      if (t) clearInterval(t);
+      t = undefined;
+    };
+    const onVis = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    start();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [slides, loadedSrcs, failedSrcs, timerEpoch]);
 
   if (slides.length === 0) return null;
@@ -166,17 +183,11 @@ export function HomeCarousel({
       initial={false}
       animate={
         reduce
-          ? { opacity: active ? 1 : 0, scale: 1, x: 0 }
-          : {
-              opacity: active ? 1 : 0,
-              scale: active ? 1 : 1.06,
-              x: active ? 0 : slideDir * -28,
-            }
+          ? { opacity: active ? 1 : 0 }
+          : { opacity: active ? 1 : 0 }
       }
       transition={{
         opacity: { duration: fadeDuration, ease: heroEase },
-        scale: { duration: fadeDuration * 1.05, ease: heroEase },
-        x: { duration: fadeDuration, ease: heroEase },
       }}
       className="absolute inset-0 overflow-hidden"
       style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}

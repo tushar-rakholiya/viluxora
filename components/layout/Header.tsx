@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
+import { useThrottledScrollY } from "@/lib/use-throttled-scroll";
 import { useCart } from "@/context/cart-context";
 import { useCartUi } from "@/context/cart-ui-context";
 import { WishlistCount } from "@/components/layout/WishlistCount";
@@ -147,7 +148,7 @@ export function Header() {
   const router = useRouter();
   const reduce = useReducedMotion();
 
-  const [navScrolled, setNavScrolled] = useState(false);
+  const navScrolled = useThrottledScrollY(16);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -224,13 +225,6 @@ export function Header() {
     return () => window.clearTimeout(t);
   }, [searchOpen]);
 
-  useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   function onSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = searchQ.trim();
@@ -255,11 +249,7 @@ export function Header() {
         </Link>
       )}
 
-      <motion.span
-        className="inline-flex"
-        animate={wishPulse && !reduce ? { scale: [1, 1.14, 1] } : { scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <span className={`inline-flex ${wishPulse && !reduce ? "vx-header-bump" : ""}`}>
         <Link
           href={session?.user ? "/wishlist" : "/login?callbackUrl=/wishlist"}
           className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
@@ -269,9 +259,9 @@ export function Header() {
           <IconHeart />
           <WishlistCount />
         </Link>
-      </motion.span>
+      </span>
 
-      <motion.button
+      <button
         type="button"
         onClick={() => {
           if (!session?.user) {
@@ -280,15 +270,13 @@ export function Header() {
           }
           toggleCart();
         }}
-        className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
+        className={`vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem] ${cartPulse && !reduce ? "vx-header-bump" : ""}`}
         aria-label="Shopping bag"
         title="Bag"
-        animate={cartPulse && !reduce ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       >
         <IconBag />
         {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
-      </motion.button>
+      </button>
     </>
   );
 
@@ -330,18 +318,17 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[box-shadow,backdrop-filter,background-color] duration-500 ease-out ${
+      className={`sticky top-0 z-50 transition-[box-shadow,background-color] duration-300 ease-out ${
         navScrolled
-          ? "bg-white/95 shadow-[0_10px_40px_rgba(0,0,0,0.07)] backdrop-blur-md"
-          : "bg-white/55 backdrop-blur-xl"
+          ? "bg-white/98 shadow-[0_10px_40px_rgba(0,0,0,0.07)]"
+          : "bg-white/92"
       }`}
     >
       <TopOfferBar />
-      <motion.div
-        className={`vx-nav-glass transition-shadow duration-300 ease-out ${navScrolled ? "vx-nav-glass-solid" : ""}`}
-        initial={false}
-        animate={{ paddingTop: navScrolled ? 10 : 12, paddingBottom: navScrolled ? 10 : 12 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      <div
+        className={`vx-nav-glass transition-[box-shadow,padding] duration-300 ease-out ${
+          navScrolled ? "vx-nav-glass-solid py-2.5" : "py-3"
+        }`}
       >
         <div className="mx-auto max-w-7xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2.5" ref={searchWrapRef}>
@@ -466,7 +453,7 @@ export function Header() {
 
           </div>
         </div>
-      </motion.div>
+      </div>
       <MobileNavSheet
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

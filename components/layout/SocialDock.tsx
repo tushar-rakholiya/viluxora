@@ -5,7 +5,7 @@
  *
  * **Do not remove without product-owner approval** (paired with `components/home/Footer.tsx`).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useThrottledScrollYValue } from "@/lib/use-throttled-scroll";
 import { WHATSAPP_HREF, INSTAGRAM_URL, INSTAGRAM_HANDLE } from "@/lib/site";
 import {
   brandSocialFabClass,
@@ -16,17 +16,8 @@ import {
 const SCROLL_BEFORE_SHOW_TOP = 240;
 
 export function SocialDock() {
-  const [showTop, setShowTop] = useState(false);
-
-  const updateScroll = useCallback(() => {
-    setShowTop(window.scrollY > SCROLL_BEFORE_SHOW_TOP);
-  }, []);
-
-  useEffect(() => {
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
-  }, [updateScroll]);
+  const scrollY = useThrottledScrollYValue();
+  const showTop = scrollY > SCROLL_BEFORE_SHOW_TOP;
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 

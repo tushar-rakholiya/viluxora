@@ -403,6 +403,54 @@ body {
   transform: translateY(-4px);
 }
 
+/* Product grid cards — GPU transform hover (replaces Framer whileHover) */
+.vx-product-card-hover {
+  transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1);
+  will-change: transform;
+}
+.vx-product-card-hover:hover {
+  transform: translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-product-card-hover:hover {
+    transform: none;
+  }
+}
+
+/* Header icon bump when cart / wishlist item added */
+@keyframes vx-header-bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+}
+.vx-header-bump {
+  display: inline-flex;
+  animation: vx-header-bump 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-header-bump {
+    animation: none;
+  }
+}
+
+/* Wishlist badge pop */
+@keyframes vx-badge-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.32);
+  }
+}
+.vx-badge-pop {
+  animation: vx-badge-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes vx-pulse-soft {
   0%,
   100% {

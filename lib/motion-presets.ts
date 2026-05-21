@@ -7,18 +7,26 @@
 export const LUX_EASE_OUT = [0, 0, 0.2, 1] as const;
 
 export const REVEAL = {
-  duration: 0.8,
-  distance: 40,
+  duration: 0.52,
+  distance: 28,
+} as const;
+
+/** Auto-reveal on non-catalog pages — lighter than manual ScrollReveal blocks */
+export const AUTO_REVEAL = {
+  duration: 0.45,
+  distance: 22,
 } as const;
 
 export const PAGE = {
-  blurPx: 10,
-  enterY: 20,
-  exitY: 12,
-  durationIn: 0.62,
-  durationOut: 0.42,
-  staggerTopLevel: 0.036,
+  enterY: 16,
+  exitY: 10,
+  durationIn: 0.42,
+  durationOut: 0.28,
+  staggerTopLevel: 0.028,
 } as const;
+
+/** Max product cards that stagger on grid mount; rest appear instantly */
+export const GRID_STAGGER_CAP = 12;
 
 export const PRODUCT_CARD = {
   hoverLift: -8,
@@ -26,7 +34,7 @@ export const PRODUCT_CARD = {
 } as const;
 
 export const MAGNETIC = {
-  stiffness: 380,
-  damping: 28,
-  maxOffset: 14,
+  stiffness: 320,
+  damping: 32,
+  maxOffset: 10,
 } as const;

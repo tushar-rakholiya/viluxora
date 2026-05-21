@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { WISHLIST_CHANGED_EVENT, type WishlistChangedDetail } from "@/lib/wishlist-events";
 
 export function WishlistCount() {
@@ -59,12 +59,8 @@ export function WishlistCount() {
 
   if (n < 1) return null;
   return (
-    <motion.span
-      className="vx-header-badge"
-      animate={pop && !reduce ? { scale: [1, 1.35, 1] } : { scale: 1 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <span className={`vx-header-badge ${pop && !reduce ? "vx-badge-pop" : ""}`}>
       {n > 99 ? "99+" : n}
-    </motion.span>
+    </span>
   );
 }
