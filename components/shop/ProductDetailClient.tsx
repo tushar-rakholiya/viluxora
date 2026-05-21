@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useActionFeedback } from "@/lib/use-action-feedback";
 import { useRequireLogin } from "@/lib/use-require-login";
 import { useCart } from "@/context/cart-context";
 import type { ClientProduct } from "@/lib/serialize";
@@ -137,8 +139,12 @@ export function ProductDetailClient({
   initialReviews: ReviewDto[];
 }) {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const { addItem } = useCart();
   const { requireLogin } = useRequireLogin();
+  const { status: cartFeedbackStatus, setSuccess: flashCartAdded } = useActionFeedback(1200);
+  const cartAdded = cartFeedbackStatus === "success";
+  const ease = [0.22, 1, 0.36, 1] as const;
   const defaults = useMemo(() => defaultNailSelections(product), [product]);
 
   const shapeOpts = useMemo(() => mergeShapeOptions(product.extraShapes ?? []), [product.extraShapes]);
@@ -191,12 +197,14 @@ export function ProductDetailClient({
 
   const handleAddToCart = useCallback(() => {
     addLineToCart();
-  }, [addLineToCart]);
+    flashCartAdded();
+  }, [addLineToCart, flashCartAdded]);
 
   const handleBuyNow = useCallback(() => {
     addLineToCart();
+    flashCartAdded();
     if (requireLogin("/checkout")) router.push("/checkout");
-  }, [addLineToCart, router, requireLogin]);
+  }, [addLineToCart, flashCartAdded, router, requireLogin]);
 
   const prepaidBadgeShort = prepaidHighlightLabel(product.prepaidOfferText);
 
@@ -405,24 +413,66 @@ export function ProductDetailClient({
                     −
                   </button>
                 </div>
-                <button
+                <motion.button
                   type="button"
                   disabled={!canAdd}
                   onClick={handleAddToCart}
-                  className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF3E6C] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(255,62,108,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45 sm:flex-1"
+                  className="relative inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#FF3E6C] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(255,62,108,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45 sm:flex-1"
+                  animate={
+                    reduce || !canAdd
+                      ? undefined
+                      : cartAdded
+                        ? { scale: [1, 0.94, 1.05, 1] }
+                        : { scale: 1 }
+                  }
+                  transition={{ duration: 0.4, ease }}
+                  whileTap={reduce || !canAdd ? undefined : { scale: 0.97 }}
                 >
-                  <PdpAddToCartGlyph />
-                  Add To Cart
-                </button>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {cartAdded ? (
+                      <motion.span
+                        key="added"
+                        className="inline-flex items-center gap-1.5"
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2, ease }}
+                      >
+                        <span aria-hidden>✓</span>
+                        Added
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="add"
+                        className="inline-flex items-center gap-2"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                      >
+                        <PdpAddToCartGlyph />
+                        Add To Cart
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
               </div>
-              <button
+              <motion.button
                 type="button"
                 disabled={!canAdd}
                 onClick={handleBuyNow}
-                className="w-full rounded-full bg-[#FF3E6C] px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(255,62,108,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45"
+                className="relative w-full overflow-hidden rounded-full bg-[#FF3E6C] px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(255,62,108,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45"
+                animate={
+                  reduce || !canAdd
+                    ? undefined
+                    : cartAdded
+                      ? { scale: [1, 0.98, 1.02, 1] }
+                      : { scale: 1 }
+                }
+                transition={{ duration: 0.4, ease }}
+                whileTap={reduce || !canAdd ? undefined : { scale: 0.98 }}
               >
                 BUY NOW
-              </button>
+              </motion.button>
             </div>
 
             <p className="mt-4 text-center text-[11px] text-[#111111]/45 lg:text-left">

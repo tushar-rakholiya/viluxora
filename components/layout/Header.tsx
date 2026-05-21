@@ -14,7 +14,7 @@ import { SecondaryOfferBar, TopOfferBar } from "@/components/layout/OfferBars";
 import { vxNavLinkActiveClass, vxNavLinkClass, vxNavLinkInactiveClass } from "@/lib/storefront-classes";
 import { clearRecentViewedStorage } from "@/lib/viluxora-shop-memory";
 import { SiteBrandLogo } from "@/components/layout/SiteBrandLogo";
-import { dispatchWishlistChanged } from "@/lib/wishlist-events";
+import { dispatchWishlistChanged, WISHLIST_ITEM_ADDED_EVENT } from "@/lib/wishlist-events";
 import { MobileNavSheet } from "@/components/layout/MobileNavSheet";
 
 const nav = [
@@ -152,6 +152,7 @@ export function Header() {
   const [searchQ, setSearchQ] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartPulse, setCartPulse] = useState(false);
+  const [wishPulse, setWishPulse] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -181,6 +182,15 @@ export function Header() {
     };
     window.addEventListener("viluxora-cart-item-added", onAdded);
     return () => window.removeEventListener("viluxora-cart-item-added", onAdded);
+  }, []);
+
+  useEffect(() => {
+    const onWishAdded = () => {
+      setWishPulse(true);
+      window.setTimeout(() => setWishPulse(false), 650);
+    };
+    window.addEventListener(WISHLIST_ITEM_ADDED_EVENT, onWishAdded);
+    return () => window.removeEventListener(WISHLIST_ITEM_ADDED_EVENT, onWishAdded);
   }, []);
 
   useEffect(() => {
@@ -245,15 +255,21 @@ export function Header() {
         </Link>
       )}
 
-      <Link
-        href={session?.user ? "/wishlist" : "/login?callbackUrl=/wishlist"}
-        className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
-        aria-label="Wishlist"
-        title="Wishlist"
+      <motion.span
+        className="inline-flex"
+        animate={wishPulse && !reduce ? { scale: [1, 1.14, 1] } : { scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <IconHeart />
-        <WishlistCount />
-      </Link>
+        <Link
+          href={session?.user ? "/wishlist" : "/login?callbackUrl=/wishlist"}
+          className="vx-header-icon-btn max-sm:h-9 max-sm:w-9 max-sm:min-h-[2.25rem] max-sm:min-w-[2.25rem]"
+          aria-label="Wishlist"
+          title="Wishlist"
+        >
+          <IconHeart />
+          <WishlistCount />
+        </Link>
+      </motion.span>
 
       <motion.button
         type="button"

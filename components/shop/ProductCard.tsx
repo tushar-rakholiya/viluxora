@@ -10,7 +10,7 @@ import { useRequireLogin } from "@/lib/use-require-login";
 import { useProductCardReveal } from "@/components/shop/product-card-reveal-context";
 import { formatRsInr } from "@/lib/format";
 import { isProductImageUnoptimized } from "@/lib/product-images";
-import { dispatchWishlistChanged } from "@/lib/wishlist-events";
+import { dispatchWishlistChanged, dispatchWishlistItemAdded } from "@/lib/wishlist-events";
 
 export type ProductCardProduct = {
   _id: string;
@@ -86,6 +86,8 @@ export function ProductCard({
   const reduce = useReducedMotion();
   const imgs = product.images ?? [];
   const [wishPulse, setWishPulse] = useState(false);
+  const [wishSaved, setWishSaved] = useState(false);
+  const [wishLoading, setWishLoading] = useState(false);
   const [eyePulse, setEyePulse] = useState(false);
   const revealCtx = useProductCardReveal();
   const [localRevealed, setLocalRevealed] = useState(false);
@@ -130,16 +132,35 @@ export function ProductCard({
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    setWishPulse(true);
-    window.setTimeout(() => setWishPulse(false), 260);
     if (!requireLogin(`/product/${product.slug}`)) return;
-    const res = await fetch("/api/wishlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: product._id }),
-    });
-    if (res.ok) dispatchWishlistChanged();
+    setWishPulse(true);
+    window.setTimeout(() => setWishPulse(false), 280);
+    setWishLoading(true);
+    try {
+      const res = await fetch("/api/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product._id }),
+      });
+      if (res.ok) {
+        setWishSaved(true);
+        dispatchWishlistChanged();
+        dispatchWishlistItemAdded();
+        window.setTimeout(() => setWishSaved(false), 1400);
+      }
+    } finally {
+      setWishLoading(false);
+    }
   }
+
+  const wishAnim =
+    reduce
+      ? undefined
+      : wishSaved
+        ? { scale: [1, 1.28, 1], rotate: [0, -10, 10, 0] }
+        : wishPulse
+          ? { scale: [1, 1.14, 1] }
+          : undefined;
 
   function quickView(e: React.MouseEvent) {
     e.preventDefault();
@@ -210,14 +231,30 @@ export function ProductCard({
             <motion.button
               type="button"
               onClick={toggleWishlist}
-              className={`vx-product-wishlist-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${overlayActionClass}`}
-              aria-label="Add to wishlist"
+              disabled={wishLoading}
+              className={`vx-product-wishlist-blink relative flex h-9 w-9 items-center justify-center rounded-full border shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition sm:h-10 sm:w-10 ${overlayActionClass} ${
+                wishSaved
+                  ? "border-[#FF3E6C] bg-[#FFF3F8] text-[#FF3E6C]"
+                  : "border-[#F0F0F0] bg-white text-[#111111] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white"
+              }`}
+              aria-label={wishSaved ? "Saved to wishlist" : "Add to wishlist"}
               title="Wishlist"
               whileTap={reduce ? undefined : { scale: 0.9 }}
-              animate={wishPulse && !reduce ? { scale: [1, 1.12, 1] } : undefined}
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              animate={wishAnim}
+              transition={{ duration: 0.38, ease: LUX_EASE_OUT }}
             >
-              <HeartOutline className="shrink-0" />
+              {wishSaved && !reduce ? (
+                <motion.span
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[#FF3E6C]/25"
+                  initial={{ opacity: 0.6, scale: 0.8 }}
+                  animate={{ opacity: 0, scale: 1.5 }}
+                  transition={{ duration: 0.5, ease: LUX_EASE_OUT }}
+                  aria-hidden
+                />
+              ) : null}
+              <HeartOutline
+                className={`relative z-[1] shrink-0 transition ${wishSaved ? "fill-[#FF3E6C] text-[#FF3E6C]" : ""}`}
+              />
             </motion.button>
             <motion.button
               type="button"
@@ -281,15 +318,25 @@ export function ProductCard({
             >
               Select options
             </Link>
-            <button
+            <motion.button
               type="button"
               onClick={toggleWishlist}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
-              aria-label="Add to wishlist"
+              disabled={wishLoading}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition ${
+                wishSaved
+                  ? "border-[#FF3E6C] bg-[#FFF3F8] text-[#FF3E6C]"
+                  : "border-[#F0F0F0] bg-white text-[#111111] hover:bg-[#FFF3F8] hover:text-[#FF3E6C]"
+              }`}
+              aria-label={wishSaved ? "Saved to wishlist" : "Add to wishlist"}
               title="Wishlist"
+              whileTap={reduce ? undefined : { scale: 0.92 }}
+              animate={wishAnim}
+              transition={{ duration: 0.38, ease: LUX_EASE_OUT }}
             >
-              <HeartOutline className="shrink-0" />
-            </button>
+              <HeartOutline
+                className={`shrink-0 transition ${wishSaved ? "fill-[#FF3E6C] text-[#FF3E6C]" : ""}`}
+              />
+            </motion.button>
             <button
               type="button"
               onClick={quickView}
