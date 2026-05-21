@@ -6,31 +6,19 @@ Google shows your **site icon** (small logo next to `viluxora.in`) from your **f
 
 | File | Purpose |
 |------|---------|
-| `public/vi-luxora-logo.png` | Main brand lockup (header + Organization schema) |
-| `public/favicon-48.png` | Google minimum size (48×48) |
-| `public/favicon-192.png` | PWA / Android |
-| `public/favicon-512.png` | High-res icon |
-| `public/apple-touch-icon.png` | iOS home screen |
-| `app/icon.tsx` | Auto-generates `/icon` (512×512 square with logo centered) |
-| `lib/brand-seo.ts` | Paths used in `app/layout.tsx` and `app/manifest.ts` |
+| `app/icon.tsx` | **Pink tab icon** — `#FF3E6C` + white “Vi. Luxora” → `/icon` |
+| `public/favicon.svg` | Same pink icon (SVG) for browsers |
+| `public/vi-luxora-logo.png` | Wide lockup (header + Google Organization schema only) |
+| `lib/brand-seo.ts` | Paths in `app/layout.tsx` and `app/manifest.ts` |
 
-## When you change the logo later
+**Tab / Google site icon = pink.** Header logo and search preview image stay the full wordmark.
 
-1. **Replace the image**  
-   Export a new PNG and overwrite `public/vi-luxora-logo.png` (transparent or white background; keep text readable at small size).
+## When you change the pink tab icon later
 
-2. **Refresh favicon copies** (PowerShell from project root):
+1. Edit **`app/icon.tsx`** (background color, text) and/or **`public/favicon.svg`**.
+2. **Deploy** to Vercel (push to `main`).
 
-   ```powershell
-   cd T:\website\viluxora\public
-   Copy-Item vi-luxora-logo.png favicon-48.png -Force
-   Copy-Item vi-luxora-logo.png favicon-192.png -Force
-   Copy-Item vi-luxora-logo.png favicon-512.png -Force
-   Copy-Item vi-luxora-logo.png apple-touch-icon.png -Force
-   Copy-Item vi-luxora-logo.png ..\app\apple-icon.png -Force
-   ```
-
-3. **Deploy** to Vercel (push to `main`).
+To change only the **header / wide logo**, replace `public/vi-luxora-logo.png` (favicon stays pink unless you edit `app/icon.tsx` too).
 
 4. **Check live URLs** (must return 200, not 500):
 

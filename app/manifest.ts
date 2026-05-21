@@ -1,9 +1,5 @@
 import type { MetadataRoute } from "next";
-import {
-  SITE_APPLE_TOUCH,
-  SITE_FAVICON_192,
-  SITE_FAVICON_512,
-} from "@/lib/brand-seo";
+import { SITE_APPLE_TOUCH, SITE_FAVICON_ICON } from "@/lib/brand-seo";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -13,11 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
       "Luxury press-on nails, reusable and lightweight. Salon-level sparkle delivered across India.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: "#FF3E6C",
     theme_color: "#FF3E6C",
     icons: [
-      { src: SITE_FAVICON_192, sizes: "192x192", type: "image/png" },
-      { src: SITE_FAVICON_512, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: SITE_FAVICON_ICON, sizes: "512x512", type: "image/png", purpose: "any" },
       { src: SITE_APPLE_TOUCH, sizes: "180x180", type: "image/png" },
     ],
   };

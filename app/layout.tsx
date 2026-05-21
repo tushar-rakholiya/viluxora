@@ -3,9 +3,8 @@ import { Inter, Outfit, Roboto } from "next/font/google";
 import { Providers } from "@/components/providers";
 import {
   SITE_APPLE_TOUCH,
-  SITE_FAVICON_192,
-  SITE_FAVICON_48,
-  SITE_FAVICON_512,
+  SITE_FAVICON_ICON,
+  SITE_FAVICON_SVG,
   SITE_ORGANIZATION_LOGO,
 } from "@/lib/brand-seo";
 import "./globals.css";
@@ -64,9 +63,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   icons: {
     icon: [
-      { url: SITE_FAVICON_48, sizes: "48x48", type: "image/png" },
-      { url: SITE_FAVICON_192, sizes: "192x192", type: "image/png" },
-      { url: SITE_FAVICON_512, sizes: "512x512", type: "image/png" },
+      { url: SITE_FAVICON_SVG, type: "image/svg+xml" },
+      { url: SITE_FAVICON_ICON, sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: SITE_APPLE_TOUCH, sizes: "180x180", type: "image/png" }],
   },

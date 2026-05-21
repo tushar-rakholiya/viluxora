@@ -1,11 +1,10 @@
 /**
- * Single source for favicon + Google Organization logo paths.
- * When you change the brand logo, update the files listed in docs/GOOGLE-BRAND-LOGO.md.
+ * Favicon = pink tab icon (Vi.Luxora on #FF3E6C). Organization logo = wide lockup for Google rich results.
+ * See docs/GOOGLE-BRAND-LOGO.md when you change assets.
  */
-export const SITE_FAVICON_48 = "/favicon-48.png";
-export const SITE_FAVICON_192 = "/favicon-192.png";
-export const SITE_FAVICON_512 = "/favicon-512.png";
-export const SITE_APPLE_TOUCH = "/apple-touch-icon.png";
+export const SITE_FAVICON_SVG = "/favicon.svg";
+export const SITE_FAVICON_ICON = "/icon";
+export const SITE_APPLE_TOUCH = "/apple-icon";
 
 /** Wide lockup — Organization schema + Open Graph (min 112px tall for Google). */
 export const SITE_ORGANIZATION_LOGO = "/vi-luxora-logo.png";

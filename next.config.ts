@@ -32,9 +32,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["framer-motion"],
   },
-  /** Legacy crawlers (incl. Google) request /favicon.ico — serve static PNG. */
+  /** Browsers + Google request /favicon.ico — pink brand icon from app/icon. */
   async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/favicon-48.png" }];
+    return [{ source: "/favicon.ico", destination: "/icon" }];
   },
   images: {
     formats: ["image/avif", "image/webp"],
