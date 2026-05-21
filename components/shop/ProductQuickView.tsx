@@ -345,7 +345,7 @@ export function ProductQuickView() {
                   </div>
                 ) : null}
 
-                <div className="mt-auto flex flex-col gap-3 p-6 pt-6">
+                <div className="mt-auto w-full flex flex-col gap-3 p-6 pt-6">
                   {product && mainImg ? (
                     <AddToCartButton
                       fullWidth

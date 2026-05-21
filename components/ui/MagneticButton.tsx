@@ -7,6 +7,8 @@ import { LUX_EASE_OUT, MAGNETIC } from "@/lib/motion-presets";
 type Props = {
   children: ReactNode;
   className?: string;
+  /** Stretch wrapper + child to 100% width (quick view, full-width CTAs). */
+  fullWidth?: boolean;
   /** 0–1 — how strongly the content follows the cursor */
   strength?: number;
 };
@@ -44,19 +46,19 @@ export function MagneticButton({ children, className = "", strength = 0.38 }: Pr
   }, [x, y]);
 
   if (reduce) {
-    return <span className={`inline-flex ${className}`.trim()}>{children}</span>;
+    return <span className={`${layout} ${className}`.trim()}>{children}</span>;
   }
 
   return (
     <div
       ref={ref}
-      className={`relative inline-flex ${className}`.trim()}
+      className={`relative ${layout} ${className}`.trim()}
       onMouseMove={move}
       onMouseLeave={leave}
     >
       <motion.span
         style={{ x: sx, y: sy }}
-        className="inline-flex will-change-transform"
+        className={`${layout} will-change-transform`}
         whileHover={{ scale: 1.015, transition: { duration: 0.22, ease: LUX_EASE_OUT } }}
         whileTap={{ scale: 0.98, transition: { duration: 0.15, ease: LUX_EASE_OUT } }}
       >

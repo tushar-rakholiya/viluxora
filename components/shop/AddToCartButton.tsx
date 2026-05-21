@@ -27,8 +27,16 @@ export function AddToCartButton({
   const { addItem } = useCart();
   const { requireLogin } = useRequireLogin();
 
+  const btnClass = fullWidth
+    ? "vx-btn-luxury w-full rounded-full bg-[#FF3E6C] px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(255,62,108,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45"
+    : "vx-btn-luxury w-full rounded-xl bg-[#FF3E6C] px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto";
+
   return (
-    <MagneticButton strength={0.35} className={fullWidth ? "block w-full" : "inline-block w-full sm:w-auto"}>
+    <MagneticButton
+      strength={0.35}
+      fullWidth={fullWidth}
+      className={fullWidth ? "" : "w-full sm:w-auto"}
+    >
       <button
         type="button"
         disabled={disabled}
@@ -46,9 +54,7 @@ export function AddToCartButton({
           });
           onAdded?.();
         }}
-        className={`vx-btn-luxury w-full rounded-xl bg-[#FF3E6C] px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 ${
-          fullWidth ? "" : "sm:w-auto"
-        }`}
+        className={btnClass}
       >
         Add to Cart
       </button>
