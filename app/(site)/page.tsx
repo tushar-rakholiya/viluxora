@@ -1,4 +1,5 @@
 import { preload } from "react-dom";
+import { HomeHeroPreload } from "@/components/home/HomeHeroPreload";
 import { TrustBar } from "@/components/home/TrustBar";
 import { HOME_HERO_SLIDES } from "@/lib/home-hero-slides";
 import { WhyUs } from "@/components/home/WhyUs";
@@ -20,13 +21,14 @@ function mapProducts(docs: Awaited<ReturnType<typeof getHomeBestSellerProducts>>
 
 export default async function HomePage() {
   preload(HOME_HERO_SLIDES[0]!.src, { as: "image", fetchPriority: "high" });
-  preload(HOME_HERO_SLIDES[1]!.src, { as: "image" });
+  preload(HOME_HERO_SLIDES[1]!.src, { as: "image", fetchPriority: "high" });
 
   const featured = await getHomeBestSellerProducts(24);
   const products = mapProducts(featured);
 
   return (
     <>
+      <HomeHeroPreload />
       <section className="w-full bg-white">
         <div className="relative w-full">
           <HomeCarousel variant="full" slides={[...HOME_HERO_SLIDES]} />

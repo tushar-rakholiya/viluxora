@@ -8,6 +8,10 @@ import { LUX_EASE_OUT, PAGE } from "@/lib/motion-presets";
 /** Catalog routes: skip fade-out transitions so back navigation does not leave a blank grid. */
 const CATALOG_ROUTE = /^\/(shop|collections(\/|$)|product\/)/;
 
+/** Home: show hero immediately (no blur/fade/stagger on first paint). */
+const isInstantEnterRoute = (pathname: string) =>
+  pathname === "/" || CATALOG_ROUTE.test(pathname);
+
 export type PageTransitionProps = {
   children: ReactNode;
   /**
@@ -51,10 +55,10 @@ export function PageTransition({
 }: PageTransitionProps) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const catalogRoute = CATALOG_ROUTE.test(pathname);
+  const instantEnter = isInstantEnterRoute(pathname);
   const [backNavigation, setBackNavigation] = useState(false);
   const nodes = Children.toArray(children);
-  const useStagger = staggerTopLevel && !reduce && nodes.length > 1 && !catalogRoute;
+  const useStagger = staggerTopLevel && !reduce && nodes.length > 1 && !instantEnter;
 
   useEffect(() => {
     try {
@@ -70,7 +74,7 @@ export function PageTransition({
     return () => window.removeEventListener("pageshow", onPageShow);
   }, [pathname]);
 
-  if (reduce || catalogRoute) {
+  if (reduce || instantEnter) {
     return (
       <div key={pathname} className={className}>
         {children}

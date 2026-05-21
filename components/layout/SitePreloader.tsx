@@ -22,8 +22,8 @@ export function SitePreloader() {
       /* private mode */
     }
     setShow(true);
-    const minMs = 120;
-    const maxMs = 650;
+    const minMs = 60;
+    const maxMs = 380;
     const t0 = performance.now();
     const done = () => {
       const elapsed = performance.now() - t0;
@@ -55,7 +55,7 @@ export function SitePreloader() {
           key="preloader"
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#fdfbfc]"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: LUX_EASE_OUT } }}
+          exit={{ opacity: 0, transition: { duration: 0.28, ease: LUX_EASE_OUT } }}
           transition={{ duration: 0.35 }}
         >
           <div className="relative">

@@ -79,24 +79,26 @@ export function HomeCarousel({
     setFailedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
   }, []);
 
-  /** Preload every slide up front so slide 2 is ready before the crossfade (fixes intermittent blank second hero). */
+  /** Preload both hero slides immediately (high priority for first two). */
   useEffect(() => {
     const controllers: HTMLLinkElement[] = [];
-    for (const s of slides) {
+    slides.forEach((s, idx) => {
       if (typeof document !== "undefined") {
         const link = document.createElement("link");
         link.rel = "preload";
         link.as = "image";
         link.href = s.src;
+        if (idx < 2) link.setAttribute("fetchpriority", "high");
         document.head.appendChild(link);
         controllers.push(link);
       }
       const img = new window.Image();
+      if (idx < 2) img.fetchPriority = "high";
       img.onload = () => markLoaded(s.src);
       img.onerror = () => markFailed(s.src);
       img.src = s.src;
       if (img.complete) markLoaded(s.src);
-    }
+    });
     return () => {
       for (const link of controllers) link.remove();
     };
@@ -191,6 +193,7 @@ export function HomeCarousel({
           src={s.src}
           alt={s.alt}
           priority={idx === 0}
+          eager={idx < 2}
           className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
         />
       </div>
@@ -236,6 +239,7 @@ export function HomeCarousel({
                   src={slide.src}
                   alt={slide.alt}
                   priority
+                  eager
                   className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
                 />
               </div>
@@ -261,7 +265,7 @@ export function HomeCarousel({
               className="max-w-xl pb-12 pt-28 sm:pb-16 sm:pt-32 lg:pb-24"
               initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduce ? 0 : 0.35, delay: 0, ease: [0.22, 1, 0.36, 1] }}
             >
               <motion.p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#111111] opacity-90">
                 Vi.Luxora · Nail couture
