@@ -17,7 +17,13 @@ type Props = {
  * Subtle magnetic pull on hover for primary CTAs (luxury ecommerce micro-interaction).
  * Disabled when `prefers-reduced-motion` is set.
  */
-export function MagneticButton({ children, className = "", strength = 0.38 }: Props) {
+export function MagneticButton({
+  children,
+  className = "",
+  fullWidth = false,
+  strength = 0.38,
+}: Props) {
+  const layout = fullWidth ? "flex w-full" : "inline-flex";
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
