@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
 import { ProductCardRevealProvider } from "@/components/shop/product-card-reveal-context";
 import { shopGridClass } from "@/lib/shop-grid";
@@ -53,14 +54,11 @@ export function ShopProductGridReveal({
 
   return (
     <ProductCardRevealProvider>
-    <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={`${viewKey}|${gridKey}`}
+        key={mountKey}
         className={gridClass}
-        initial={{ opacity: 0, y: reduce ? 0 : 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: reduce ? 0 : -10 }}
-        transition={{ duration: reduce ? 0 : 0.3, ease: LUX_EASE_OUT }}
+        initial="hidden"
+        animate="visible"
         variants={container}
       >
         {products.map((p) => (
@@ -75,7 +73,6 @@ export function ShopProductGridReveal({
           </motion.div>
         ))}
       </motion.div>
-    </AnimatePresence>
     </ProductCardRevealProvider>
   );
 }

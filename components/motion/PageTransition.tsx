@@ -1,9 +1,12 @@
 "use client";
 
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { LUX_EASE_OUT, PAGE } from "@/lib/motion-presets";
+
+/** Catalog routes: skip fade-out transitions so back navigation does not leave a blank grid. */
+const CATALOG_ROUTE = /^\/(shop|collections(\/|$)|product\/)/;
 
 export type PageTransitionProps = {
   children: ReactNode;
@@ -48,24 +51,50 @@ export function PageTransition({
 }: PageTransitionProps) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
+  const catalogRoute = CATALOG_ROUTE.test(pathname);
+  const [backNavigation, setBackNavigation] = useState(false);
   const nodes = Children.toArray(children);
-  const useStagger = staggerTopLevel && !reduce && nodes.length > 1;
+  const useStagger = staggerTopLevel && !reduce && nodes.length > 1 && !catalogRoute;
 
-  if (reduce) {
-    return <div className={className}>{children}</div>;
+  useEffect(() => {
+    try {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (nav?.type === "back_forward") setBackNavigation(true);
+    } catch {
+      /* ignore */
+    }
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setBackNavigation(true);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [pathname]);
+
+  if (reduce || catalogRoute) {
+    return (
+      <div key={pathname} className={className}>
+        {children}
+      </div>
+    );
   }
 
+  const skipEnter = backNavigation;
+
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="sync">
       <motion.div
         key={pathname}
         className={className}
-        initial={{ opacity: 0, y: PAGE.enterY, filter: `blur(${PAGE.blurPx}px)` }}
+        initial={
+          skipEnter
+            ? false
+            : { opacity: 0, y: PAGE.enterY, filter: `blur(${PAGE.blurPx}px)` }
+        }
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         exit={{
-          opacity: 0,
+          opacity: 0.98,
           y: PAGE.exitY,
-          filter: `blur(${Math.round(PAGE.blurPx * 0.6)}px)`,
+          filter: `blur(${Math.round(PAGE.blurPx * 0.35)}px)`,
           transition: transitionOut,
         }}
         transition={transitionIn}
