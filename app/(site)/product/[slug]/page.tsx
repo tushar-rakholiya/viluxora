@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className={`${vxPageShell} py-5 sm:py-6`}>
       <ProductDetailClient product={p} relatedCards={relatedCards} initialReviews={initialReviews} />
-      <p className="mx-auto max-w-[min(100%,1360px)] px-3 pb-6 text-center text-sm text-[#3f3558]/55 sm:px-4 lg:px-5">
+      <p className="mx-auto max-w-[min(100%,1180px)] px-3 pb-6 text-center text-sm text-[#3f3558]/55 sm:px-4 lg:px-4">
         <Link href="/shop" className="font-medium text-[#FF3E6C] hover:underline">
           Continue shopping
         </Link>

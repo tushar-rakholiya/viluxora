@@ -280,8 +280,8 @@ export function ProductDetailClient({
     <>
       <RecentlyViewedTracker product={product} />
 
-      <div className="mx-auto w-full max-w-[min(100%,1360px)] bg-white px-3 pb-6 sm:px-4 lg:px-5 lg:pb-8">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:gap-8">
+      <div className="mx-auto w-full max-w-[min(100%,1180px)] bg-white px-3 pb-6 sm:px-4 lg:px-4 lg:pb-8">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-6 lg:items-start">
           <div className="w-full min-w-0 lg:sticky lg:top-24 lg:self-start">
             <ProductGallery images={product.images} name={product.name} className="w-full rounded-none bg-white lg:rounded-2xl" />
           </div>

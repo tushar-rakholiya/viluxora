@@ -35,38 +35,11 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const scrollbarNone =
   "[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-function GalleryPicture({
-  src,
-  alt,
-  visible,
-  priority = false,
-  fit = "cover",
-}: {
-  src: string;
-  alt: string;
-  visible: boolean;
-  priority?: boolean;
-  fit?: "cover" | "contain";
-}) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      decoding="async"
-      fetchPriority={priority ? "high" : "auto"}
-      loading={priority ? "eager" : "lazy"}
-      className={`absolute left-0 top-0 block h-full w-full max-w-none ${
-        fit === "contain" ? "object-contain" : "object-cover"
-      } ${visible ? "z-[2] opacity-100" : "z-[1] opacity-0 pointer-events-none"}`}
-    />
-  );
-}
-
-/** PDP main stage — fits laptop viewport; full image visible (contain). */
+/** PDP main stage — fills column; full image visible (contain). */
 const mainStageShell =
-  "relative mx-auto w-full max-w-[min(100%,340px)] overflow-hidden rounded-3xl bg-[#f5f2f4] sm:max-w-[360px] md:max-w-[380px] lg:max-w-[400px]";
-const mainStageAspect = "relative aspect-square w-full";
+  "relative w-full min-w-0 overflow-hidden rounded-3xl bg-[#f5f2f4]";
+const mainStageAspect =
+  "relative aspect-square w-full max-w-[min(100%,480px)] sm:max-w-[min(100%,520px)] lg:max-w-full";
 
 export function ProductGallery({ images, name, className = "" }: Props) {
   const list = useMemo(() => normalizeProductImages(images), [images]);
@@ -263,19 +236,19 @@ export function ProductGallery({ images, name, className = "" }: Props) {
       <div
         className={
           list.length > 1
-            ? "grid gap-3 md:grid-cols-[minmax(0,64px)_1fr] md:items-start md:justify-center"
-            : "grid gap-4 md:grid-cols-1 md:justify-center"
+            ? "grid gap-3 md:grid-cols-[minmax(0,64px)_minmax(0,1fr)] md:items-start"
+            : "grid gap-4 md:grid-cols-1"
         }
       >
         {list.length > 1 ? (
           <div
-            className={`hidden max-h-[min(52vh,400px)] flex-col gap-2 overflow-y-auto md:flex ${scrollbarNone}`}
+            className={`hidden max-h-[min(56vh,520px)] flex-col gap-2 overflow-y-auto md:flex ${scrollbarNone}`}
             aria-label="Gallery thumbnails"
           >
             {thumbInner}
           </div>
         ) : null}
-        <div className="flex min-w-0 justify-center">{mainStage}</div>
+        <div className="min-w-0 w-full">{mainStage}</div>
       </div>
 
       {portalReady
@@ -319,12 +292,12 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                     </button>
 
                     <div
-                      className={`pointer-events-auto flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-16 sm:flex-row sm:px-6 sm:pt-[max(4.75rem,env(safe-area-inset-top))] lg:gap-6 lg:px-10`}
+                      className="pointer-events-auto mx-auto flex min-h-0 w-full max-w-[min(100%,980px)] flex-1 flex-col gap-3 overflow-x-hidden px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-16 sm:flex-row sm:gap-4 sm:px-5 sm:pt-[max(4.75rem,env(safe-area-inset-top))]"
                       onMouseDown={(e) => e.stopPropagation()}
                     >
                       {list.length > 1 ? (
                         <div
-                          className={`mx-auto flex max-h-[16vh] w-full flex-row gap-2 overflow-x-auto overflow-y-hidden py-1 sm:mx-0 sm:max-h-none sm:w-24 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:pr-0 ${scrollbarNone}`}
+                          className={`mx-auto flex max-h-[14vh] w-full shrink-0 flex-row gap-2 overflow-x-auto overflow-y-hidden py-1 sm:mx-0 sm:max-h-[min(72dvh,640px)] sm:w-[72px] sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden ${scrollbarNone}`}
                         >
                           {list.map((src, i) => (
                             <button
@@ -334,9 +307,9 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                                 e.stopPropagation();
                                 goToThumb(i);
                               }}
-                              className={`relative aspect-square h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 bg-white transition sm:h-auto sm:w-full ${
+                              className={`relative aspect-square h-12 w-12 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition sm:h-auto sm:w-full ${
                                 i === safeIdx
-                                  ? "border-[#FF3E6C]"
+                                  ? "border-[#FF3E6C] ring-2 ring-[#FF3E6C]/35"
                                   : "border-black/15 opacity-90 hover:border-[#FF3E6C]/45 hover:opacity-100"
                               }`}
                               aria-label={`Photo ${i + 1}`}
@@ -348,18 +321,29 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                         </div>
                       ) : null}
 
-                      <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
-                        <div className="relative aspect-square w-full max-w-5xl sm:max-h-[min(82dvh,900px)] sm:aspect-auto sm:h-[min(82dvh,900px)]">
-                          {list.map((src, i) => (
-                            <GalleryPicture
-                              key={`lb-main-${src}-${i}`}
-                              src={src}
-                              alt={i === safeIdx ? name : ""}
-                              visible={i === safeIdx}
-                              priority
-                              fit="contain"
-                            />
-                          ))}
+                      <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+                        <div className="relative h-[min(72dvh,640px)] w-full max-w-[min(72vw,620px)]">
+                          <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+                            <motion.div
+                              key={`lb-${safeIdx}-${activeSrc}`}
+                              custom={slideDir}
+                              variants={slideVariants}
+                              initial="enter"
+                              animate="center"
+                              exit="exit"
+                              transition={{ duration: slideDur, ease }}
+                              className="absolute inset-0"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={activeSrc}
+                                alt={name}
+                                decoding="async"
+                                fetchPriority="high"
+                                className="block h-full w-full max-w-none object-contain"
+                              />
+                            </motion.div>
+                          </AnimatePresence>
                         </div>
 
                         {list.length > 1 ? (
@@ -371,7 +355,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                                 e.stopPropagation();
                                 prev();
                               }}
-                              className="absolute left-1 top-1/2 z-[10002] flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-2xl font-light text-white shadow-lg transition hover:brightness-110 sm:left-4"
+                              className="absolute left-0 top-1/2 z-[10002] flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-2xl font-light text-white shadow-lg transition hover:brightness-110 sm:-left-2"
                               aria-label="Previous photo"
                             >
                               ‹
@@ -383,7 +367,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
                                 e.stopPropagation();
                                 next();
                               }}
-                              className="absolute right-1 top-1/2 z-[10002] flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-2xl font-light text-white shadow-lg transition hover:brightness-110 sm:right-4"
+                              className="absolute right-0 top-1/2 z-[10002] flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-2xl font-light text-white shadow-lg transition hover:brightness-110 sm:-right-2"
                               aria-label="Next photo"
                             >
                               ›
