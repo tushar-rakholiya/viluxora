@@ -6,8 +6,10 @@ Google shows your **site icon** (small logo next to `viluxora.in`) from your **f
 
 | File | Purpose |
 |------|---------|
-| `app/icon.tsx` | **Pink tab icon** — `#FF3E6C` + white “Vi. Luxora” → `/icon` |
-| `public/favicon.svg` | Same pink icon (SVG) for browsers |
+| `scripts/generate-favicon-png.mjs` | Builds pink PNGs on every `npm run build` |
+| `public/favicon.ico` | **Google uses this** — 48×48 pink icon |
+| `public/favicon-48.png` | Same (48×48) |
+| `app/icon.tsx` | Dynamic `/icon` (same pink design) |
 | `public/vi-luxora-logo.png` | Wide lockup (header + Google Organization schema only) |
 | `lib/brand-seo.ts` | Paths in `app/layout.tsx` and `app/manifest.ts` |
 
@@ -15,8 +17,9 @@ Google shows your **site icon** (small logo next to `viluxora.in`) from your **f
 
 ## When you change the pink tab icon later
 
-1. Edit **`app/icon.tsx`** (background color, text) and/or **`public/favicon.svg`**.
-2. **Deploy** to Vercel (push to `main`).
+1. Edit **`app/icon.tsx`** and **`scripts/generate-favicon-png.mjs`** (keep them in sync).
+2. Run `npm run build` locally (regenerates `public/favicon*.png` and `favicon.ico`).
+3. **Deploy** to Vercel (push to `main`).
 
 To change only the **header / wide logo**, replace `public/vi-luxora-logo.png` (favicon stays pink unless you edit `app/icon.tsx` too).
 

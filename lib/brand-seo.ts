@@ -1,8 +1,11 @@
 /**
- * Favicon = pink tab icon (Vi.Luxora on #FF3E6C). Organization logo = wide lockup for Google rich results.
- * See docs/GOOGLE-BRAND-LOGO.md when you change assets.
+ * Pink tab icon — static PNGs (prebuild) for Google Search + browsers.
+ * See docs/GOOGLE-BRAND-LOGO.md when you change the pink icon.
  */
-export const SITE_FAVICON_SVG = "/favicon.svg";
+export const SITE_FAVICON_ICO = "/favicon.ico";
+export const SITE_FAVICON_48 = "/favicon-48.png";
+export const SITE_FAVICON_192 = "/favicon-192.png";
+export const SITE_FAVICON_512 = "/favicon-512.png";
 export const SITE_FAVICON_ICON = "/icon";
 export const SITE_APPLE_TOUCH = "/apple-icon";
 

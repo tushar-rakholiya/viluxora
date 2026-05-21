@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "prebuild": "node scripts/check-database-url-vercel.js",
+    "prebuild": "node scripts/check-database-url-vercel.js && node scripts/generate-favicon-png.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
