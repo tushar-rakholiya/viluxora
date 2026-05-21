@@ -56,21 +56,43 @@ function GalleryPicture({
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       loading={priority ? "eager" : "lazy"}
-      className={`absolute left-0 top-0 block h-full w-full max-w-none transition-opacity duration-500 ease-out ${
+      className={`absolute left-0 top-0 block h-full w-full max-w-none ${
         fit === "contain" ? "object-contain" : "object-cover"
       } ${visible ? "z-[2] opacity-100" : "z-[1] opacity-0 pointer-events-none"}`}
     />
   );
 }
 
+/** PDP main stage — fits laptop viewport; full image visible (contain). */
+const mainStageShell =
+  "relative mx-auto w-full max-w-[min(100%,340px)] overflow-hidden rounded-3xl bg-[#f5f2f4] sm:max-w-[360px] md:max-w-[380px] lg:max-w-[400px]";
+const mainStageAspect = "relative aspect-square w-full";
+
 export function ProductGallery({ images, name, className = "" }: Props) {
   const list = useMemo(() => normalizeProductImages(images), [images]);
   const reduce = useReducedMotion();
   const [idx, setIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
 
   const safeIdx = list.length ? idx % list.length : 0;
+  const activeSrc = list[safeIdx] ?? "";
+  const slideDur = reduce ? 0.1 : 0.42;
+
+  const slideVariants = {
+    enter: (d: number) => ({
+      opacity: reduce ? 1 : 0,
+      x: reduce ? 0 : d * 28,
+      scale: reduce ? 1 : 0.98,
+    }),
+    center: { opacity: 1, x: 0, scale: 1 },
+    exit: (d: number) => ({
+      opacity: reduce ? 1 : 0,
+      x: reduce ? 0 : d * -28,
+      scale: reduce ? 1 : 0.98,
+    }),
+  };
 
   useEffect(() => {
     setPortalReady(true);
@@ -82,16 +104,19 @@ export function ProductGallery({ images, name, className = "" }: Props) {
 
   const next = useCallback(() => {
     if (list.length < 2) return;
+    setSlideDir(1);
     setIdx((i) => (i + 1) % list.length);
   }, [list.length]);
 
   const prev = useCallback(() => {
     if (list.length < 2) return;
+    setSlideDir(-1);
     setIdx((i) => (i - 1 + list.length) % list.length);
   }, [list.length]);
 
   function goToThumb(i: number) {
     if (list.length < 2 || i === safeIdx) return;
+    setSlideDir(i > safeIdx ? 1 : -1);
     setIdx(i);
   }
 
@@ -124,7 +149,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   function thumbButtonClasses(i: number) {
     const active = i === safeIdx;
     return [
-      "relative aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-white p-1 transition md:h-auto md:w-full",
+      "relative aspect-square h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-0.5 transition md:h-auto md:w-full md:max-w-[64px]",
       active
         ? "border-[#FF3E6C] ring-2 ring-[#FF3E6C]/40 shadow-[0_4px_16px_rgba(236,72,153,0.2)]"
         : "border-black/10 hover:border-[#FF3E6C]/55",
@@ -153,17 +178,31 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   );
 
   const mainStage = (
-    <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
+    <div className={mainStageShell}>
+      <div className={`${mainStageAspect} min-w-0`}>
       <div className="absolute inset-0">
-      {list.map((src, i) => (
-        <GalleryPicture
-          key={`main-${src}-${i}`}
-          src={src}
-          alt={i === safeIdx ? name : ""}
-          visible={i === safeIdx}
-          priority={i === 0}
-        />
-      ))}
+      <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+        <motion.div
+          key={`main-${safeIdx}-${activeSrc}`}
+          custom={slideDir}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: slideDur, ease }}
+          className="absolute inset-0"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={activeSrc}
+            alt={name}
+            decoding="async"
+            fetchPriority={safeIdx === 0 ? "high" : "auto"}
+            loading={safeIdx === 0 ? "eager" : "lazy"}
+            className="block h-full w-full max-w-none object-contain"
+          />
+        </motion.div>
+      </AnimatePresence>
       <button
         type="button"
         onClick={(e) => {
@@ -206,6 +245,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
         </>
       ) : null}
       </div>
+      </div>
     </div>
   );
 
@@ -223,19 +263,19 @@ export function ProductGallery({ images, name, className = "" }: Props) {
       <div
         className={
           list.length > 1
-            ? "grid gap-4 md:grid-cols-[minmax(0,76px)_1fr] md:items-start"
-            : "grid gap-4 md:grid-cols-1"
+            ? "grid gap-3 md:grid-cols-[minmax(0,64px)_1fr] md:items-start md:justify-center"
+            : "grid gap-4 md:grid-cols-1 md:justify-center"
         }
       >
         {list.length > 1 ? (
           <div
-            className={`hidden max-h-[min(72vh,560px)] flex-col gap-2.5 overflow-y-auto md:flex ${scrollbarNone}`}
+            className={`hidden max-h-[min(52vh,400px)] flex-col gap-2 overflow-y-auto md:flex ${scrollbarNone}`}
             aria-label="Gallery thumbnails"
           >
             {thumbInner}
           </div>
         ) : null}
-        <div className={list.length > 1 ? "min-w-0" : "w-full min-w-0"}>{mainStage}</div>
+        <div className="flex min-w-0 justify-center">{mainStage}</div>
       </div>
 
       {portalReady
