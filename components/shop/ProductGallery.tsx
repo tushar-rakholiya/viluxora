@@ -153,9 +153,8 @@ export function ProductGallery({ images, name, className = "" }: Props) {
   );
 
   const mainStage = (
-    <div className="relative w-full min-w-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
-      <div className="relative w-full pb-[100%]" aria-hidden />
-      <div className="absolute inset-0 min-h-[280px] sm:min-h-0">
+    <div className="relative aspect-square w-full min-w-0 overflow-hidden rounded-3xl bg-[#f5f2f4]">
+      <div className="absolute inset-0">
       {list.map((src, i) => (
         <GalleryPicture
           key={`main-${src}-${i}`}
@@ -221,7 +220,13 @@ export function ProductGallery({ images, name, className = "" }: Props) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,76px)_1fr] md:items-start">
+      <div
+        className={
+          list.length > 1
+            ? "grid gap-4 md:grid-cols-[minmax(0,76px)_1fr] md:items-start"
+            : "grid gap-4 md:grid-cols-1"
+        }
+      >
         {list.length > 1 ? (
           <div
             className={`hidden max-h-[min(72vh,560px)] flex-col gap-2.5 overflow-y-auto md:flex ${scrollbarNone}`}
@@ -230,7 +235,7 @@ export function ProductGallery({ images, name, className = "" }: Props) {
             {thumbInner}
           </div>
         ) : null}
-        {mainStage}
+        <div className={list.length > 1 ? "min-w-0" : "w-full min-w-0"}>{mainStage}</div>
       </div>
 
       {portalReady
