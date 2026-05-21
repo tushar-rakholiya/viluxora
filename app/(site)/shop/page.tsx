@@ -18,7 +18,6 @@ type SP = {
   color?: string;
   colors?: string;
   occasion?: string;
-  keyword?: string;
   type?: string;
   design?: string;
   minPrice?: string;
@@ -44,7 +43,6 @@ export default async function ShopPage({
   let sidebar: Awaited<ReturnType<typeof getShopFilterSidebarData>> = {
     colors: [],
     occasions: [],
-    keywords: [],
     types: [],
     nailDesigns: [],
     priceMin: 99,
@@ -61,7 +59,6 @@ export default async function ShopPage({
           color: sp.color,
           colors: sp.colors,
           occasion: sp.occasion,
-          keyword: sp.keyword,
           type: sp.type,
           design: sp.design,
           minPrice: sp.minPrice,
@@ -92,7 +89,6 @@ export default async function ShopPage({
               mode="sidebar"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
-              keywords={sidebar.keywords}
               types={sidebar.types}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}
@@ -104,7 +100,6 @@ export default async function ShopPage({
               mode="drawer"
               colors={sidebar.colors}
               occasions={sidebar.occasions}
-              keywords={sidebar.keywords}
               types={sidebar.types}
               nailDesigns={sidebar.nailDesigns}
               priceMin={sidebar.priceMin}

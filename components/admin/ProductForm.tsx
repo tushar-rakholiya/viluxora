@@ -877,11 +877,12 @@ export function ProductForm({ productId, initial }: Props) {
         </div>
 
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
-          <p className="text-sm font-medium text-white/90">Keywords</p>
+          <p className="text-sm font-medium text-white/90">Search keywords</p>
           <p className="mt-1 text-xs text-white/50">
-            Searchable tags — create under{" "}
+            Aliases for storefront search (not shop filters). Example: tag &quot;black beast&quot; on product
+            &quot;Corent Nail&quot; so shoppers find it when they search that phrase. Create keywords under{" "}
             <a href="/admin/keywords" className="underline">
-              Keywords
+              Search keywords
             </a>
             .
           </p>
@@ -894,7 +895,7 @@ export function ProductForm({ productId, initial }: Props) {
           />
           <div className="mt-3 flex flex-wrap gap-3">
             {keywords.length === 0 ? (
-              <p className="text-xs text-amber-300/90">No keywords yet — add them under Admin → Keywords.</p>
+              <p className="text-xs text-amber-300/90">No search keywords yet — add them under Admin → Search keywords.</p>
             ) : filteredKeywords.length === 0 ? (
               <p className="text-xs text-white/50">No keywords match your search.</p>
             ) : (

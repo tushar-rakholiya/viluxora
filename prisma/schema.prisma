@@ -140,7 +140,7 @@ model Occasion {
   updatedAt DateTime @updatedAt
 }
 
-// Admin-defined search keywords — products tagged in admin; shoppers filter/search by slug.
+// Admin search aliases — tag on products (keywordSlugs); shoppers find via header/shop search (?q=), not sidebar filters.
 model ProductKeyword {
   id        String   @id @default(cuid())
   name      String

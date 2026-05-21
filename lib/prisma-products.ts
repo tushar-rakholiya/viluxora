@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { productIdsFromKeywordSearch } from "@/lib/product-keyword-search";
 import { prismaProductTable } from "@/lib/mysql-product-table";
 import { productIdsMatchingJsonSlugs } from "@/lib/prisma-json-slugs";
 
@@ -52,8 +53,6 @@ export type ShopParams = {
   colors?: string | null;
   /** Single Occasion.slug (shop sidebar) */
   occasion?: string | null;
-  /** Single ProductKeyword.slug */
-  keyword?: string | null;
   /** Single ProductType.slug */
   type?: string | null;
   design?: string | null;
@@ -85,7 +84,7 @@ export async function buildProductWhere(
   const multi =
     params.colors?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
 
-  const [colorIds, occasionIds, keywordIds, typeIds] = await Promise.all([
+  const [colorIds, occasionIds, typeIds] = await Promise.all([
     (async (): Promise<string[] | null | "skip"> => {
       if (multi.length > 0) return productIdsMatchingColors(multi);
       if (params.color?.trim()) return productIdsMatchingColors([params.color.trim()]);
@@ -95,11 +94,6 @@ export async function buildProductWhere(
       const occasion = params.occasion?.trim();
       if (!occasion) return "skip";
       return productIdsMatchingOccasionSlugs([occasion]);
-    })(),
-    (async (): Promise<string[] | null | "skip"> => {
-      const keyword = params.keyword?.trim();
-      if (!keyword) return "skip";
-      return productIdsMatchingKeywordSlugs([keyword]);
     })(),
     (async (): Promise<string[] | null | "skip"> => {
       const type = params.type?.trim();
@@ -133,7 +127,6 @@ export async function buildProductWhere(
   }
 
   if (occasionIds !== "skip") intersectSlugFilter(occasionIds);
-  if (keywordIds !== "skip") intersectSlugFilter(keywordIds);
   if (typeIds !== "skip") intersectSlugFilter(typeIds);
 
   if (idScope?.kind === "none") {
@@ -150,26 +143,7 @@ export async function buildProductWhere(
 
   const q = params.q?.trim();
   if (q) {
-    const qLower = q.toLowerCase();
-    let keywordProductIds: string[] = [];
-    try {
-      const keywords = await prisma.productKeyword.findMany({
-        where: {
-          OR: [
-            { name: { contains: q } },
-            { slug: { contains: qLower } },
-          ],
-        },
-        select: { slug: true },
-      });
-      if (keywords.length > 0) {
-        const ids = await productIdsMatchingKeywordSlugs(keywords.map((k) => k.slug));
-        if (ids?.length) keywordProductIds = ids;
-      }
-    } catch {
-      /* keywords table may not exist until migration */
-    }
-
+    const keywordProductIds = await productIdsFromKeywordSearch(q);
     and.push({
       OR: [
         { name: { contains: q } },

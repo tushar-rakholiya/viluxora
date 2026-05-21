@@ -14,7 +14,6 @@ function countActiveFilters(sp: URLSearchParams) {
   if (sp.get("q")) n++;
   if (sp.get("colors") || sp.get("color")) n++;
   if (sp.get("occasion")) n++;
-  if (sp.get("keyword")) n++;
   if (sp.get("type")) n++;
   if (sp.get("design")) n++;
   if (sp.get("minPrice") || sp.get("maxPrice")) n++;

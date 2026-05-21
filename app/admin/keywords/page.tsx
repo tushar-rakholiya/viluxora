@@ -20,19 +20,20 @@ export default async function AdminKeywordsPage() {
   return (
     <div>
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-white">
-        Product keywords
+        Search keywords
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-white/60">
-        Create searchable keywords (names, numbers, or phrases). Tag products on the product edit screen;
-        shoppers find them via shop search and the keyword filter.
+        Search aliases for the storefront — not sidebar filters. Example: product name is &quot;Corent Nail&quot; but
+        shoppers search &quot;black beast&quot;: create keyword &quot;black beast&quot;, then tag that product on the
+        product edit screen. Header search and shop search will show the product when someone types the alias.
       </p>
       <TaxonomyFiltersAdminClient
         initialRows={initialRows}
         apiBase="/api/product-keywords"
         listKey="keyword"
         singular="keyword"
-        addLabel="Add keyword"
-        productsHint="Examples: glitter, bridal, B1G1, set of 10 — any label you want shoppers to search by."
+        addLabel="Add search keyword"
+        productsHint='Example: alias "black beast" on product "Corent Nail" — shoppers type black beast in search.'
       />
     </div>
   );

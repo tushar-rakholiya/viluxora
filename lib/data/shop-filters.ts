@@ -60,7 +60,6 @@ async function loadTaxonomySidebar(
 export async function getShopFilterSidebarData(): Promise<{
   colors: ShopColorRow[];
   occasions: ShopOccasionRow[];
-  keywords: ShopTaxonomyRow[];
   types: ShopTaxonomyRow[];
   nailDesigns: string[];
   priceMin: number;
@@ -86,9 +85,6 @@ export async function getShopFilterSidebarData(): Promise<{
     const occasions = await loadTaxonomySidebar("occasionSlugs", () =>
       prisma.occasion.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
     );
-    const keywords = await loadTaxonomySidebar("keywordSlugs", () =>
-      prisma.productKeyword.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
-    );
     const types = await loadTaxonomySidebar("typeSlugs", () =>
       prisma.productType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
     );
@@ -106,7 +102,6 @@ export async function getShopFilterSidebarData(): Promise<{
     return {
       colors,
       occasions,
-      keywords,
       types,
       nailDesigns,
       priceMin: PRICE_MIN,
@@ -116,7 +111,6 @@ export async function getShopFilterSidebarData(): Promise<{
     return {
       colors: [],
       occasions: [],
-      keywords: [],
       types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,
@@ -128,7 +122,6 @@ export async function getShopFilterSidebarData(): Promise<{
 export async function getCollectionFilterSidebarData(productIds: string[]): Promise<{
   colors: ShopColorRow[];
   occasions: ShopOccasionRow[];
-  keywords: ShopTaxonomyRow[];
   types: ShopTaxonomyRow[];
   nailDesigns: string[];
   priceMin: number;
@@ -141,7 +134,6 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors: [],
       occasions: [],
-      keywords: [],
       types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,
@@ -179,11 +171,6 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
       () => prisma.occasion.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
       ids
     );
-    const keywords = await loadTaxonomySidebar(
-      "keywordSlugs",
-      () => prisma.productKeyword.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
-      ids
-    );
     const types = await loadTaxonomySidebar(
       "typeSlugs",
       () => prisma.productType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
@@ -203,7 +190,6 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors,
       occasions,
-      keywords,
       types,
       nailDesigns,
       priceMin: PRICE_MIN,
@@ -213,7 +199,6 @@ export async function getCollectionFilterSidebarData(productIds: string[]): Prom
     return {
       colors: [],
       occasions: [],
-      keywords: [],
       types: [],
       nailDesigns: [],
       priceMin: PRICE_MIN,

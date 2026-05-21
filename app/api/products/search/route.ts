@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  findKeywordNamesForSearchQuery,
+  productIdsFromKeywordSearch,
+} from "@/lib/product-keyword-search";
 
 const MAX_Q = 80;
 const TAKE = 120;
@@ -12,8 +16,8 @@ function tokenizeName(name: string): string[] {
     .filter(Boolean);
 }
 
-/** Unique suggestions: matching product names + words from names that contain the query. */
-function buildSuggestions(names: string[], qLower: string): string[] {
+/** Unique suggestions: product names, keyword aliases, and name tokens. */
+function buildSuggestions(names: string[], keywordNames: string[], qLower: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   const add = (s: string) => {
@@ -23,6 +27,9 @@ function buildSuggestions(names: string[], qLower: string): string[] {
     out.push(s);
   };
 
+  for (const kw of keywordNames) {
+    if (kw.toLowerCase().includes(qLower)) add(kw);
+  }
   for (const name of names) {
     if (name.toLowerCase().includes(qLower)) add(name);
     for (const token of tokenizeName(name)) {
@@ -46,9 +53,18 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Query too long" }, { status: 400 });
     }
 
+    const [keywordProductIds, keywordNames] = await Promise.all([
+      productIdsFromKeywordSearch(q),
+      findKeywordNamesForSearchQuery(q),
+    ]);
+
     const products = await prisma.product.findMany({
       where: {
-        name: { contains: q },
+        OR: [
+          { name: { contains: q } },
+          { description: { contains: q } },
+          ...(keywordProductIds.length > 0 ? [{ id: { in: keywordProductIds } }] : []),
+        ],
       },
       orderBy: { name: "asc" },
       take: TAKE,
@@ -63,7 +79,7 @@ export async function GET(req: Request) {
 
     const qLower = q.toLowerCase();
     const names = products.map((p) => p.name);
-    const suggestions = buildSuggestions(names, qLower);
+    const suggestions = buildSuggestions(names, keywordNames, qLower);
 
     const list = products.slice(0, RETURN_PRODUCTS).map((p) => {
       const imgs = (p.images as unknown as string[]) ?? [];
