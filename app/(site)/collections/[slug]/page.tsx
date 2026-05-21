@@ -1,4 +1,11 @@
 import Link from "next/link";
+import {
+  StorefrontBreadcrumbShell,
+  storefrontBreadcrumbListClass,
+  storefrontBreadcrumbNavClass,
+  storefrontPageTitleClass,
+  storefrontPageTitleShellClass,
+} from "@/components/layout/StorefrontBreadcrumbShell";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { type ProductCardProduct } from "@/components/shop/ProductCard";
@@ -115,10 +122,10 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
   }
 
   return (
-    <div className={`${vxPageShell} py-8 sm:py-10`}>
-      <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-5">
-        <nav aria-label="Breadcrumb" className="flex justify-center">
-          <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111111]">
+    <>
+      <StorefrontBreadcrumbShell>
+        <nav aria-label="Breadcrumb" className={storefrontBreadcrumbNavClass}>
+          <ol className={storefrontBreadcrumbListClass}>
             <li>
               <Link
                 href="/"
@@ -127,10 +134,10 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
                 Home
               </Link>
             </li>
-            <li aria-hidden className="text-[#111111]/35">
-              ›
-            </li>
-            <li>
+            <li className="flex items-center gap-x-2">
+              <span aria-hidden className="text-[#111111]/35">
+                ›
+              </span>
               <Link
                 href="/collections"
                 className="transition hover:text-[#FF3E6C] hover:underline underline-offset-4"
@@ -138,19 +145,24 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
                 Our collection
               </Link>
             </li>
-            <li aria-hidden className="text-[#111111]/35">
-              ›
-            </li>
-            <li className="text-[#111111]/80" aria-current="page">
-              {collection?.title ?? "Collection"}
+            <li className="flex items-center gap-x-2">
+              <span aria-hidden className="text-[#111111]/35">
+                ›
+              </span>
+              <span className="text-[#111111]/80" aria-current="page">
+                {collection?.title ?? "Collection"}
+              </span>
             </li>
           </ol>
         </nav>
+      </StorefrontBreadcrumbShell>
 
-        <h1 className="mt-8 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-[#111111] sm:text-5xl">
-          {collection?.title ?? "Collection"}
-        </h1>
+      <div className={storefrontPageTitleShellClass}>
+        <h1 className={storefrontPageTitleClass}>{collection?.title ?? "Collection"}</h1>
+      </div>
 
+      <div className={`${vxPageShell} py-8 sm:py-10`}>
+      <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-5">
         <Suspense fallback={<div className="mt-6 min-h-[40vh] animate-pulse rounded-2xl bg-white/50" />}>
         <ShopCatalogLayout
           filters={
@@ -226,6 +238,7 @@ export default async function CollectionDetailPage({ params, searchParams }: Par
         </Suspense>
       </div>
     </div>
+    </>
   );
 }
 

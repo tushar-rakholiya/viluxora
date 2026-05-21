@@ -46,37 +46,8 @@ export function CartPageClient() {
   );
 
   return (
-    <div className={`${vxPageShell} py-12`}>
+    <div className={`${vxPageShell} py-8 sm:py-10`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-5">
-        <nav aria-label="Breadcrumb" className="relative z-10 flex justify-center pt-5 sm:pt-6">
-          <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111111]">
-            <li>
-              <Link
-                href="/"
-                className="transition hover:text-[#FF3E6C] hover:underline underline-offset-4"
-              >
-                Home
-              </Link>
-            </li>
-            <li className="flex items-center gap-x-2">
-              <span aria-hidden className="text-[#111111]/35">
-                ›
-              </span>
-              <Link
-                href="/cart"
-                className="transition hover:text-[#FF3E6C] hover:underline underline-offset-4"
-              >
-                Shopping Cart
-              </Link>
-            </li>
-          </ol>
-        </nav>
-        <div className="relative z-10 pb-4 pt-0">
-          <h1 className="mt-8 text-left text-4xl tracking-tight text-[#111111] sm:text-5xl font-[family-name:var(--font-display)] font-semibold">
-            Shopping Cart
-          </h1>
-        </div>
-
         {items.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-black/10 bg-white p-10 text-center shadow-sm">
             <p className="text-[#3f3558]/75">Your cart is empty.</p>

@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  StorefrontBreadcrumbShell,
+  storefrontBreadcrumbListClass,
+  storefrontBreadcrumbNavClass,
+  storefrontPageTitleClass,
+  storefrontPageTitleShellClass,
+} from "@/components/layout/StorefrontBreadcrumbShell";
 
 const LABELS: Record<string, string> = {
   shop: "Shop All",
@@ -10,7 +17,7 @@ const LABELS: Record<string, string> = {
   about: "About us",
   contact: "Contact",
   faqs: "FAQ's",
-  cart: "Cart",
+  cart: "Shopping Cart",
   checkout: "Checkout",
   wishlist: "Wishlist",
   profile: "Profile",
@@ -69,7 +76,7 @@ export function Breadcrumbs() {
           ))}
         </ol>
       </nav>
-    </div>
+    </StorefrontBreadcrumbShell>
   );
 }
 
@@ -81,19 +88,20 @@ export function PageHeading() {
   // Collection detail pages render a server-side title (slug isn't pretty).
   if (parts[0] === "collections" && parts.length > 1) return null;
 
+  const pathOnly = pathname.split("?")[0]!.split("#")[0]!;
   const last = parts[parts.length - 1]!;
-  const title = labelForSegment(last);
+  let title = labelForSegment(last);
+  if (pathOnly === "/collections") title = "Category";
 
   /** Roboto semibold only where requested (e.g. Shop All, Track Order) — other routes keep display font */
-  const pathOnly = pathname.split("?")[0]!.split("#")[0]!;
   const robotoPageTitle =
     pathOnly === "/shop" || pathOnly === "/track-order";
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-4 pt-0 sm:px-4 lg:px-5">
+    <div className={storefrontPageTitleShellClass}>
       <h1
-        className={`mt-8 text-left text-4xl tracking-tight text-[#111111] sm:text-5xl ${
-          robotoPageTitle ? "vx-roboto-semibold" : "font-[family-name:var(--font-display)] font-semibold"
+        className={`${storefrontPageTitleClass} ${
+          robotoPageTitle ? "vx-roboto-semibold !font-[family-name:var(--font-ui)]" : ""
         }`}
       >
         {title}

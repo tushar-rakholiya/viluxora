@@ -18,9 +18,9 @@ export function ShopSort({
 
   return (
     <label
-      className={`flex min-w-0 flex-col gap-1 text-sm text-[#3f3558]/75 sm:block ${isPending ? "opacity-70" : ""} transition-opacity ${className}`}
+      className={`flex min-w-0 flex-row items-center gap-2 text-sm text-[#3f3558]/75 sm:gap-2.5 ${isPending ? "opacity-70" : ""} transition-opacity ${className}`}
     >
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7c6aa0] sm:text-xs sm:tracking-[0.18em]">
+      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7c6aa0] sm:text-xs sm:tracking-[0.18em]">
         Sort
       </span>
       <select

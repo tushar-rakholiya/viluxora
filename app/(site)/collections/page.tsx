@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { CollectionCard } from "@/components/collections/CollectionCard";
 import { collectionImageList } from "@/lib/collection-images";
@@ -44,28 +43,10 @@ export default async function CollectionsPage() {
   }
 
   return (
-    <div className={`${vxPageShell} bg-white py-12 sm:py-16`}>
+    <div className={`${vxPageShell} bg-white py-8 sm:py-10`}>
       <div className="mx-auto max-w-7xl px-3 sm:px-4 lg:px-5">
-        <nav aria-label="Breadcrumb" className="flex justify-center">
-          <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111111]">
-            <li>
-              <Link href="/" className="transition hover:text-[#FF3E6C] hover:underline underline-offset-4">
-                Home
-              </Link>
-            </li>
-            <li aria-hidden className="text-[#111111]/35">
-              ›
-            </li>
-            <li className="text-[#111111]/80">Our collection</li>
-          </ol>
-        </nav>
-
-        <h1 className="mt-8 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-[#111111] sm:text-5xl">
-          Category
-        </h1>
-
         {items.length === 0 ? (
-          <p className="mt-16 py-8 text-center text-sm text-[#111111]/55">
+          <p className="mt-8 py-8 text-center text-sm text-[#111111]/55">
             No collections yet — add them under Admin → Collections.
           </p>
         ) : (
