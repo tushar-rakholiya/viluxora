@@ -27,10 +27,12 @@ export function ShopProductGridReveal({
   isMobile?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const pathname = usePathname();
   const gridClass =
     layout === "list" ? shopGridClass("list", cols, isMobile) : shopGridClass(layout, cols, isMobile);
   const viewKey = `${layout}-${cols}-${isMobile ? "m" : "d"}`;
   const gridKey = products.map((p) => String(p._id)).join("|");
+  const mountKey = `${pathname}|${viewKey}|${gridKey}`;
 
   const container = {
     hidden: {},
