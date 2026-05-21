@@ -50,9 +50,9 @@ export function Breadcrumbs() {
   });
 
   return (
-    <div className="relative z-10 mx-auto w-full max-w-7xl px-3 pt-5 sm:px-4 sm:pt-6 lg:px-5">
-      <nav aria-label="Breadcrumb" className="flex justify-center">
-        <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111111]">
+    <StorefrontBreadcrumbShell>
+      <nav aria-label="Breadcrumb" className={storefrontBreadcrumbNavClass}>
+        <ol className={storefrontBreadcrumbListClass}>
           <li>
             <Link
               href="/"
