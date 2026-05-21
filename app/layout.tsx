@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit, Roboto } from "next/font/google";
 import { Providers } from "@/components/providers";
+import {
+  SITE_APPLE_TOUCH,
+  SITE_FAVICON_192,
+  SITE_FAVICON_48,
+  SITE_FAVICON_512,
+  SITE_ORGANIZATION_LOGO,
+} from "@/lib/brand-seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,8 +36,20 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "Vi.Luxora",
   url: siteUrl,
-  logo: new URL("/vi-luxora-search-brand.png", siteUrl).href,
+  logo: new URL(SITE_ORGANIZATION_LOGO, siteUrl).href,
   slogan: "Let your nails do the sparkling",
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Vi.Luxora",
+  url: siteUrl,
+  publisher: {
+    "@type": "Organization",
+    name: "Vi.Luxora",
+    logo: new URL(SITE_ORGANIZATION_LOGO, siteUrl).href,
+  },
 };
 
 /** Phones, tablets, and desktops — proper scaling on iOS/Android and no desktop “mobile zoom” trap */
@@ -43,6 +62,14 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: [
+      { url: SITE_FAVICON_48, sizes: "48x48", type: "image/png" },
+      { url: SITE_FAVICON_192, sizes: "192x192", type: "image/png" },
+      { url: SITE_FAVICON_512, sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: SITE_APPLE_TOUCH, sizes: "180x180", type: "image/png" }],
+  },
   title: {
     default: "Vi.Luxora – Premium Nail Art",
     template: "%s | Vi.Luxora",
@@ -59,7 +86,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/vi-luxora-search-brand.png",
+        url: SITE_ORGANIZATION_LOGO,
         alt: "Vi.Luxora — Let your nails do the sparkling",
       },
     ],
@@ -69,7 +96,7 @@ export const metadata: Metadata = {
     title: "Vi.Luxora – Premium Nail Art",
     description:
       "Luxury press-on nails, reusable and lightweight. Vi.Luxora brings salon-level sparkle to your door across India.",
-    images: ["/vi-luxora-search-brand.png"],
+    images: [SITE_ORGANIZATION_LOGO],
   },
 };
 
@@ -87,7 +114,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify([organizationJsonLd, websiteJsonLd]),
           }}
         />
         <Providers>{children}</Providers>

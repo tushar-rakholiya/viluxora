@@ -32,9 +32,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["framer-motion"],
   },
-  /** Browsers still request /favicon.ico by default; route it to our app icon (no default .ico in repo). */
+  /** Legacy crawlers (incl. Google) request /favicon.ico — serve static PNG. */
   async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/icon" }];
+    return [{ source: "/favicon.ico", destination: "/favicon-48.png" }];
   },
   images: {
     formats: ["image/avif", "image/webp"],
