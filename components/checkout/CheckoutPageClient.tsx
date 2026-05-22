@@ -145,7 +145,7 @@ export function CheckoutPageClient() {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [pincode, setPincode] = useState("");
-  const [country, setCountry] = useState("India");
+  const [country] = useState("India");
   const [rzReady, setRzReady] = useState(false);
 
   const lines = useMemo(
@@ -577,7 +577,6 @@ export function CheckoutPageClient() {
 
                 {PAY_OPTIONS.map((opt, idx) => {
                   const selected = selectedPay === opt.id;
-                  const isCod = opt.id === "cod";
                   return (
                     <div key={opt.id} className={idx > 0 ? divider : ""}>
                       <button

@@ -34,28 +34,34 @@ function pinkIconElement(size) {
           lineHeight: 1,
         },
       },
-      React.createElement("div", {
-        style: {
-          fontSize: viSize,
-          fontWeight: 800,
-          letterSpacing: -Math.round(size * 0.012),
-          fontFamily:
-            'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+      React.createElement(
+        "div",
+        {
+          style: {
+            fontSize: viSize,
+            fontWeight: 800,
+            letterSpacing: -Math.round(size * 0.012),
+            fontFamily:
+              'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+          },
         },
-        children: "Vi.",
-      }),
-      React.createElement("div", {
-        style: {
-          fontSize: luxSize,
-          fontWeight: 700,
-          letterSpacing: Math.round(size * 0.012),
-          fontFamily:
-            'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
-          marginTop: Math.round(size * 0.016),
-          opacity: 0.95,
+        "Vi.",
+      ),
+      React.createElement(
+        "div",
+        {
+          style: {
+            fontSize: luxSize,
+            fontWeight: 700,
+            letterSpacing: Math.round(size * 0.012),
+            fontFamily:
+              'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+            marginTop: Math.round(size * 0.016),
+            opacity: 0.95,
+          },
         },
-        children: "Luxora",
-      }),
+        "Luxora",
+      ),
     ),
   );
 }

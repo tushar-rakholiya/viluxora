@@ -115,7 +115,9 @@ export function HomeCarousel({
   }, [slides, markReady]);
 
   const iRef = useRef(i);
-  iRef.current = i;
+  useEffect(() => {
+    iRef.current = i;
+  }, [i]);
 
   const beginTransition = useCallback(
     (from: number, to: number) => {
