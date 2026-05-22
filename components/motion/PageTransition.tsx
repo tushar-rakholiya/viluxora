@@ -8,9 +8,12 @@ import { LUX_EASE_OUT, PAGE } from "@/lib/motion-presets";
 /** Catalog routes: skip fade-out transitions so back navigation does not leave a blank grid. */
 const CATALOG_ROUTE = /^\/(shop|collections(\/|$)|product\/)/;
 
-/** Home: show hero immediately (no blur/fade/stagger on first paint). */
+/** No enter animation — content visible on first paint (mobile + legal/static pages). */
+const STATIC_INSTANT_ROUTES =
+  /^\/(privacy-policy|shipping-policy|terms-and-service|about|contact|faqs|track-order)$/;
+
 const isInstantEnterRoute = (pathname: string) =>
-  pathname === "/" || CATALOG_ROUTE.test(pathname);
+  pathname === "/" || CATALOG_ROUTE.test(pathname) || STATIC_INSTANT_ROUTES.test(pathname);
 
 export type PageTransitionProps = {
   children: ReactNode;

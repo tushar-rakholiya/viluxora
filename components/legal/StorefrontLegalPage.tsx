@@ -80,7 +80,10 @@ function LegalArticleBody({ content }: { content: string }) {
  */
 export function StorefrontLegalPage({ title, content }: Props) {
   return (
-    <div className="w-full bg-white pb-20 pt-10 sm:pb-28 sm:pt-12 md:min-h-[calc(100dvh-10rem)]">
+    <div
+      className="vx-storefront-shell w-full bg-white pb-20 pt-10 sm:pb-28 sm:pt-12 md:min-h-[calc(100dvh-10rem)]"
+      data-skip-auto-reveal
+    >
       <div className="mx-auto w-full max-w-none px-3 sm:px-4 lg:px-5 xl:px-6 2xl:px-8">
         <header>
           <nav aria-label="Breadcrumb" className="flex justify-center">
