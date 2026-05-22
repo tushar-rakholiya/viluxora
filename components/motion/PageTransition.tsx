@@ -8,14 +8,8 @@ import { LUX_EASE_OUT, PAGE } from "@/lib/motion-presets";
 /** Catalog routes: skip fade-out transitions so back navigation does not leave a blank grid. */
 const CATALOG_ROUTE = /^\/(shop|collections(\/|$)|product\/)/;
 
-/** No fade-in on first paint — home, catalog, and all content/legal pages. */
-const CONTENT_INSTANT_ROUTES =
-  /^\/(about|contact|faqs|track-order|cart|checkout|wishlist|profile|login|register|forgot-password|reset-password|order-success|privacy-policy|shipping-policy|terms-and-service)(\/|$)/;
-
-const isInstantEnterRoute = (pathname: string) =>
-  pathname === "/" ||
-  CATALOG_ROUTE.test(pathname) ||
-  CONTENT_INSTANT_ROUTES.test(pathname);
+/** Home: no route fade (SSR hero LCP). All other pages: smooth enter on open. */
+const isInstantEnterRoute = (pathname: string) => pathname === "/";
 
 export type PageTransitionProps = {
   children: ReactNode;
@@ -42,11 +36,11 @@ const staggerContainer: Variants = {
 };
 
 const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 22 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: transitionIn,
+    transition: { duration: 0.38, ease: LUX_EASE_OUT },
   },
 };
 
@@ -88,6 +82,8 @@ export function PageTransition({
   }
 
   const skipEnter = backNavigation;
+  const catalogRoute = CATALOG_ROUTE.test(pathname);
+  const skipCatalogExit = catalogRoute;
 
   return (
     <AnimatePresence mode="wait">
@@ -96,11 +92,15 @@ export function PageTransition({
         className={className}
         initial={skipEnter ? false : { opacity: 0, y: PAGE.enterY }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{
-          opacity: 0,
-          y: PAGE.exitY,
-          transition: transitionOut,
-        }}
+        exit={
+          skipCatalogExit
+            ? { opacity: 1, transition: { duration: 0.01 } }
+            : {
+                opacity: 0,
+                y: PAGE.exitY,
+                transition: transitionOut,
+              }
+        }
         transition={transitionIn}
         style={{
           backfaceVisibility: "hidden",

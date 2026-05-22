@@ -53,7 +53,6 @@ export function HomeCarousel({
   const [prevI, setPrevI] = useState<number | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const [ready, setReady] = useState<Record<string, true>>({});
-  const [desktopAnim, setDesktopAnim] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -64,19 +63,11 @@ export function HomeCarousel({
   }, []);
 
   useEffect(() => {
-    const mqDesktop = window.matchMedia("(min-width: 768px)");
     const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      setDesktopAnim(mqDesktop.matches);
-      setReduceMotion(mqReduce.matches);
-    };
+    const sync = () => setReduceMotion(mqReduce.matches);
     sync();
-    mqDesktop.addEventListener("change", sync);
     mqReduce.addEventListener("change", sync);
-    return () => {
-      mqDesktop.removeEventListener("change", sync);
-      mqReduce.removeEventListener("change", sync);
-    };
+    return () => mqReduce.removeEventListener("change", sync);
   }, []);
 
   /** Mark slide 1 ready from mount; delay slide 2 preload until ~6s (before 12s auto-advance). */
@@ -182,7 +173,7 @@ export function HomeCarousel({
 
   const slide = slides[i]!;
   const prevSlide = prevI != null ? slides[prevI] : null;
-  const useDesktopFade = desktopAnim && !reduceMotion;
+  const useHeroFade = !reduceMotion;
 
   const wrapClass = overlay
     ? "absolute inset-0 z-[2] overflow-hidden bg-transparent"
@@ -205,16 +196,16 @@ export function HomeCarousel({
         className={[
           "absolute inset-0 overflow-hidden",
           layer === "base" ? "z-[1]" : layer === "incoming" ? "z-[2]" : "z-[1]",
-          layer === "incoming" && useDesktopFade ? "hero-slide-in" : "",
-          layer === "outgoing" && useDesktopFade ? "hero-slide-out" : "",
-          layer === "incoming" && !useDesktopFade ? "opacity-100" : "",
-          layer === "outgoing" && !useDesktopFade ? "opacity-0 transition-opacity duration-300" : "",
+          layer === "incoming" && useHeroFade ? "hero-slide-in" : "",
+          layer === "outgoing" && useHeroFade ? "hero-slide-out" : "",
+          layer === "incoming" && !useHeroFade ? "opacity-100" : "",
+          layer === "outgoing" && !useHeroFade ? "opacity-0 transition-opacity duration-300" : "",
         ]
           .filter(Boolean)
           .join(" ")}
         aria-hidden={layer === "outgoing"}
         style={
-          layer === "incoming" && !useDesktopFade
+          layer === "incoming" && !useHeroFade
             ? { transition: `opacity ${reduceMotion ? 0.12 : 0.45}s ease-out` }
             : undefined
         }

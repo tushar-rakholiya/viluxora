@@ -472,15 +472,13 @@ body {
     transform: scale(1.02);
   }
 }
-@media (min-width: 768px) {
-  .hero-slide-in {
-    animation: hero-slide-in-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
-    will-change: opacity, transform;
-  }
-  .hero-slide-out {
-    animation: hero-slide-out-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
-    will-change: opacity, transform;
-  }
+.hero-slide-in {
+  animation: hero-slide-in-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+  will-change: opacity, transform;
+}
+.hero-slide-out {
+  animation: hero-slide-out-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+  will-change: opacity, transform;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-slide-in,

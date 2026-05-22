@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { clientProductToCard } from "@/lib/product-card-map";
 import type { ClientProduct } from "@/lib/serialize";
 import { ProductCard, type ProductCardProduct } from "@/components/shop/ProductCard";
-import { ScrollRevealList } from "@/components/motion/ScrollReveal";
+import { AnimatePresence } from "framer-motion";
+import { AnimatedListItem } from "@/components/motion/AnimatedList";
 import Link from "next/link";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { dispatchWishlistChanged } from "@/lib/wishlist-events";
@@ -75,22 +76,24 @@ export function WishlistGrid({ initial }: { initial: ProductCardProduct[] }) {
 
   return (
     <div className="mt-12">
-      <ScrollRevealList className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" staggerChildren={0.1}>
-        {items.map((p) => (
-          <div key={p._id} className="relative min-w-0">
-            <button
-              type="button"
-              onClick={() => remove(p._id)}
-              className="absolute left-3 top-3 z-30 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-xs font-semibold text-[#171717] shadow-sm transition hover:bg-white"
-              aria-label="Remove from wishlist"
-              title="Remove"
-            >
-              Remove
-            </button>
-            <ProductCard product={p} variant="wishlist" />
-          </div>
-        ))}
-      </ScrollRevealList>
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {items.map((p) => (
+            <AnimatedListItem key={p._id} id={p._id} className="relative min-w-0">
+              <button
+                type="button"
+                onClick={() => remove(p._id)}
+                className="absolute left-3 top-3 z-30 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-xs font-semibold text-[#171717] shadow-sm transition hover:bg-white"
+                aria-label="Remove from wishlist"
+                title="Remove"
+              >
+                Remove
+              </button>
+              <ProductCard product={p} variant="wishlist" />
+            </AnimatedListItem>
+          ))}
+        </AnimatePresence>
+      </div>
       {/* keep ids referenced so React doesn't drop memo in build */}
       <span className="sr-only">{ids.size}</span>
     </div>

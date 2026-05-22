@@ -8,6 +8,7 @@ import { getCartLineKey } from "@/lib/cart-line-key";
 import { useCartUi } from "@/context/cart-ui-context";
 import { formatInr } from "@/lib/format";
 import { LUX_EASE_OUT } from "@/lib/motion-presets";
+import { AnimatedList, AnimatedListItem } from "@/components/motion/AnimatedList";
 
 const ease = LUX_EASE_OUT;
 
@@ -61,13 +62,15 @@ export function CartDrawer() {
               {items.length === 0 ? (
                 <p className="mt-10 text-center text-[#2B2B2B]/65">Your cart is currently empty.</p>
               ) : (
-                <ul className="space-y-4">
+                <AnimatedList as="ul" className="space-y-4">
                   {items.map((line) => {
                     const remote = line.image.startsWith("http");
                     const lk = getCartLineKey(line);
                     return (
-                      <li
+                      <AnimatedListItem
                         key={lk}
+                        id={lk}
+                        as="li"
                         className="flex gap-3 rounded-xl border border-black/10 bg-white p-3 transition hover:bg-black/[0.02]"
                       >
                         <Link
@@ -120,10 +123,10 @@ export function CartDrawer() {
                         >
                           Remove
                         </button>
-                      </li>
+                      </AnimatedListItem>
                     );
                   })}
-                </ul>
+                </AnimatedList>
               )}
             </div>
             {items.length > 0 ? (

@@ -61,7 +61,7 @@ export function AutoScrollReveal({ children }: { children: ReactNode }) {
           <ScrollReveal
             key={child.key ?? `sr-block-${index}`}
             className="block w-full min-w-0"
-            amount={0.14}
+            amount={0}
             duration={AUTO_REVEAL.duration}
             distance={AUTO_REVEAL.distance}
           >

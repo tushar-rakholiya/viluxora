@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { vxPageShell } from "@/lib/storefront-classes";
 import { computeCheckoutPricing } from "@/lib/checkout-pricing";
 import { CheckoutPricingBreakdown } from "@/components/checkout/CheckoutPricingBreakdown";
+import { AnimatedList, AnimatedListItem } from "@/components/motion/AnimatedList";
 
 const NOTE_STORAGE_KEY = "viluxora:cart:note";
 
@@ -65,7 +66,7 @@ export function CartPageClient() {
                 <div className="text-right">Total</div>
               </div>
 
-              <div className="divide-y divide-black/10">
+              <AnimatedList className="divide-y divide-black/10">
                 {items.map((line) => {
                   const img = line.image;
                   const remote = img.startsWith("http");
@@ -73,8 +74,9 @@ export function CartPageClient() {
                   const lineTotal = lineTotals.find((x) => x.key === lk)?.total ?? line.price * line.quantity;
 
                   return (
-                    <div
+                    <AnimatedListItem
                       key={lk}
+                      id={lk}
                       className="grid gap-4 px-5 py-6 md:grid-cols-[1fr_160px_160px_160px] md:items-center md:gap-6 md:px-6"
                     >
                       <div className="flex items-start gap-4">
@@ -140,10 +142,10 @@ export function CartPageClient() {
                         <span className="text-xs text-[#3f3558]/55 md:hidden">Total</span>
                         <span className="text-sm font-semibold text-[#3f3558]">{formatInr(lineTotal)}</span>
                       </div>
-                    </div>
+                    </AnimatedListItem>
                   );
                 })}
-              </div>
+              </AnimatedList>
             </div>
 
             <aside>

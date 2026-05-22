@@ -175,7 +175,11 @@ export function ScrollReveal({
       className={className}
       initial={hiddenState(direction, distance, !!reduce)}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once, amount, margin: "0px 0px -8% 0px" }}
+      viewport={{
+        once,
+        amount,
+        margin: amount === 0 ? "0px 0px 0px 0px" : "0px 0px -8% 0px",
+      }}
       transition={{
         duration: reduce ? 0 : duration,
         delay: reduce ? 0 : delay,
