@@ -76,14 +76,14 @@ export function HomeCarousel({
     };
   }, []);
 
-  /** Load slide 1 first; prefetch slide 2 after first paint (no dual full decode on mount). */
+  /** Mark slide 1 ready from mount; delay slide 2 preload until ~6s (before 12s auto-advance). */
   useEffect(() => {
     if (slides.length === 0) return;
     let cancelled = false;
 
-    const preload = (src: string, priority: "high" | "low") => {
+    const preload = (src: string) => {
       const img = new window.Image();
-      if (priority === "high") img.fetchPriority = "high";
+      img.fetchPriority = "low";
       img.onload = () => {
         if (!cancelled) markReady(src);
       };
@@ -91,23 +91,13 @@ export function HomeCarousel({
       if (img.complete) markReady(src);
     };
 
-    preload(slides[0]!.src, "high");
+    markReady(slides[0]!.src);
 
-    const preloadRest = () => {
-      for (let n = 1; n < slides.length; n++) {
-        preload(slides[n]!.src, "low");
-      }
+    if (slides.length < 2) return () => {
+      cancelled = true;
     };
 
-    if (typeof requestIdleCallback !== "undefined") {
-      const id = requestIdleCallback(preloadRest, { timeout: 1200 });
-      return () => {
-        cancelled = true;
-        cancelIdleCallback(id);
-      };
-    }
-
-    const t = window.setTimeout(preloadRest, 400);
+    const t = window.setTimeout(() => preload(slides[1]!.src), 6000);
     return () => {
       cancelled = true;
       window.clearTimeout(t);
@@ -204,7 +194,6 @@ export function HomeCarousel({
       : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
 
   const renderSlide = (s: Slide, idx: number, layer: "base" | "incoming" | "outgoing") => {
-    const isFirst = idx === 0;
     const showPlaceholder = !ready[s.src] && layer !== "outgoing";
 
     return (
@@ -237,8 +226,8 @@ export function HomeCarousel({
           <HeroSlideImage
             src={s.src}
             alt={s.alt}
-            priority={isFirst && layer === "base"}
-            eager={isFirst && layer === "base"}
+            priority={layer === "base" && idx === 0}
+            eager={layer === "incoming" || (layer === "base" && idx === 0)}
             className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
           />
         </div>

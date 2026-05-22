@@ -45,3 +45,7 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# Unoptimized hero sources (multi‑MB); keep local for scripts/optimize-hero-images.mjs
+/public/home/home-hero.jpeg
+/public/home/home-hero-2.jpeg

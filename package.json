@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "prebuild": "node scripts/check-database-url-vercel.js && node scripts/generate-favicon-png.mjs",
+    "prebuild": "node scripts/check-database-url-vercel.js && node scripts/optimize-hero-images.mjs && node scripts/generate-favicon-png.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -38,6 +38,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "prisma": "^5.22.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
