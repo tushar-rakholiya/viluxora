@@ -4,14 +4,16 @@ import { usePathname } from "next/navigation";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { AutoScrollReveal } from "@/components/layout/AutoScrollReveal";
 
-/** Home: no scroll-reveal wrappers (sections visible on first paint). Other routes: staggered reveal. */
+/** Only catalog grids use scroll-reveal; other pages must paint on first load (mobile). */
+const SCROLL_REVEAL_ROUTES = /^\/(shop|collections(\/|$)|product\/)/;
+
 export default function SiteTemplate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const useScrollReveal = SCROLL_REVEAL_ROUTES.test(pathname);
 
   return (
     <PageTransition>
-      {isHome ? children : <AutoScrollReveal>{children}</AutoScrollReveal>}
+      {useScrollReveal ? <AutoScrollReveal>{children}</AutoScrollReveal> : children}
     </PageTransition>
   );
 }

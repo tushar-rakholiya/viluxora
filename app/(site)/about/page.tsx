@@ -8,21 +8,22 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className={`${vxPageShell} min-h-dvh font-[family-name:var(--font-about-roman)]`}>
+    <div
+      className={`${vxPageShell} min-h-dvh font-[family-name:var(--font-about-roman)]`}
+      data-skip-auto-reveal
+    >
         <section className="w-full">
           <div className="w-full">
             <div className="relative w-full overflow-hidden">
-              <div className="relative w-full aspect-[1080/484]">
-              <Image
-                src="/about/about-hero.jpeg"
-                alt="About us"
-                fill
-                className="object-cover object-center"
-                sizes="100vw"
-                priority
-                fetchPriority="high"
-                quality={82}
-              />
+              <div className="relative w-full aspect-[1080/484] min-h-[160px] sm:min-h-[200px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/about/about-hero.jpeg"
+                  alt="About us"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  fetchPriority="high"
+                  decoding="async"
+                />
               </div>
             </div>
           </div>

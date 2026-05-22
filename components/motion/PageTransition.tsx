@@ -8,12 +8,14 @@ import { LUX_EASE_OUT, PAGE } from "@/lib/motion-presets";
 /** Catalog routes: skip fade-out transitions so back navigation does not leave a blank grid. */
 const CATALOG_ROUTE = /^\/(shop|collections(\/|$)|product\/)/;
 
-/** No enter animation — content visible on first paint (mobile + legal/static pages). */
-const STATIC_INSTANT_ROUTES =
-  /^\/(privacy-policy|shipping-policy|terms-and-service|about|contact|faqs|track-order)$/;
+/** No fade-in on first paint — home, catalog, and all content/legal pages. */
+const CONTENT_INSTANT_ROUTES =
+  /^\/(about|contact|faqs|track-order|cart|checkout|wishlist|profile|login|register|forgot-password|reset-password|order-success|privacy-policy|shipping-policy|terms-and-service)(\/|$)/;
 
 const isInstantEnterRoute = (pathname: string) =>
-  pathname === "/" || CATALOG_ROUTE.test(pathname) || STATIC_INSTANT_ROUTES.test(pathname);
+  pathname === "/" ||
+  CATALOG_ROUTE.test(pathname) ||
+  CONTENT_INSTANT_ROUTES.test(pathname);
 
 export type PageTransitionProps = {
   children: ReactNode;
