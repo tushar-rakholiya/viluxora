@@ -1,12 +1,12 @@
 import { HOME_HERO_SLIDES } from "@/lib/home-hero-slides";
 
-/** Early browser hints in HTML — both hero JPEGs before client JS hydrates. */
+/** LCP: preload first hero only; prefetch second after first paint. */
 export function HomeHeroPreload() {
+  const [first, second] = HOME_HERO_SLIDES;
   return (
     <>
-      {HOME_HERO_SLIDES.map((s) => (
-        <link key={s.src} rel="preload" as="image" href={s.src} fetchPriority="high" />
-      ))}
+      <link rel="preload" as="image" href={first.src} fetchPriority="high" />
+      {second ? <link rel="prefetch" as="image" href={second.src} /> : null}
     </>
   );
 }

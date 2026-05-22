@@ -451,6 +451,44 @@ body {
   animation: vx-badge-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Home hero — GPU crossfade on laptop/desktop (opacity + scale only) */
+@keyframes hero-slide-in-kf {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes hero-slide-out-kf {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+@media (min-width: 768px) {
+  .hero-slide-in {
+    animation: hero-slide-in-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+    will-change: opacity, transform;
+  }
+  .hero-slide-out {
+    animation: hero-slide-out-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+    will-change: opacity, transform;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-in,
+  .hero-slide-out {
+    animation: none;
+  }
+}
+
 @keyframes vx-pulse-soft {
   0%,
   100% {

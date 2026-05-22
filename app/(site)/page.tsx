@@ -21,7 +21,6 @@ function mapProducts(docs: Awaited<ReturnType<typeof getHomeBestSellerProducts>>
 
 export default async function HomePage() {
   preload(HOME_HERO_SLIDES[0]!.src, { as: "image", fetchPriority: "high" });
-  preload(HOME_HERO_SLIDES[1]!.src, { as: "image", fetchPriority: "high" });
 
   const featured = await getHomeBestSellerProducts(24);
   const products = mapProducts(featured);
@@ -29,7 +28,7 @@ export default async function HomePage() {
   return (
     <>
       <HomeHeroPreload />
-      <section className="w-full bg-white">
+      <section className="w-full bg-white" data-skip-auto-reveal>
         <div className="relative w-full">
           <HomeCarousel variant="full" slides={[...HOME_HERO_SLIDES]} />
         </div>

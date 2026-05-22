@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { HeroSlideImage } from "@/components/home/HeroSlideImage";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -33,18 +32,10 @@ function Chevron({ dir }: { dir: "l" | "r" }) {
 }
 
 const arrowBtnClass =
-  "absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#F0F0F0] bg-white/95 text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-md transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
+  "absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#F0F0F0] bg-white/95 text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
 
-/** Time each hero slide stays visible before auto-advancing (ms). */
 const AUTO_ADVANCE_MS = 12_000;
-
-/** Crossfade + gentle zoom between hero slides (seconds). */
-const HERO_CROSSFADE_SEC = 0.85;
-
-const heroEase = [0.33, 0, 0.2, 1] as const;
-
-/** If the next slide is still loading, wait up to this long before advancing anyway. */
-const AUTO_ADVANCE_MAX_WAIT_MS = 4_000;
+const CROSSFADE_MS = 850;
 
 export function HomeCarousel({
   slides,
@@ -53,115 +44,152 @@ export function HomeCarousel({
 }: {
   slides: Slide[];
   variant?: "boxed" | "full";
-  /** Luxury headline + CTAs layered on full-width hero */
   premiumOverlay?: boolean;
 }) {
-  const reduce = useReducedMotion();
   const [i, setI] = useState(0);
-  const [slideDir, setSlideDir] = useState(1);
-  const [timerEpoch, setTimerEpoch] = useState(0);
-  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
-  const [failedSrcs, setFailedSrcs] = useState<Record<string, true>>({});
-  const waitingForSrc = useRef<string | null>(null);
-  const waitStartedAt = useRef<number>(0);
+  const [prevI, setPrevI] = useState<number | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const [ready, setReady] = useState<Record<string, true>>({});
+  const [desktopAnim, setDesktopAnim] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const transitioningRef = useRef(false);
 
-  const markLoaded = useCallback((src: string) => {
-    setLoadedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
-    setFailedSrcs((prev) => {
-      if (!prev[src]) return prev;
-      const next = { ...prev };
-      delete next[src];
-      return next;
-    });
+  const markReady = useCallback((src: string) => {
+    setReady((r) => (r[src] ? r : { ...r, [src]: true }));
   }, []);
 
-  const markFailed = useCallback((src: string) => {
-    setFailedSrcs((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
-  }, []);
-
-  /** Preload both hero slides immediately (high priority for first two). */
   useEffect(() => {
-    const controllers: HTMLLinkElement[] = [];
-    slides.forEach((s, idx) => {
-      if (typeof document !== "undefined") {
-        const link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "image";
-        link.href = s.src;
-        if (idx < 2) link.setAttribute("fetchpriority", "high");
-        document.head.appendChild(link);
-        controllers.push(link);
-      }
-      const img = new window.Image();
-      if (idx < 2) img.fetchPriority = "high";
-      img.onload = () => markLoaded(s.src);
-      img.onerror = () => markFailed(s.src);
-      img.src = s.src;
-      if (img.complete) markLoaded(s.src);
-    });
-    return () => {
-      for (const link of controllers) link.remove();
+    const mqDesktop = window.matchMedia("(min-width: 768px)");
+    const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setDesktopAnim(mqDesktop.matches);
+      setReduceMotion(mqReduce.matches);
     };
-  }, [slides, markLoaded, markFailed]);
+    sync();
+    mqDesktop.addEventListener("change", sync);
+    mqReduce.addEventListener("change", sync);
+    return () => {
+      mqDesktop.removeEventListener("change", sync);
+      mqReduce.removeEventListener("change", sync);
+    };
+  }, []);
+
+  /** Load slide 1 first; prefetch slide 2 after first paint (no dual full decode on mount). */
+  useEffect(() => {
+    if (slides.length === 0) return;
+    let cancelled = false;
+
+    const preload = (src: string, priority: "high" | "low") => {
+      const img = new window.Image();
+      if (priority === "high") img.fetchPriority = "high";
+      img.onload = () => {
+        if (!cancelled) markReady(src);
+      };
+      img.src = src;
+      if (img.complete) markReady(src);
+    };
+
+    preload(slides[0]!.src, "high");
+
+    const preloadRest = () => {
+      for (let n = 1; n < slides.length; n++) {
+        preload(slides[n]!.src, "low");
+      }
+    };
+
+    if (typeof requestIdleCallback !== "undefined") {
+      const id = requestIdleCallback(preloadRest, { timeout: 1200 });
+      return () => {
+        cancelled = true;
+        cancelIdleCallback(id);
+      };
+    }
+
+    const t = window.setTimeout(preloadRest, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, [slides, markReady]);
+
+  const iRef = useRef(i);
+  iRef.current = i;
+
+  const beginTransition = useCallback(
+    (from: number, to: number) => {
+      if (slides.length < 2 || from === to) return;
+      setPrevI(from);
+      setI(to);
+      setTransitioning(true);
+      transitioningRef.current = true;
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+      transitionTimer.current = setTimeout(() => {
+        setPrevI(null);
+        setTransitioning(false);
+        transitioningRef.current = false;
+      }, reduceMotion ? 120 : CROSSFADE_MS);
+    },
+    [slides.length, reduceMotion],
+  );
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (transitioning) return;
+      beginTransition(iRef.current, next);
+    },
+    [transitioning, beginTransition],
+  );
 
   const go = useCallback(
     (delta: number) => {
-      setSlideDir(delta >= 0 ? 1 : -1);
-      setI((x) => (x + delta + slides.length * 10) % slides.length);
-      setTimerEpoch((e) => e + 1);
+      const from = iRef.current;
+      const next = (from + delta + slides.length * 10) % slides.length;
+      goTo(next);
     },
-    [slides.length]
+    [goTo, slides.length],
   );
 
   useEffect(() => {
     if (slides.length < 2) return;
-    let t: number | undefined;
+
+    const tick = () => {
+      if (transitioningRef.current) return;
+      const from = iRef.current;
+      const next = (from + 1) % slides.length;
+      beginTransition(from, next);
+    };
+
     const start = () => {
-      if (t) clearInterval(t);
-      t = window.setInterval(() => {
-      setI((current) => {
-        const next = (current + 1) % slides.length;
-        const nextSrc = slides[next]!.src;
-        if (loadedSrcs[nextSrc] || failedSrcs[nextSrc]) {
-          waitingForSrc.current = null;
-          return next;
-        }
-        const now = Date.now();
-        if (waitingForSrc.current !== nextSrc) {
-          waitingForSrc.current = nextSrc;
-          waitStartedAt.current = now;
-          return current;
-        }
-        if (now - waitStartedAt.current >= AUTO_ADVANCE_MAX_WAIT_MS) {
-          waitingForSrc.current = null;
-          return next;
-        }
-        return current;
-      });
-      setSlideDir(1);
-      }, AUTO_ADVANCE_MS);
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = setInterval(tick, AUTO_ADVANCE_MS);
     };
+
     const stop = () => {
-      if (t) clearInterval(t);
-      t = undefined;
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = undefined;
     };
+
     const onVis = () => {
       if (document.hidden) stop();
       else start();
     };
+
     start();
     document.addEventListener("visibilitychange", onVis);
     return () => {
       stop();
       document.removeEventListener("visibilitychange", onVis);
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
     };
-  }, [slides, loadedSrcs, failedSrcs, timerEpoch]);
+  }, [slides.length, beginTransition]);
 
   if (slides.length === 0) return null;
-  const slide = slides[i]!;
 
-  /** Keep slides mounted so images load once; avoids blank wait when switching (AnimatePresence unmount was lazy-loading slide 2 on demand). */
-  const stackSlides = slides.length > 1 && slides.length <= 8;
+  const slide = slides[i]!;
+  const prevSlide = prevI != null ? slides[prevI] : null;
+  const useDesktopFade = desktopAnim && !reduceMotion;
 
   const wrapClass =
     variant === "full"
@@ -173,96 +201,60 @@ export function HomeCarousel({
       ? "aspect-[21/11] min-h-[220px] sm:aspect-[2.5/1] md:aspect-[21/9]"
       : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
 
-  const imageLayer = (s: Slide, idx: number, active: boolean) => {
-    const isFailed = !!failedSrcs[s.src];
-    const fadeDuration = reduce ? 0.15 : HERO_CROSSFADE_SEC;
+  const renderSlide = (s: Slide, idx: number, layer: "base" | "incoming" | "outgoing") => {
+    const isFirst = idx === 0;
+    const showPlaceholder = !ready[s.src] && layer !== "outgoing";
 
     return (
-    <motion.div
-      key={s.src}
-      initial={false}
-      animate={
-        reduce
-          ? { opacity: active ? 1 : 0 }
-          : { opacity: active ? 1 : 0 }
-      }
-      transition={{
-        opacity: { duration: fadeDuration, ease: heroEase },
-      }}
-      className="absolute inset-0 overflow-hidden"
-      style={{ zIndex: active ? 2 : 1, pointerEvents: active ? "auto" : "none" }}
-      aria-hidden={!active}
-    >
-      {active && !loadedSrcs[s.src] && !isFailed ? (
-        <div
-          className="absolute inset-0 bg-gradient-to-br from-[#FFF3F8] via-white to-[#E9E1FC]/40"
-          aria-hidden
-        />
-      ) : null}
-      <div className="absolute inset-0 size-full">
-        <HeroSlideImage
-          src={s.src}
-          alt={s.alt}
-          priority={idx === 0}
-          eager={idx < 2}
-          className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
-        />
+      <div
+        key={`${s.src}-${layer}`}
+        className={[
+          "absolute inset-0 overflow-hidden",
+          layer === "base" ? "z-[1]" : layer === "incoming" ? "z-[2]" : "z-[1]",
+          layer === "incoming" && useDesktopFade ? "hero-slide-in" : "",
+          layer === "outgoing" && useDesktopFade ? "hero-slide-out" : "",
+          layer === "incoming" && !useDesktopFade ? "opacity-100" : "",
+          layer === "outgoing" && !useDesktopFade ? "opacity-0 transition-opacity duration-300" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        aria-hidden={layer === "outgoing"}
+        style={
+          layer === "incoming" && !useDesktopFade
+            ? { transition: `opacity ${reduceMotion ? 0.12 : 0.45}s ease-out` }
+            : undefined
+        }
+      >
+        {showPlaceholder ? (
+          <div
+            className="absolute inset-0 bg-gradient-to-br from-[#FFF3F8] via-white to-[#E9E1FC]/40"
+            aria-hidden
+          />
+        ) : null}
+        <div className="absolute inset-0 size-full">
+          <HeroSlideImage
+            src={s.src}
+            alt={s.alt}
+            priority={isFirst && layer === "base"}
+            eager={isFirst && layer === "base"}
+            className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
+          />
+        </div>
+        {variant === "full" && premiumOverlay && layer !== "outgoing" ? (
+          <>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
+          </>
+        ) : null}
       </div>
-      {variant === "full" && premiumOverlay && active ? (
-        <>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
-        </>
-      ) : null}
-    </motion.div>
-  );
+    );
   };
 
   return (
     <div className={wrapClass}>
       <div className={`relative w-full bg-white ${aspectBoxClass}`}>
-        {stackSlides ? (
-          slides.map((s, idx) => imageLayer(s, idx, idx === i))
-        ) : (
-          <AnimatePresence mode="sync" initial={false} custom={slideDir}>
-            <motion.div
-              key={`${slide.src}-${i}`}
-              custom={slideDir}
-              initial={
-                reduce
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 1.06, x: slideDir * 28 }
-              }
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              exit={
-                reduce
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 1.04, x: slideDir * -28 }
-              }
-              transition={{
-                duration: reduce ? 0.15 : HERO_CROSSFADE_SEC,
-                ease: heroEase,
-              }}
-              className="absolute inset-0 overflow-hidden"
-            >
-              <div className="absolute inset-0 size-full">
-                <HeroSlideImage
-                  src={slide.src}
-                  alt={slide.alt}
-                  priority
-                  eager
-                  className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
-                />
-              </div>
-              {variant === "full" && premiumOverlay ? (
-                <>
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:via-white/40" />
-                </>
-              ) : null}
-            </motion.div>
-          </AnimatePresence>
-        )}
+        {renderSlide(slide, i, transitioning && prevSlide ? "incoming" : "base")}
+        {transitioning && prevSlide ? renderSlide(prevSlide, prevI!, "outgoing") : null}
 
         {slide.caption && !premiumOverlay ? (
           <p className="absolute bottom-10 left-6 right-6 z-10 text-lg font-medium text-white drop-shadow md:bottom-12 md:text-2xl">
@@ -272,15 +264,10 @@ export function HomeCarousel({
 
         {variant === "full" && premiumOverlay ? (
           <div className="absolute inset-x-0 bottom-0 top-0 z-20 mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="max-w-xl pb-12 pt-28 sm:pb-16 sm:pt-32 lg:pb-24"
-              initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0 : 0.35, delay: 0, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <motion.p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#111111] opacity-90">
+            <div className="max-w-xl pb-12 pt-28 sm:pb-16 sm:pt-32 lg:pb-24">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#111111] opacity-90">
                 Vi.Luxora · Nail couture
-              </motion.p>
+              </p>
               <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-semibold leading-[1.05] tracking-tight text-[#111111] sm:text-5xl lg:text-[3.35rem]">
                 Salon-perfect press-ons{" "}
                 <span className="vx-text-gradient">— delivered home</span>
@@ -307,24 +294,7 @@ export function HomeCarousel({
                   </Link>
                 </MagneticButton>
               </div>
-              <motion.div
-                className="mt-14 hidden gap-16 text-left sm:flex"
-                initial={reduce ? undefined : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.35, duration: 0.5 }}
-              >
-                {[["Premium finish", "Hand-finished art"], ["Reusable glam", "Light as air"]].map(
-                  ([title, sub]) => (
-                    <div key={title}>
-                      <p className="font-[family-name:var(--font-display)] text-sm font-semibold text-[#111111]">
-                        {title}
-                      </p>
-                      <p className="mt-1 text-xs text-[#666666]">{sub}</p>
-                    </div>
-                  )
-                )}
-              </motion.div>
-            </motion.div>
+            </div>
           </div>
         ) : (
           <a href="/shop" className="absolute inset-0 z-10 md:hidden" aria-label="Shop all" />
@@ -362,12 +332,7 @@ export function HomeCarousel({
               key={idx}
               type="button"
               aria-label={`Slide ${idx + 1}`}
-              onClick={() => {
-                if (idx === i) return;
-                setSlideDir(idx > i ? 1 : -1);
-                setI(idx);
-                setTimerEpoch((e) => e + 1);
-              }}
+              onClick={() => goTo(idx)}
               className={`h-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 idx === i
                   ? "w-10 bg-gradient-to-r from-[#FF3E6C] to-[#FF3E6C] shadow-[0_4px_12px_rgba(255,79,160,0.45)]"
