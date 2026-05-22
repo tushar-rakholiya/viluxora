@@ -169,6 +169,57 @@
   }
 }
 
+/* Admin sidebar — luxury creator credits (champagne / rose gold gradient). */
+.admin-credit-luxury {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: none;
+  white-space: nowrap;
+  background: linear-gradient(
+    100deg,
+    #f8ecd8 0%,
+    #e8c9a8 22%,
+    #ffd6e8 48%,
+    #f5e0c8 72%,
+    #d4b896 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 28px rgba(255, 214, 232, 0.12);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.admin-credit-luxury--second {
+  font-size: 7.5px;
+  letter-spacing: 0.07em;
+}
+
+.admin-credit-luxury--compact {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.admin-credit-luxury--compact.admin-credit-luxury--second {
+  font-size: 9px;
+  letter-spacing: 0.07em;
+}
+
+@media (min-width: 768px) {
+  .admin-credit-luxury {
+    font-size: 9px;
+    letter-spacing: 0.09em;
+  }
+  .admin-credit-luxury--second {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+}
+
 [data-admin-shell] .admin-nav-link {
   transition:
     background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),

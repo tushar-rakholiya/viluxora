@@ -1,20 +1,22 @@
-/** Creator credits — plain text under Vi.Luxora / Admin header (no box). */
+/** Creator credits — luxury two-line tag under Vi.Luxora / Admin (no box). */
 export function AdminCreditTag({ compact = false }: { compact?: boolean }) {
-  const lineClass = compact
-    ? "text-[11px] font-bold leading-snug text-white"
-    : "text-[10px] font-bold leading-snug text-white";
-
-  const descClass = compact
-    ? "mt-2 text-[10px] font-bold leading-relaxed text-white/90"
-    : "mt-2.5 text-[11px] font-bold leading-relaxed text-white/90 sm:text-xs";
-
   return (
     <div className={compact ? "mt-2" : "mt-3 border-t border-white/10 pt-3"}>
-      <p className={`${lineClass} whitespace-nowrap`}>Created by Tushar Rakholiya</p>
-      <p className={`${lineClass} mt-1 whitespace-nowrap`}>Owner is Fenil Hirpara</p>
-      <p className={descClass}>
-        This Website is Created by Tushar Rakhliya and the Ceo of this Vi.luxora Company is Fenil
-        Hirpara
+      <p
+        className={
+          compact ? "admin-credit-luxury admin-credit-luxury--compact" : "admin-credit-luxury"
+        }
+      >
+        This Website is Created by Tushar Rakhliya
+      </p>
+      <p
+        className={
+          compact
+            ? "admin-credit-luxury admin-credit-luxury--compact admin-credit-luxury--second mt-2"
+            : "admin-credit-luxury admin-credit-luxury--second mt-2.5"
+        }
+      >
+        The Ceo of this Vi.luxora Company is Fenil Hirpara
       </p>
     </div>
   );
