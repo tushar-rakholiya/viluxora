@@ -135,6 +135,109 @@
   background-color: #ffffff;
 }
 
+/* Admin panel — smooth UI motion (nav, panels, tables, buttons). */
+@keyframes admin-nav-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes admin-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes admin-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-admin-shell] .admin-nav-link {
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-admin-shell] .admin-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+[data-admin-shell] .admin-content-enter > * {
+  animation: admin-panel-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+[data-admin-shell] .vx-glass-saas,
+[data-admin-shell] .vx-glass-strong,
+[data-admin-shell] section,
+[data-admin-shell] form {
+  animation: admin-panel-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+[data-admin-shell] table tbody tr {
+  animation: admin-row-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+[data-admin-shell] table tbody tr:nth-child(2) {
+  animation-delay: 0.04s;
+}
+[data-admin-shell] table tbody tr:nth-child(3) {
+  animation-delay: 0.08s;
+}
+[data-admin-shell] table tbody tr:nth-child(4) {
+  animation-delay: 0.12s;
+}
+[data-admin-shell] table tbody tr:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+[data-admin-shell] button:not(:disabled),
+[data-admin-shell] a.rounded-xl,
+[data-admin-shell] a.rounded-lg {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.2s ease;
+}
+
+[data-admin-shell] button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin-shell] .admin-content-enter > *,
+  [data-admin-shell] .vx-glass-saas,
+  [data-admin-shell] .vx-glass-strong,
+  [data-admin-shell] section,
+  [data-admin-shell] form,
+  [data-admin-shell] table tbody tr {
+    animation: none;
+  }
+  [data-admin-shell] .admin-nav-link:hover {
+    transform: none;
+  }
+}
+
 .vx-soft-header-btn {
   border-radius: 14px;
   background: var(--vx-soft-btn);

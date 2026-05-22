@@ -34,8 +34,10 @@ function Chevron({ dir }: { dir: "l" | "r" }) {
 const arrowBtnClass =
   "absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#F0F0F0] bg-white/95 text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
 
-const AUTO_ADVANCE_MS = 12_000;
+/** Auto-rotate hero on mobile + desktop (7s interval, animated crossfade). */
+const AUTO_ADVANCE_MS = 7_000;
 const CROSSFADE_MS = 850;
+const SLIDE2_PRELOAD_MS = 2_500;
 
 export function HomeCarousel({
   slides,
@@ -70,7 +72,7 @@ export function HomeCarousel({
     return () => mqReduce.removeEventListener("change", sync);
   }, []);
 
-  /** Mark slide 1 ready from mount; delay slide 2 preload until ~6s (before 12s auto-advance). */
+  /** Preload slide 2 before first auto-advance so mobile/desktop crossfade stays smooth. */
   useEffect(() => {
     if (slides.length === 0) return;
     let cancelled = false;
@@ -89,7 +91,7 @@ export function HomeCarousel({
       cancelled = true;
     };
 
-    const t = window.setTimeout(() => preload(slides[1]!.src), 6000);
+    const t = window.setTimeout(() => preload(slides[1]!.src), SLIDE2_PRELOAD_MS);
     return () => {
       cancelled = true;
       window.clearTimeout(t);
