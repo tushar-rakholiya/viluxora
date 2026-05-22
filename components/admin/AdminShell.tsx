@@ -21,13 +21,14 @@ export function AdminShell({
       className="flex min-h-screen bg-black text-white antialiased selection:bg-white/20 selection:text-white"
     >
       <aside className="hidden w-56 shrink-0 flex-col border-r border-white/15 bg-black md:flex">
-        <div className="p-6">
-          <p className="font-[family-name:var(--font-display)] text-xl font-semibold text-white">
+        <div className="border-b border-white/10 px-6 pb-5 pt-6">
+          <p className="font-[family-name:var(--font-display)] text-xl font-bold text-white">
             Vi.Luxora
           </p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#FF3E6C]/90">
+          <p className="mt-1 text-xs font-bold uppercase tracking-widest text-[#FF3E6C]">
             Admin
           </p>
+          <AdminCreditTag />
         </div>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 pb-2">
           {nav.map((item) => (
@@ -51,18 +52,18 @@ export function AdminShell({
             ← Storefront
           </Link>
         </nav>
-        <AdminCreditTag />
       </aside>
 
       <div className="flex min-h-screen flex-1 flex-col bg-black">
         <header className="border-b border-white/15 bg-black px-4 py-4 md:hidden">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-white">
-                Vi.Luxora Admin
-              </p>
-              <p className="mt-0.5 text-xs text-white/55">Dashboard</p>
-            </div>
+          <div>
+            <p className="font-[family-name:var(--font-display)] text-lg font-bold text-white">
+              Vi.Luxora
+            </p>
+            <p className="mt-1 text-xs font-bold uppercase tracking-widest text-[#FF3E6C]">
+              Admin
+            </p>
+            <AdminCreditTag compact />
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {nav.map((item) => (
@@ -74,9 +75,6 @@ export function AdminShell({
                 {item.label}
               </Link>
             ))}
-          </div>
-          <div className="mt-4">
-            <AdminCreditTag compact />
           </div>
         </header>
         <div className="flex-1 bg-black p-4 text-white sm:p-8">{children}</div>
