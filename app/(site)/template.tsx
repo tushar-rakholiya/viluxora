@@ -1,13 +1,17 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { AutoScrollReveal } from "@/components/layout/AutoScrollReveal";
 
-/** Remounts per navigation; page transition + per-section scroll reveal. */
+/** Home: no scroll-reveal wrappers (sections visible on first paint). Other routes: staggered reveal. */
 export default function SiteTemplate({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   return (
     <PageTransition>
-      <AutoScrollReveal>{children}</AutoScrollReveal>
+      {isHome ? children : <AutoScrollReveal>{children}</AutoScrollReveal>}
     </PageTransition>
   );
 }

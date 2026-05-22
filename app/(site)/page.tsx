@@ -30,7 +30,18 @@ export default async function HomePage() {
       <HomeHeroPreload />
       <section className="w-full bg-white" data-skip-auto-reveal>
         <div className="relative w-full">
-          <HomeCarousel variant="full" slides={[...HOME_HERO_SLIDES]} />
+          <div className="relative aspect-[21/11] min-h-[220px] w-full bg-white sm:aspect-[2.5/1] md:aspect-[21/9]">
+            {/* SSR + first paint — visible before client carousel hydrates (fixes blank mobile hero). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={HOME_HERO_SLIDES[0]!.src}
+              alt={HOME_HERO_SLIDES[0]!.alt}
+              className="absolute inset-0 z-0 h-full w-full object-cover object-center"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <HomeCarousel variant="full" slides={[...HOME_HERO_SLIDES]} overlay />
+          </div>
         </div>
       </section>
 

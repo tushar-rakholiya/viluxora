@@ -1,39 +1,36 @@
 "use client";
 
-import Image from "next/image";
-
 type Props = {
   src: string;
   alt: string;
   priority?: boolean;
   eager?: boolean;
   className?: string;
+  onLoad?: () => void;
 };
 
-/**
- * Hero slides — always via Next/Image (responsive WebP, no multi‑MB raw JPEG decode).
- */
+/** Optimized WebP — native img for instant paint on mobile (no client Image optimizer wait). */
 export function HeroSlideImage({
   src,
   alt,
   priority = false,
   eager = false,
   className = "object-cover object-center",
+  onLoad,
 }: Props) {
   const highFetch = priority || eager;
 
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={src}
       alt={alt}
-      fill
-      className={className}
-      sizes="100vw"
-      priority={priority}
-      loading={highFetch ? "eager" : "lazy"}
-      fetchPriority={highFetch ? "high" : "auto"}
-      quality={priority ? 80 : 72}
       data-hero-lcp={priority ? "" : undefined}
+      className={`absolute inset-0 h-full w-full ${className}`}
+      decoding={priority ? "sync" : "async"}
+      fetchPriority={highFetch ? "high" : "auto"}
+      loading={highFetch ? "eager" : "lazy"}
+      onLoad={onLoad}
     />
   );
 }

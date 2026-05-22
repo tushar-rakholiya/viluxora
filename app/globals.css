@@ -489,11 +489,6 @@ body {
   }
 }
 
-/* Home hero — limit layout/paint cost on desktop */
-.vx-hero-stage {
-  contain: layout style paint;
-  isolation: isolate;
-}
 
 @keyframes vx-pulse-soft {
   0%,

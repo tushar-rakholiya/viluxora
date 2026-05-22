@@ -41,10 +41,13 @@ export function HomeCarousel({
   slides,
   variant = "boxed",
   premiumOverlay = false,
+  /** Parent provides aspect box; carousel fills it (SSR fallback img underneath). */
+  overlay = false,
 }: {
   slides: Slide[];
   variant?: "boxed" | "full";
   premiumOverlay?: boolean;
+  overlay?: boolean;
 }) {
   const [i, setI] = useState(0);
   const [prevI, setPrevI] = useState<number | null>(null);
@@ -90,8 +93,6 @@ export function HomeCarousel({
       img.src = src;
       if (img.complete) markReady(src);
     };
-
-    markReady(slides[0]!.src);
 
     if (slides.length < 2) return () => {
       cancelled = true;
@@ -183,13 +184,15 @@ export function HomeCarousel({
   const prevSlide = prevI != null ? slides[prevI] : null;
   const useDesktopFade = desktopAnim && !reduceMotion;
 
-  const wrapClass =
-    variant === "full"
+  const wrapClass = overlay
+    ? "absolute inset-0 z-[2] overflow-hidden bg-transparent"
+    : variant === "full"
       ? "relative w-full overflow-hidden bg-white"
       : "relative mx-auto mt-10 max-w-5xl overflow-hidden rounded-[24px] border border-[#F0F0F0] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.05)]";
 
-  const aspectBoxClass =
-    variant === "full"
+  const aspectBoxClass = overlay
+    ? "relative h-full min-h-[220px] w-full"
+    : variant === "full"
       ? "aspect-[21/11] min-h-[220px] sm:aspect-[2.5/1] md:aspect-[21/9]"
       : "aspect-[21/9] min-h-[200px] md:aspect-[2.6/1]";
 
@@ -228,6 +231,7 @@ export function HomeCarousel({
             alt={s.alt}
             priority={layer === "base" && idx === 0}
             eager={layer === "incoming" || (layer === "base" && idx === 0)}
+            onLoad={() => markReady(s.src)}
             className={`object-cover object-center ${premiumOverlay ? "brightness-[1.03]" : ""}`}
           />
         </div>
