@@ -169,15 +169,16 @@
   }
 }
 
-/* Admin sidebar — luxury creator credits (champagne / rose gold gradient). */
+/* Admin top banner — luxury creator credits (champagne / rose gold gradient). */
+.admin-credit-banner {
+  width: 100%;
+  max-width: 100%;
+}
+
 .admin-credit-luxury {
   font-family: var(--font-display), ui-serif, Georgia, serif;
-  font-size: 9px;
   font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0.12em;
-  text-transform: none;
-  white-space: nowrap;
+  line-height: 1.4;
   background: linear-gradient(
     100deg,
     #f8ecd8 0%,
@@ -189,34 +190,39 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow: 0 0 28px rgba(255, 214, 232, 0.12);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
 
-.admin-credit-luxury--second {
-  font-size: 7.5px;
-  letter-spacing: 0.07em;
+.admin-credit-luxury--banner {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: normal;
 }
 
-.admin-credit-luxury--compact {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+.admin-credit-luxury--banner.admin-credit-luxury--second {
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
 }
 
-.admin-credit-luxury--compact.admin-credit-luxury--second {
-  font-size: 9px;
-  letter-spacing: 0.07em;
-}
-
-@media (min-width: 768px) {
-  .admin-credit-luxury {
-    font-size: 9px;
-    letter-spacing: 0.09em;
+@media (min-width: 640px) {
+  .admin-credit-luxury--banner {
+    font-size: 0.9375rem;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
   }
-  .admin-credit-luxury--second {
-    font-size: 8px;
-    letter-spacing: 0.06em;
+  .admin-credit-luxury--banner.admin-credit-luxury--second {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-credit-luxury--banner {
+    font-size: 1.125rem;
+    letter-spacing: 0.08em;
+  }
+  .admin-credit-luxury--banner.admin-credit-luxury--second {
+    font-size: 1.125rem;
   }
 }
 
