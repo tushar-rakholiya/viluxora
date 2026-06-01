@@ -75,6 +75,91 @@ function CustomizeImageCarousel({
           />
         </motion.div>
       </AnimatePresence>
+      {count > 1 ? (
+        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 sm:bottom-4">
+          {slides.map((s, i) => (
+            <span
+              key={s.id}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === idx % count ? "w-6 bg-[#5c6348]" : "w-1.5 bg-[#5c6348]/35"
+              }`}
+              aria-hidden
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function CustomizeNailsCopy({
+  priceLabel,
+  align = "center",
+}: {
+  priceLabel: string;
+  align?: "center" | "left";
+}) {
+  const centered = align === "center";
+
+  return (
+    <div className={centered ? "text-center" : "text-center md:text-left"}>
+      <h2
+        className={`font-[family-name:var(--font-display)] font-semibold leading-tight tracking-tight text-[#5c6348] ${
+          centered
+            ? "text-[1.65rem]"
+            : "text-3xl sm:text-4xl lg:text-[2.65rem]"
+        }`}
+      >
+        Design Your Dream Nails
+      </h2>
+      <p
+        className={`mt-2 font-semibold uppercase tracking-[0.18em] text-[#3f3558]/75 ${
+          centered ? "mx-auto max-w-sm text-[11px]" : "max-w-md text-xs sm:text-[13px]"
+        }`}
+      >
+        Custom-made press-on nails crafted just for you
+      </p>
+      <p
+        className={`mt-4 inline-block rounded-lg border border-[#5c6348]/35 px-4 py-2 font-semibold text-[#5c6348] ${
+          centered ? "text-sm" : "text-sm sm:text-base"
+        }`}
+      >
+        Price just starting from ₹{priceLabel}/-
+      </p>
+      <a
+        href={WHATSAPP_HREF}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`mt-4 flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-[#5c6348]/40 bg-white px-5 py-3.5 shadow-sm transition hover:border-[#5c6348]/60 hover:shadow-md active:scale-[0.99] ${
+          centered ? "mx-auto w-full max-w-sm" : "mx-auto w-full max-w-md md:mx-0 md:max-w-sm"
+        } ${centered ? "text-center" : "text-center md:text-left"}`}
+      >
+        <span className={`font-bold tracking-wide text-[#2B2B2B] ${centered ? "text-base" : "text-lg"}`}>
+          BOOK NOW
+        </span>
+        <span className="flex items-center justify-center gap-2 text-sm font-medium text-[#25D366] md:justify-start">
+          <WhatsAppIcon className="h-5 w-5 shrink-0" />
+          +91 {WHATSAPP_DISPLAY}
+        </span>
+      </a>
+      <div
+        className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#3f3558]/60 ${
+          centered ? "justify-center" : "justify-center md:justify-start"
+        }`}
+      >
+        <Link href="https://viluxora.in" className="hover:text-[#FF3E6C]">
+          viluxora.in
+        </Link>
+        <span aria-hidden>·</span>
+        <a
+          href="https://instagram.com/vi.luxora"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-[#FF3E6C]"
+        >
+          @vi.luxora
+        </a>
+      </div>
     </div>
   );
 }
@@ -84,78 +169,44 @@ export function CustomizeNailsSection({ data }: { data: HomeCustomizeDTO }) {
   const priceLabel = priceStarting.toLocaleString("en-IN");
 
   return (
-    <section className="bg-white py-4 sm:py-12">
+    <section className="bg-white py-4 sm:py-14 lg:py-16">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        {/* Mobile — stacked (unchanged intent) */}
         <div className="sm:hidden">
           <motion.div
-            className="relative mx-auto aspect-[4/5] w-full max-w-sm min-h-[220px] overflow-hidden"
+            className="relative mx-auto aspect-[4/5] w-full max-w-sm min-h-[220px] overflow-hidden rounded-xl bg-[#faf8f6]"
             initial={false}
           >
             <CustomizeImageCarousel
               slides={slides}
               className="relative h-full w-full"
-              imageClassName="object-cover object-[88%_center]"
+              imageClassName="object-cover object-center"
               sizes="100vw"
               priorityFirst
             />
           </motion.div>
-
-          <div className="px-1 py-5 text-center">
-            <h2 className="font-[family-name:var(--font-display)] text-[1.65rem] font-semibold leading-tight tracking-tight text-[#5c6348]">
-              Design Your Dream Nails
-            </h2>
-            <p className="mx-auto mt-2 max-w-sm text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3f3558]/75">
-              Custom-made press-on nails crafted just for you
-            </p>
-            <p className="mx-auto mt-4 inline-block rounded-lg border border-[#5c6348]/35 px-4 py-2 text-sm font-semibold text-[#5c6348]">
-              Price just starting from ₹{priceLabel}/-
-            </p>
-            <a
-              href={WHATSAPP_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mx-auto mt-4 flex w-full max-w-sm flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-[#5c6348]/40 bg-white px-5 py-3.5 text-center shadow-sm transition active:scale-[0.99]"
-            >
-              <span className="text-base font-bold tracking-wide text-[#2B2B2B]">BOOK NOW</span>
-              <span className="flex items-center gap-2 text-sm font-medium text-[#25D366]">
-                <WhatsAppIcon className="h-5 w-5 shrink-0" />
-                +91 {WHATSAPP_DISPLAY}
-              </span>
-            </a>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#3f3558]/60">
-              <Link href="https://viluxora.in" className="hover:text-[#FF3E6C]">
-                viluxora.in
-              </Link>
-              <span aria-hidden>·</span>
-              <a
-                href="https://instagram.com/vi.luxora"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#FF3E6C]"
-              >
-                @vi.luxora
-              </a>
-            </div>
+          <div className="px-1 py-5">
+            <CustomizeNailsCopy priceLabel={priceLabel} align="center" />
           </div>
         </div>
 
-        <div className="relative hidden sm:block">
-          <div className="relative aspect-[21/9] w-full overflow-hidden rounded-2xl">
+        {/* Desktop / tablet — same content as mobile, side-by-side for wide screens */}
+        <div className="hidden sm:grid sm:grid-cols-1 md:grid-cols-2 md:items-center md:gap-10 lg:gap-14">
+          <motion.div
+            className="relative mx-auto aspect-[4/3] w-full max-h-[min(480px,52vh)] overflow-hidden rounded-2xl bg-[#faf8f6] ring-1 ring-[#5c6348]/10 md:max-h-none md:aspect-[5/4] lg:aspect-[4/3]"
+            initial={false}
+          >
             <CustomizeImageCarousel
               slides={slides}
-              className="absolute inset-0"
-              imageClassName="object-cover object-center"
-              sizes="(max-width: 1024px) 100vw, 1200px"
+              className="relative h-full w-full"
+              imageClassName="object-contain object-center p-4 sm:p-6 lg:p-8"
+              sizes="(max-width: 1024px) 50vw, 560px"
               priorityFirst
             />
+          </motion.div>
 
-            <a
-              href={WHATSAPP_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Book now on WhatsApp +91 ${WHATSAPP_DISPLAY}`}
-              className="absolute left-[5%] top-[64%] h-[18%] w-[32%] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/40"
-            />
+          <div className="mt-8 px-2 md:mt-0 md:px-0">
+            <CustomizeNailsCopy priceLabel={priceLabel} align="left" />
           </div>
         </div>
       </div>
