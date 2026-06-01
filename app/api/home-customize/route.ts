@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdminFromRequest } from "@/lib/auth-helpers";
 import { homeCustomizeUpsertSchema } from "@/lib/validators";
+import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
 import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize-constants";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ function toPayload(
     priceStarting,
     slides: rows.map((r) => ({
       id: r.id,
-      src: r.image,
+      src: normalizeAdminImageUrl(r.image),
       alt: r.alt,
       sortOrder: r.sortOrder,
     })),
@@ -97,7 +98,7 @@ export async function PUT(req: NextRequest) {
 
     for (let i = 0; i < slides.length; i++) {
       const s = slides[i]!;
-      const image = s.image.trim();
+      const image = normalizeAdminImageUrl(s.image.trim());
       const alt = (s.alt ?? "").trim();
       const sortOrder = i;
       const id = s.id?.trim();

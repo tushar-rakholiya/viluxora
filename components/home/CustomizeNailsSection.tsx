@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { CmsFillImage } from "@/components/ui/CmsFillImage";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { WHATSAPP_HREF, WHATSAPP_DISPLAY } from "@/lib/site";
@@ -67,10 +67,9 @@ function CustomizeImageCarousel({
           transition={{ duration: 0.75, ease: LUX_EASE_OUT }}
           className="absolute inset-0"
         >
-          <Image
+          <CmsFillImage
             src={active.src}
             alt={active.alt}
-            fill
             className={imageClassName}
             sizes={sizes}
             priority={priorityFirst && idx === 0}

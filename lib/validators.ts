@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
 
 /** Digits and common separators; stored as trimmed string (digits normalized on server). */
 export const registerSchema = z.object({
@@ -201,7 +202,7 @@ export const homeTestimonialCreateSchema = z.object({
 
 export const homeTestimonialUpdateSchema = homeTestimonialCreateSchema.partial();
 
-/** Trim pasted URLs; strip common wrapping quotes/spaces from copy‑paste. */
+/** Trim pasted URLs; strip quotes; add https:// when host-only paste. */
 const pastedImageSrc = z.preprocess((val) => {
   if (typeof val !== "string") return val;
   let s = val.trim().replace(/^["'«»]+|["'«»]+$/g, "").trim();
@@ -210,7 +211,7 @@ const pastedImageSrc = z.preprocess((val) => {
   } catch {
     /* keep raw */
   }
-  return s;
+  return normalizeAdminImageUrl(s);
 }, imageUrl);
 
 export const homeCustomizeUpsertSchema = z.object({

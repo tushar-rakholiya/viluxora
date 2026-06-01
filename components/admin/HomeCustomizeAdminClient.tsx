@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
 import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize-constants";
+import { isRemoteCmsImage } from "@/components/ui/CmsFillImage";
 
 export type AdminCustomizeSlide = {
   id: string;
@@ -81,7 +83,7 @@ export function HomeCustomizeAdminClient({ initial }: { initial: AdminCustomizeI
     const normalized = slides
       .map((s) => ({
         id: s.id.startsWith("new-") ? undefined : s.id,
-        image: s.image.trim().replace(/^["'«»]+|["'«»]+$/g, "").trim(),
+        image: normalizeAdminImageUrl(s.image),
         alt: (s.alt ?? "").trim(),
       }))
       .filter((s) => s.image.length > 0);
@@ -133,9 +135,10 @@ export function HomeCustomizeAdminClient({ initial }: { initial: AdminCustomizeI
   return (
     <div className="mt-8 space-y-6">
       <p className="max-w-2xl text-sm leading-relaxed text-white/70">
-        Controls the home page &ldquo;Design Your Dream Nails&rdquo; block. Paste image URLs or site paths
-        (e.g. <code className="font-mono text-xs">/home/customize/nails-customization-1.jpg</code>). Multiple
-        images rotate on mobile and desktop with a smooth fade.
+        Controls the home page &ldquo;Design Your Dream Nails&rdquo; block. Paste the{" "}
+        <strong className="font-semibold text-white/90">full https:// image URL</strong> or a site path (e.g.{" "}
+        <code className="font-mono text-xs">/home/customize/nails-customization-1.jpg</code>). Multiple images
+        rotate on mobile and desktop with a smooth fade.
       </p>
       {err ? <p className="text-sm text-red-400">{err}</p> : null}
       {ok ? <p className="text-sm text-emerald-300">{ok}</p> : null}
@@ -220,7 +223,14 @@ export function HomeCustomizeAdminClient({ initial }: { initial: AdminCustomizeI
               <div className="mt-3 grid gap-4 sm:grid-cols-[140px_1fr]">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-black/30">
                   {s.image ? (
-                    <Image src={s.image} alt={s.alt || ""} fill className="object-cover" unoptimized />
+                    <Image
+                      src={normalizeAdminImageUrl(s.image)}
+                      alt={s.alt || ""}
+                      fill
+                      className="object-cover"
+                      unoptimized={isRemoteCmsImage(s.image)}
+                      referrerPolicy={isRemoteCmsImage(s.image) ? "no-referrer" : undefined}
+                    />
                   ) : (
                     <div className="flex h-full items-center justify-center text-xs text-white/40">No image</div>
                   )}
@@ -228,11 +238,16 @@ export function HomeCustomizeAdminClient({ initial }: { initial: AdminCustomizeI
                 <div className="space-y-3">
                   <label className="block text-sm text-white/80">
                     Image URL / path
-                    <input
+                    <textarea
                       value={s.image}
                       onChange={(e) => updateSlide(s.id, { image: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-white/20 bg-black/20 px-4 py-2.5 text-white"
-                      placeholder="https://… or /home/customize/…"
+                      onBlur={(e) =>
+                        updateSlide(s.id, { image: normalizeAdminImageUrl(e.target.value) })
+                      }
+                      rows={3}
+                      spellCheck={false}
+                      className="mt-1 w-full resize-y rounded-xl border border-white/20 bg-black/20 px-4 py-2.5 font-mono text-xs leading-relaxed text-white break-all"
+                      placeholder="https://your-cdn.com/image.jpg or /home/customize/nails-customization-1.jpg"
                     />
                   </label>
                   <label className="block text-sm text-white/80">
