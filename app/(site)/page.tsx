@@ -1,6 +1,5 @@
 import { preload } from "react-dom";
 import { HomeHeroPreload } from "@/components/home/HomeHeroPreload";
-import { TrustBar } from "@/components/home/TrustBar";
 import { HOME_HERO_SLIDES } from "@/lib/home-hero-slides";
 import { WhyUs } from "@/components/home/WhyUs";
 import { SocialProof } from "@/components/home/SocialProof";
@@ -45,7 +44,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <TrustBar />
       <BestSellerScroller products={products} />
       <CustomizeNailsSection />
       <WhyUs />

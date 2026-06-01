@@ -131,9 +131,13 @@ export function ProductCard({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [actionsRevealed, variant, setRevealed, touchUi]);
 
-  const showSecondImage =
-    Boolean(secondary) &&
-    (touchUi ? mobileAltImage : false);
+  /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
+  const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
+  const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
+  const primaryUnopt = isProductImageUnoptimized(primary);
+  const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
+
+  const showSecondImage = Boolean(secondary) && (touchUi ? mobileAltImage : false);
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
@@ -173,11 +177,6 @@ export function ProductCard({
       : actionsRevealed
         ? actionVisible
         : `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`;
-  /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
-  const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
-  const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
-  const primaryUnopt = isProductImageUnoptimized(primary);
-  const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
