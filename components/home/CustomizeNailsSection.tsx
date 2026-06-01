@@ -20,53 +20,27 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-function MobileNailReveal() {
+/** Mobile: left nail set only (single full-width image, no box). */
+function MobileNailHero() {
   const reduce = useReducedMotion();
-  const [showSecond, setShowSecond] = useState(reduce);
-
-  useEffect(() => {
-    if (reduce) {
-      setShowSecond(true);
-      return;
-    }
-    setShowSecond(false);
-    const t = window.setTimeout(() => setShowSecond(true), 750);
-    return () => window.clearTimeout(t);
-  }, [reduce]);
 
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <motion.div
-        className="relative aspect-[4/5] min-h-[168px] overflow-hidden"
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.55, ease: LUX_EASE_OUT }}
-      >
-        <Image
-          src={slides[0]!.src}
-          alt={slides[0]!.alt}
-          fill
-          className="object-cover object-[88%_center]"
-          sizes="50vw"
-          priority
-        />
-      </motion.div>
-      <motion.div
-        className="relative aspect-[4/5] min-h-[168px] overflow-hidden"
-        initial={reduce ? false : { opacity: 0, y: 10, scale: 0.98 }}
-        animate={showSecond ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.98 }}
-        transition={{ duration: 0.55, ease: LUX_EASE_OUT }}
-      >
-        <Image
-          src={slides[1]!.src}
-          alt={slides[1]!.alt}
-          fill
-          className="object-cover object-[88%_center]"
-          sizes="50vw"
-        />
-      </motion.div>
-    </div>
+    <motion.div
+      className="relative mx-auto aspect-[4/5] w-full max-w-sm min-h-[220px] overflow-hidden"
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.55, ease: LUX_EASE_OUT }}
+    >
+      <Image
+        src={slides[0]!.src}
+        alt={slides[0]!.alt}
+        fill
+        className="object-cover object-[88%_center]"
+        sizes="100vw"
+        priority
+      />
+    </motion.div>
   );
 }
 
@@ -87,7 +61,7 @@ export function CustomizeNailsSection() {
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         {/* Mobile — stacked, larger image + readable copy (no ultra-wide letterboxing) */}
         <div className="sm:hidden">
-          <MobileNailReveal />
+          <MobileNailHero />
 
           <div className="px-1 py-5 text-center">
             <h2 className="font-[family-name:var(--font-display)] text-[1.65rem] font-semibold leading-tight tracking-tight text-[#5c6348]">
