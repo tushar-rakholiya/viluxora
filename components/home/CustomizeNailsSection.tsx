@@ -6,11 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { WHATSAPP_HREF, WHATSAPP_DISPLAY } from "@/lib/site";
 import { LUX_EASE_OUT } from "@/lib/motion-presets";
-
-const slides = [
-  { src: "/home/customize/nails-customization-1.jpg", alt: "Design your dream nails — blue set" },
-  { src: "/home/customize/nails-customization-2.jpg", alt: "Design your dream nails — green set" },
-];
+import type { HomeCustomizeDTO } from "@/lib/data/home-customize";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -20,48 +16,91 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-/** Mobile: left nail set only (single full-width image, no box). */
-function MobileNailHero() {
+function CustomizeImageCarousel({
+  slides,
+  className,
+  imageClassName,
+  sizes,
+  priorityFirst = false,
+}: {
+  slides: HomeCustomizeDTO["slides"];
+  className?: string;
+  imageClassName?: string;
+  sizes: string;
+  priorityFirst?: boolean;
+}) {
   const reduce = useReducedMotion();
+  const [idx, setIdx] = useState(0);
+  const count = slides.length;
+  const active = useMemo(() => slides[idx % count]!, [slides, idx, count]);
+
+  useEffect(() => {
+    if (reduce || count <= 1) return;
+    const t = window.setInterval(() => setIdx((v) => (v + 1) % count), 3200);
+    return () => window.clearInterval(t);
+  }, [reduce, count]);
+
+  if (count === 1) {
+    const only = slides[0]!;
+    return (
+      <div className={className}>
+        <Image
+          src={only.src}
+          alt={only.alt}
+          fill
+          className={imageClassName}
+          sizes={sizes}
+          priority={priorityFirst}
+        />
+      </div>
+    );
+  }
 
   return (
-    <motion.div
-      className="relative mx-auto aspect-[4/5] w-full max-w-sm min-h-[220px] overflow-hidden"
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, ease: LUX_EASE_OUT }}
-    >
-      <Image
-        src={slides[0]!.src}
-        alt={slides[0]!.alt}
-        fill
-        className="object-cover object-[88%_center]"
-        sizes="100vw"
-        priority
-      />
-    </motion.div>
+    <div className={className}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={active.id}
+          initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 1.02 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.75, ease: LUX_EASE_OUT }}
+          className="absolute inset-0"
+        >
+          <Image
+            src={active.src}
+            alt={active.alt}
+            fill
+            className={imageClassName}
+            sizes={sizes}
+            priority={priorityFirst && idx === 0}
+          />
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
 
-export function CustomizeNailsSection() {
-  const reduce = useReducedMotion();
-  const [idx, setIdx] = useState(0);
-
-  const active = useMemo(() => slides[idx % slides.length]!, [idx]);
-
-  useEffect(() => {
-    if (reduce) return;
-    const t = window.setInterval(() => setIdx((v) => (v + 1) % slides.length), 3200);
-    return () => window.clearInterval(t);
-  }, [reduce]);
+export function CustomizeNailsSection({ data }: { data: HomeCustomizeDTO }) {
+  const { slides, priceStarting } = data;
+  const priceLabel = priceStarting.toLocaleString("en-IN");
 
   return (
     <section className="bg-white py-4 sm:py-12">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-        {/* Mobile — stacked, larger image + readable copy (no ultra-wide letterboxing) */}
         <div className="sm:hidden">
-          <MobileNailHero />
+          <motion.div
+            className="relative mx-auto aspect-[4/5] w-full max-w-sm min-h-[220px] overflow-hidden"
+            initial={false}
+          >
+            <CustomizeImageCarousel
+              slides={slides}
+              className="relative h-full w-full"
+              imageClassName="object-cover object-[88%_center]"
+              sizes="100vw"
+              priorityFirst
+            />
+          </motion.div>
 
           <div className="px-1 py-5 text-center">
             <h2 className="font-[family-name:var(--font-display)] text-[1.65rem] font-semibold leading-tight tracking-tight text-[#5c6348]">
@@ -71,7 +110,7 @@ export function CustomizeNailsSection() {
               Custom-made press-on nails crafted just for you
             </p>
             <p className="mx-auto mt-4 inline-block rounded-lg border border-[#5c6348]/35 px-4 py-2 text-sm font-semibold text-[#5c6348]">
-              Price just starting from ₹699/-
+              Price just starting from ₹{priceLabel}/-
             </p>
             <a
               href={WHATSAPP_HREF}
@@ -102,28 +141,15 @@ export function CustomizeNailsSection() {
           </div>
         </div>
 
-        {/* Desktop / tablet — full-width promo banner */}
         <div className="relative hidden sm:block">
           <div className="relative aspect-[21/9] w-full overflow-hidden rounded-2xl">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={active.src}
-                initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 1.01 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.995 }}
-                transition={{ duration: 0.8, ease: LUX_EASE_OUT }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={active.src}
-                  alt={active.alt}
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 1024px) 100vw, 1200px"
-                  priority={idx === 0}
-                />
-              </motion.div>
-            </AnimatePresence>
+            <CustomizeImageCarousel
+              slides={slides}
+              className="absolute inset-0"
+              imageClassName="object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 1200px"
+              priorityFirst
+            />
 
             <a
               href={WHATSAPP_HREF}

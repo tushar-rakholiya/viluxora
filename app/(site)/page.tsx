@@ -6,6 +6,7 @@ import { SocialProof } from "@/components/home/SocialProof";
 import { Reviews } from "@/components/home/Reviews";
 import { BestSellerScroller } from "@/components/home/BestSellerScroller";
 import { CustomizeNailsSection } from "@/components/home/CustomizeNailsSection";
+import { getHomeCustomize } from "@/lib/data/home-customize";
 import { HomeCarousel } from "@/components/home/HomeCarousel";
 import { getHomeBestSellerProducts } from "@/lib/data/products";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
@@ -21,7 +22,10 @@ function mapProducts(docs: Awaited<ReturnType<typeof getHomeBestSellerProducts>>
 export default async function HomePage() {
   preload(HOME_HERO_SLIDES[0]!.src, { as: "image", fetchPriority: "high" });
 
-  const featured = await getHomeBestSellerProducts(24);
+  const [featured, customize] = await Promise.all([
+    getHomeBestSellerProducts(24),
+    getHomeCustomize(),
+  ]);
   const products = mapProducts(featured);
 
   return (
@@ -45,7 +49,7 @@ export default async function HomePage() {
       </section>
 
       <BestSellerScroller products={products} />
-      <CustomizeNailsSection />
+      <CustomizeNailsSection data={customize} />
       <WhyUs />
       <SocialProof />
       <Reviews />

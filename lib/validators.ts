@@ -213,6 +213,20 @@ const pastedImageSrc = z.preprocess((val) => {
   return s;
 }, imageUrl);
 
+export const homeCustomizeUpsertSchema = z.object({
+  priceStarting: z.number().int().min(0).max(999_999),
+  slides: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(191).optional(),
+        image: pastedImageSrc,
+        alt: z.string().max(300).optional().default(""),
+      }),
+    )
+    .min(1)
+    .max(12),
+});
+
 export const homeSocialTilesUpsertSchema = z.object({
   tiles: z
     .array(

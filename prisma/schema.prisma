@@ -258,6 +258,24 @@ model HomeTestimonial {
   @@index([sortOrder])
 }
 
+// Homepage "Design Your Dream Nails" promo — price + carousel images (Admin → Customize nails)
+model HomeCustomizeSetting {
+  id            String   @id @default("main")
+  priceStarting Int      @default(699)
+  updatedAt     DateTime @updatedAt
+}
+
+model HomeCustomizeSlide {
+  id        String   @id @default(cuid())
+  image     String   @db.Text
+  alt       String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
 // Homepage "The Vi.Luxora Edit" tiles (4 images) - editable in Admin
 model HomeSocialTile {
   id        String   @id @default(cuid())
