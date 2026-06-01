@@ -161,7 +161,7 @@ export function ShopFilters({
       className={
         isDrawer
           ? `${isPending ? "opacity-80" : ""} pb-6 transition-opacity duration-200`
-          : `lg:sticky lg:top-24 lg:self-start ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
+          : `${isPending ? "opacity-80" : ""} transition-opacity duration-200`
       }
     >
       <div className={`space-y-2 ${isDrawer ? "space-y-4" : rail ? "lg:space-y-4" : "sm:space-y-3 lg:space-y-4"}`}>

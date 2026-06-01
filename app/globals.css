@@ -563,6 +563,32 @@ body {
   transform: translateY(-4px);
 }
 
+/* Shop / collections — sticky filter rail; product grid scrolls independently */
+@media (min-width: 1024px) {
+  .shop-filter-rail {
+    position: sticky;
+    top: 6rem;
+    align-self: flex-start;
+    z-index: 20;
+    max-height: calc(100svh - 6.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 62, 108, 0.35) transparent;
+  }
+  .shop-filter-rail::-webkit-scrollbar {
+    width: 5px;
+  }
+  .shop-filter-rail::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(255, 62, 108, 0.28);
+  }
+  .shop-catalog-products {
+    min-height: 50vh;
+  }
+}
+
 /* Product grid cards — GPU transform hover (replaces Framer whileHover) */
 .vx-product-card-hover {
   transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1);

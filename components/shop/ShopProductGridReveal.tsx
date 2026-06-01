@@ -8,11 +8,10 @@ import { GRID_STAGGER_CAP, LUX_EASE_OUT } from "@/lib/motion-presets";
 
 type LayoutMode = "grid" | "list";
 
-const STAGGER_S = 0.028;
-const ITEM_DURATION = 0.3;
+const ITEM_DURATION = 0.42;
 
 /**
- * Product grid with staggered cards (capped) and smooth list ↔ grid switches.
+ * Product grid — each card scroll-reveals (Framer whileInView) for a premium catalog feel.
  */
 export function ShopProductGridReveal({
   products,
@@ -28,54 +27,36 @@ export function ShopProductGridReveal({
   const reduce = useReducedMotion();
   const gridClass =
     layout === "list" ? shopGridClass("list", cols, isMobile) : shopGridClass(layout, cols, isMobile);
-  const viewKey = `${layout}-${cols}-${isMobile ? "m" : "d"}`;
-  const gridKey = products.map((p) => String(p._id)).join("|");
-  const mountKey = `${viewKey}|${gridKey}`;
-
-  const container = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: reduce ? 0 : STAGGER_S,
-        delayChildren: reduce ? 0 : 0.03,
-      },
-    },
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: reduce ? 0 : 12 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reduce ? 0 : ITEM_DURATION, ease: LUX_EASE_OUT },
-    },
-  };
-
-  const instantItem = {
-    hidden: { opacity: 1, y: 0 },
-    visible: { opacity: 1, y: 0 },
-  };
+  const colN = layout === "list" ? 1 : Number(cols);
 
   return (
     <ProductCardRevealProvider>
-      <motion.div
-        key={mountKey}
-        className={gridClass}
-        initial="hidden"
-        animate="visible"
-        variants={container}
-      >
-        {products.map((p, index) => (
-          <motion.div
-            key={p._id}
-            variants={reduce || index >= GRID_STAGGER_CAP ? instantItem : item}
-            className={layout === "list" ? "w-full" : "min-w-0"}
-            style={index < GRID_STAGGER_CAP ? { willChange: "transform, opacity" } : undefined}
-          >
-            <ProductCard product={p} variant={layout === "list" ? "list" : "grid"} />
-          </motion.div>
-        ))}
-      </motion.div>
+      <div className={gridClass}>
+        {products.map((p, index) => {
+          const staggerDelay =
+            reduce || index >= GRID_STAGGER_CAP
+              ? 0
+              : Math.min((index % colN) * 0.07, 0.28);
+
+          return (
+            <motion.div
+              key={p._id}
+              className={layout === "list" ? "w-full" : "min-w-0"}
+              initial={reduce ? false : { opacity: 0, y: 24, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.12, margin: "0px 0px -4% 0px" }}
+              transition={{
+                duration: reduce ? 0 : ITEM_DURATION,
+                delay: staggerDelay,
+                ease: LUX_EASE_OUT,
+              }}
+              style={reduce ? undefined : { willChange: "transform, opacity" }}
+            >
+              <ProductCard product={p} variant={layout === "list" ? "list" : "grid"} />
+            </motion.div>
+          );
+        })}
+      </div>
     </ProductCardRevealProvider>
   );
 }
