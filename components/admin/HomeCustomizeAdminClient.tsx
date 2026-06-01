@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
-import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize";
+import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize-constants";
 
 export type AdminCustomizeSlide = {
   id: string;

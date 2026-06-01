@@ -3,7 +3,7 @@ import {
   HomeCustomizeAdminClient,
   type AdminCustomizeInitial,
 } from "@/components/admin/HomeCustomizeAdminClient";
-import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize";
+import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize-constants";
 
 export const dynamic = "force-dynamic";
 

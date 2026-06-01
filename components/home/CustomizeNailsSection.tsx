@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { WHATSAPP_HREF, WHATSAPP_DISPLAY } from "@/lib/site";
 import { LUX_EASE_OUT } from "@/lib/motion-presets";
-import type { HomeCustomizeDTO } from "@/lib/data/home-customize";
+import type { HomeCustomizeDTO } from "@/lib/data/home-customize-constants";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (

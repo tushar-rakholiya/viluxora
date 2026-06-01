@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdminFromRequest } from "@/lib/auth-helpers";
 import { homeCustomizeUpsertSchema } from "@/lib/validators";
-import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize";
+import { FALLBACK_HOME_CUSTOMIZE } from "@/lib/data/home-customize-constants";
 
 export const dynamic = "force-dynamic";
 

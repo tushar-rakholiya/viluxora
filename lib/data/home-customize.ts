@@ -1,31 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import {
+  FALLBACK_HOME_CUSTOMIZE,
+  type HomeCustomizeDTO,
+} from "@/lib/data/home-customize-constants";
 
-export type HomeCustomizeSlideDTO = {
-  id: string;
-  src: string;
-  alt: string;
-};
-
-export type HomeCustomizeDTO = {
-  priceStarting: number;
-  slides: HomeCustomizeSlideDTO[];
-};
-
-export const FALLBACK_HOME_CUSTOMIZE: HomeCustomizeDTO = {
-  priceStarting: 699,
-  slides: [
-    {
-      id: "fallback-1",
-      src: "/home/customize/nails-customization-1.jpg",
-      alt: "Design your dream nails — blue set",
-    },
-    {
-      id: "fallback-2",
-      src: "/home/customize/nails-customization-2.jpg",
-      alt: "Design your dream nails — green set",
-    },
-  ],
-};
+export type { HomeCustomizeDTO, HomeCustomizeSlideDTO } from "@/lib/data/home-customize-constants";
+export { FALLBACK_HOME_CUSTOMIZE };
 
 export async function getHomeCustomize(): Promise<HomeCustomizeDTO> {
   try {
