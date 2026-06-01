@@ -730,7 +730,8 @@ body {
   }
 }
 
-.group\/card:hover .vx-product-action-blink {
+.group\/card:hover .vx-product-action-blink,
+.group\/card[data-revealed="true"] .vx-product-action-blink {
   animation: vx-action-soft-blink 0.55s ease-in-out 0.08s 1 both;
 }
 
@@ -738,7 +739,8 @@ body {
   .group\/card:hover .vx-product-wishlist-blink {
     animation: none;
   }
-  .group\/card:hover .vx-product-action-blink {
+  .group\/card:hover .vx-product-action-blink,
+  .group\/card[data-revealed="true"] .vx-product-action-blink {
     animation: none;
   }
 }

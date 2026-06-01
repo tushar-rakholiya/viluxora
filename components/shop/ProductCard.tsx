@@ -67,8 +67,23 @@ function HeartOutline({ className }: { className?: string }) {
 
 const actionHidden =
   "pointer-events-none opacity-0 translate-y-5 scale-[0.94] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:pointer-events-auto motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:scale-100";
+/** Mobile: no translate-y — bottom “Select options” was clipped by overflow-hidden. */
+const actionHiddenTouch =
+  "pointer-events-none opacity-0 scale-[0.96] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
 const actionVisible =
   "pointer-events-auto opacity-100 translate-y-0 scale-100 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+function overlayActionClass(
+  revealed: boolean,
+  touch: boolean,
+  reduce: boolean,
+  list: boolean,
+): string {
+  if (reduce || list) return actionVisible;
+  if (revealed) return actionVisible;
+  if (touch) return actionHiddenTouch;
+  return `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`;
+}
 
 export function ProductCard({
   product,
@@ -136,6 +151,12 @@ export function ProductCard({
   const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
   const showAltImage = Boolean(secondary) && actionsRevealed;
+  const overlayCls = overlayActionClass(
+    actionsRevealed,
+    touchUi,
+    Boolean(reduce),
+    variant === "list",
+  );
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
@@ -143,8 +164,9 @@ export function ProductCard({
       const t = e.touches[0];
       if (!t) return;
       touchRef.current = { x: t.clientX, y: t.clientY, moved: false };
+      setRevealed(true);
     },
-    [variant, touchUi],
+    [variant, touchUi, setRevealed],
   );
 
   const handleTouchMove = useCallback(
@@ -154,26 +176,18 @@ export function ProductCard({
       if (!t) return;
       const dx = Math.abs(t.clientX - touchRef.current.x);
       const dy = Math.abs(t.clientY - touchRef.current.y);
-      if (dx > 10 || dy > 10) touchRef.current.moved = true;
+      if (dx > 10 || dy > 10) {
+        touchRef.current.moved = true;
+        setRevealed(false);
+      }
     },
-    [variant, touchUi],
+    [variant, touchUi, setRevealed],
   );
 
   const handleTouchEnd = useCallback(() => {
     if (variant === "list" || !touchUi) return;
-    if (touchRef.current.moved) {
-      setRevealed(false);
-      return;
-    }
-    setRevealed(true);
+    if (touchRef.current.moved) setRevealed(false);
   }, [variant, touchUi, setRevealed]);
-
-  const overlayActionClass =
-    reduce || variant === "list"
-      ? actionVisible
-      : actionsRevealed
-        ? actionVisible
-        : `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`;
 
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
@@ -222,7 +236,7 @@ export function ProductCard({
   const mediaWishlistClasses =
     "relative w-full shrink-0 overflow-hidden rounded-2xl bg-transparent shadow-none ring-0 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:shadow-[0_18px_44px_rgba(255,79,160,0.14)] aspect-square w-full group-hover/card:scale-[1.02]";
 
-  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] max-lg:shadow-[0_8px_24px_rgba(0,0,0,0.04)] lg:group-hover/card:shadow-[0_22px_52px_rgba(0,0,0,0.1)] lg:group-hover/card:ring-[#FFD6E8]/90 ${
+  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] max-lg:shadow-[0_8px_24px_rgba(0,0,0,0.04)] lg:group-hover/card:shadow-[0_22px_52px_rgba(0,0,0,0.1)] lg:group-hover/card:ring-[#FFD6E8]/90 max-lg:group/card ${
     variant === "list"
       ? "mx-auto aspect-square max-w-[min(280px,100%)] sm:mx-0 sm:max-w-none sm:w-64 lg:w-[280px]"
       : "aspect-square w-full rounded-[20px]"
@@ -241,7 +255,7 @@ export function ProductCard({
                 secondary
                   ? showAltImage
                     ? "opacity-0"
-                    : "lg:group-hover/img:opacity-0"
+                    : "opacity-100 max-lg:group-data-[revealed=true]/card:opacity-0 lg:group-hover/img:opacity-0"
                   : "lg:group-hover/card:scale-[1.05]"
               }`}
               sizes={
@@ -258,8 +272,10 @@ export function ProductCard({
               src={secondary}
               alt=""
               fill
-              className={`absolute inset-0 object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                showAltImage ? "opacity-100" : "opacity-0 lg:group-hover/img:opacity-100"
+              className={`absolute inset-0 z-[1] object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                showAltImage
+                  ? "opacity-100"
+                  : "opacity-0 max-lg:group-data-[revealed=true]/card:opacity-100 lg:group-hover/img:opacity-100"
               }`}
               sizes={
                 variant === "list"
@@ -284,7 +300,7 @@ export function ProductCard({
               type="button"
               onClick={toggleWishlist}
               disabled={wishLoading}
-              className={`vx-product-wishlist-blink relative flex h-9 w-9 items-center justify-center rounded-full border shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition sm:h-10 sm:w-10 ${overlayActionClass} ${
+              className={`vx-product-wishlist-blink relative flex h-9 w-9 items-center justify-center rounded-full border shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition sm:h-10 sm:w-10 ${overlayCls} ${
                 wishSaved
                   ? "border-[#FF3E6C] bg-[#FFF3F8] text-[#FF3E6C]"
                   : "border-[#F0F0F0] bg-white text-[#111111] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white"
@@ -311,7 +327,7 @@ export function ProductCard({
             <motion.button
               type="button"
               onClick={quickView}
-              className={`vx-product-action-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${overlayActionClass} motion-safe:delay-75`}
+              className={`vx-product-action-blink flex h-9 w-9 items-center justify-center rounded-full border border-[#F0F0F0] bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.03] transition hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] active:bg-[#FF3E6C] active:text-white sm:h-10 sm:w-10 ${overlayCls} motion-safe:delay-75`}
               aria-label="Quick view"
               title="Quick view"
               whileTap={reduce ? undefined : { scale: 0.92 }}
@@ -323,9 +339,10 @@ export function ProductCard({
           </div>
           <Link
             href={productHref}
-            className={`absolute bottom-0 left-0 right-0 z-20 ${overlayActionClass} motion-safe:delay-100`}
+            className={`absolute inset-x-2 bottom-2 z-30 sm:inset-x-0 sm:bottom-0 ${overlayCls} motion-safe:delay-100`}
+            onClick={(e) => e.stopPropagation()}
           >
-            <span className="vx-product-action-blink pointer-events-auto mx-auto mb-2 block w-[calc(100%-1rem)] max-w-[18rem] rounded-[12px] border border-[#F0F0F0] bg-white px-3 py-2 text-center text-xs font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)] sm:mb-3 sm:w-[calc(100%-1.5rem)] sm:rounded-[14px] sm:px-5 sm:py-2.5 sm:text-sm">
+            <span className="vx-product-action-blink pointer-events-auto mx-auto block w-full max-w-[18rem] rounded-[12px] border border-[#F0F0F0] bg-white px-3 py-2.5 text-center text-xs font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)] sm:mb-3 sm:rounded-[14px] sm:px-5 sm:py-2.5 sm:text-sm">
               Select options
             </span>
           </Link>
@@ -416,6 +433,7 @@ export function ProductCard({
             ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
             : "group/card flex flex-col"
         }
+        data-revealed={actionsRevealed ? "true" : "false"}
         onPointerEnter={() => variant !== "list" && !touchUi && setRevealed(true)}
         onPointerLeave={(e) => {
           if (variant !== "list" && e.pointerType === "mouse") setRevealed(false);
