@@ -44,10 +44,9 @@ function CustomizeImageCarousel({
     const only = slides[0]!;
     return (
       <div className={className}>
-        <Image
+        <CmsFillImage
           src={only.src}
           alt={only.alt}
-          fill
           className={imageClassName}
           sizes={sizes}
           priority={priorityFirst}
