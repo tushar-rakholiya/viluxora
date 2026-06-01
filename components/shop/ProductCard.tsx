@@ -92,7 +92,9 @@ export function ProductCard({
   const revealCtx = useProductCardReveal();
   const [localRevealed, setLocalRevealed] = useState(false);
   const [touchUi, setTouchUi] = useState(false);
+  const [mobilePeek, setMobilePeek] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef({ x: 0, y: 0, moved: false });
 
   const actionsRevealed = revealCtx ? revealCtx.activeId === product._id : localRevealed;
 
@@ -122,6 +124,7 @@ export function ProductCard({
     const onPointerDown = (e: PointerEvent) => {
       if (!cardRef.current?.contains(e.target as Node)) {
         setRevealed(false);
+        setMobilePeek(false);
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -134,8 +137,36 @@ export function ProductCard({
   const primaryUnopt = isProductImageUnoptimized(primary);
   const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
-  /** Desktop hover only — no second image swap or overlays on touch / mobile. */
+  /** Desktop: hover overlays + image swap. Mobile: tap image to peek 2nd admin image (no overlay buttons). */
   const desktopHover = !touchUi;
+  const mobileShowAlt = touchUi && mobilePeek && Boolean(secondary);
+
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent) => {
+      if (variant === "list" || !touchUi) return;
+      const t = e.touches[0];
+      if (!t) return;
+      touchRef.current = { x: t.clientX, y: t.clientY, moved: false };
+    },
+    [variant, touchUi],
+  );
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (variant === "list" || !touchUi) return;
+      const t = e.touches[0];
+      if (!t) return;
+      const dx = Math.abs(t.clientX - touchRef.current.x);
+      const dy = Math.abs(t.clientY - touchRef.current.y);
+      if (dx > 12 || dy > 12) touchRef.current.moved = true;
+    },
+    [variant, touchUi],
+  );
+
+  const handleTouchEnd = useCallback(() => {
+    if (variant === "list" || !touchUi || !secondary) return;
+    if (!touchRef.current.moved) setMobilePeek((on) => !on);
+  }, [variant, touchUi, secondary]);
 
   const overlayActionClass =
     reduce || variant === "list"
@@ -201,15 +232,35 @@ export function ProductCard({
 
   const media = (
     <div className={variant === "wishlist" ? mediaWishlistClasses : mediaDefaultClasses}>
-      <Link href={productHref} className="group/img absolute inset-0 z-0 block">
+      <Link
+        href={productHref}
+        className="group/img absolute inset-0 z-0 block"
+        onClick={(e) => {
+          if (touchUi && secondary && !mobilePeek) {
+            e.preventDefault();
+            setMobilePeek(true);
+          }
+        }}
+        aria-label={
+          touchUi && secondary
+            ? mobilePeek
+              ? `${product.name} — view product`
+              : `${product.name} — tap to see alternate image`
+            : product.name
+        }
+      >
         <div className="relative h-full w-full">
           <div className="absolute inset-0">
             <Image
               src={primary}
               alt={product.name}
               fill
-              className={`object-cover transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                secondary ? "lg:group-hover/img:opacity-0" : "lg:group-hover/card:scale-[1.05]"
+              className={`object-cover transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                secondary
+                  ? mobileShowAlt
+                    ? "opacity-0"
+                    : "lg:group-hover/img:opacity-0"
+                  : "lg:group-hover/card:scale-[1.05]"
               }`}
               sizes={
                 variant === "list"
@@ -226,7 +277,7 @@ export function ProductCard({
               alt=""
               fill
               className={`absolute inset-0 object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                "opacity-0 lg:group-hover/img:opacity-100"
+                mobileShowAlt ? "opacity-100" : "opacity-0 lg:group-hover/img:opacity-100"
               }`}
               sizes={
                 variant === "list"
@@ -388,6 +439,12 @@ export function ProductCard({
         onPointerEnter={() => variant !== "list" && desktopHover && setRevealed(true)}
         onPointerLeave={(e) => {
           if (variant !== "list" && e.pointerType === "mouse") setRevealed(false);
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          touchRef.current.moved = true;
         }}
       >
         {variant === "list" ? (
