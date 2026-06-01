@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
 export type AdminOccasionRow = {
@@ -28,10 +29,11 @@ export function OccasionsAdminClient({ initialRows }: { initialRows: AdminOccasi
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const sorted = useMemo(
-    () => [...rows].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)),
-    [rows]
-  );
+  const adminQ = useAdminSearchQuery();
+  const sorted = useMemo(() => {
+    const filtered = filterByAdminSearch(rows, adminQ, (r) => [r.name, r.slug]);
+    return [...filtered].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  }, [rows, adminQ]);
 
   async function addRow(e: React.FormEvent) {
     e.preventDefault();

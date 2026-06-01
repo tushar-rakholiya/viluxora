@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
 export type AdminFaqRow = {
@@ -18,13 +19,13 @@ export function FaqsAdminClient({ initial }: { initial: AdminFaqRow[] }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const sortedRows = useMemo(
-    () =>
-      [...rows].sort((a, b) =>
-        a.sortOrder !== b.sortOrder ? a.sortOrder - b.sortOrder : a._id.localeCompare(b._id)
-      ),
-    [rows]
-  );
+  const adminQ = useAdminSearchQuery();
+  const sortedRows = useMemo(() => {
+    const filtered = filterByAdminSearch(rows, adminQ, (r) => [r.question, r.answer]);
+    return [...filtered].sort((a, b) =>
+      a.sortOrder !== b.sortOrder ? a.sortOrder - b.sortOrder : a._id.localeCompare(b._id),
+    );
+  }, [rows, adminQ]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();

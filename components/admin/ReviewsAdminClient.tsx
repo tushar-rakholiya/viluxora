@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import Link from "next/link";
 
 type Row = {
@@ -28,7 +29,19 @@ export function ReviewsAdminClient({ initial }: { initial: Row[] }) {
     setRows(initial);
   }, [initial]);
 
-  const pending = useMemo(() => rows.filter((r) => !r.approved), [rows]);
+  const adminQ = useAdminSearchQuery();
+  const visibleRows = useMemo(
+    () =>
+      filterByAdminSearch(rows, adminQ, (r) => [
+        r.productName,
+        r.productSlug,
+        r.displayName,
+        r.email,
+        r.comment,
+      ]),
+    [rows, adminQ],
+  );
+  const pending = useMemo(() => visibleRows.filter((r) => !r.approved), [visibleRows]);
 
   async function toggle(id: string, updates: Partial<Pick<Row, "approved" | "featured">>) {
     setSaving(id);
@@ -82,7 +95,7 @@ export function ReviewsAdminClient({ initial }: { initial: Row[] }) {
       </div>
 
       <div className="space-y-3">
-        {rows.map((r) => (
+        {visibleRows.map((r) => (
           <div key={r.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">

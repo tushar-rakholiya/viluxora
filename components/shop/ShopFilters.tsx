@@ -129,6 +129,13 @@ export function ShopFilters({
     });
   }
 
+  const isSidebar = !isDrawer;
+  const showColor = isSidebar || colorOpen;
+  const showOccasion = isSidebar || occasionOpen;
+  const showType = isSidebar || typeOpen;
+  const showDesign = isSidebar || designOpen;
+  const showPrice = isSidebar || priceOpen;
+
   const chipBase = isDrawer
     ? "min-h-[40px] rounded-xl border px-2.5 py-2 text-left text-sm font-medium leading-snug transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30"
     : rail
@@ -137,7 +144,7 @@ export function ShopFilters({
 
   const optionGrid = isDrawer
     ? "grid grid-cols-2 gap-2 px-0.5 pt-2"
-    : "flex flex-col gap-1.5 px-0.5 pt-1 sm:gap-2 sm:px-1 sm:pt-2 lg:flex-row lg:flex-wrap";
+    : "flex flex-wrap gap-2 px-0.5 pt-2";
   const chipIdle = "border-[#e8e4ef] bg-white text-[#3f3558] hover:border-[#FF3E6C]/30 hover:bg-[#FFF3F8]";
   const chipActive = "border-[#FF3E6C] bg-[#FF3E6C]/14 text-[#111111] ring-1 ring-[#FF3E6C]/22 shadow-sm";
 
@@ -154,7 +161,7 @@ export function ShopFilters({
       className={
         isDrawer
           ? `${isPending ? "opacity-80" : ""} pb-6 transition-opacity duration-200`
-          : `sticky top-14 max-h-[calc(100svh-4.5rem)] overflow-y-auto pr-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:top-20 lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:pr-1 [&::-webkit-scrollbar]:hidden ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
+          : `lg:sticky lg:top-24 lg:self-start ${isPending ? "opacity-80" : ""} transition-opacity duration-200`
       }
     >
       <div className={`space-y-2 ${isDrawer ? "space-y-4" : rail ? "lg:space-y-4" : "sm:space-y-3 lg:space-y-4"}`}>
@@ -178,23 +185,25 @@ export function ShopFilters({
           </p>
         ) : null}
 
-        <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
-          <button
-            type="button"
-            onClick={() => setColorOpen(!colorOpen)}
-            className={`flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 ${isDrawer ? "text-base" : "text-xs sm:text-sm"}`}
-          >
-            <span>
-              {!isDrawer ? (
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7c6aa0] sm:text-[10px] sm:tracking-[0.2em]">
-                  Refine
-                </span>
-              ) : null}
-              <span className={`block leading-tight ${isDrawer ? "text-base" : "mt-0.5"}`}>Color</span>
-            </span>
-            <SectionChevron open={colorOpen} />
-          </button>
-          {colorOpen ? (
+        <div className="border-b border-black/10 pb-3 lg:pb-4">
+          {isDrawer ? (
+            <button
+              type="button"
+              onClick={() => setColorOpen(!colorOpen)}
+              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-base font-semibold text-[#3f3558]"
+            >
+              <span className="block leading-tight">Color</span>
+              <SectionChevron open={colorOpen} />
+            </button>
+          ) : (
+            <p className="px-0.5 py-2 text-sm font-semibold text-[#3f3558] lg:px-1 lg:text-base">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7c6aa0]">
+                Refine
+              </span>
+              <span className="mt-0.5 block leading-tight">Color</span>
+            </p>
+          )}
+          {showColor ? (
             <div className={optionGrid}>
               {colors.length === 0 ? (
                 <p className="text-xs text-[#3f3558]/55">
@@ -231,21 +240,30 @@ export function ShopFilters({
         </div>
 
         {occasions.length > 0 ? (
-          <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
-            <button
-              type="button"
-              onClick={() => setOccasionOpen(!occasionOpen)}
-              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
-            >
-              <span>
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#7c6aa0] sm:text-[10px] sm:tracking-[0.2em]">
+          <div className="border-b border-black/10 pb-3 lg:pb-4">
+            {isDrawer ? (
+              <button
+                type="button"
+                onClick={() => setOccasionOpen(!occasionOpen)}
+                className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-base font-semibold text-[#3f3558]"
+              >
+                <span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7c6aa0]">
+                    Shop by
+                  </span>
+                  <span className="mt-0.5 block leading-tight">Occasion</span>
+                </span>
+                <SectionChevron open={occasionOpen} />
+              </button>
+            ) : (
+              <p className="px-0.5 py-2 text-sm font-semibold text-[#3f3558] lg:px-1 lg:text-base">
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7c6aa0]">
                   Shop by
                 </span>
                 <span className="mt-0.5 block leading-tight">Occasion</span>
-              </span>
-              <SectionChevron open={occasionOpen} />
-            </button>
-            {occasionOpen ? (
+              </p>
+            )}
+            {showOccasion ? (
               <div className={optionGrid}>
                 {occasions.map((o) => {
                   const active = current.occasion === o.slug;
@@ -268,16 +286,20 @@ export function ShopFilters({
         ) : null}
 
         {types.length > 0 ? (
-          <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
-            <button
-              type="button"
-              onClick={() => setTypeOpen(!typeOpen)}
-              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
-            >
-              <span className="leading-tight">Type</span>
-              <SectionChevron open={typeOpen} />
-            </button>
-            {typeOpen ? (
+          <div className="border-b border-black/10 pb-3 lg:pb-4">
+            {isDrawer ? (
+              <button
+                type="button"
+                onClick={() => setTypeOpen(!typeOpen)}
+                className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-base font-semibold text-[#3f3558]"
+              >
+                <span className="leading-tight">Type</span>
+                <SectionChevron open={typeOpen} />
+              </button>
+            ) : (
+              <p className="px-0.5 py-2 text-sm font-semibold text-[#3f3558] lg:px-1 lg:text-base">Type</p>
+            )}
+            {showType ? (
               <div className={optionGrid}>
                 {types.map((t) => {
                   const active = current.type === t.slug;
@@ -300,16 +322,20 @@ export function ShopFilters({
         ) : null}
 
         {nailDesigns.length > 0 ? (
-          <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
-            <button
-              type="button"
-              onClick={() => setDesignOpen(!designOpen)}
-              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-xs font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 lg:text-sm"
-            >
-              Nail design
-              <SectionChevron open={designOpen} />
-            </button>
-            {designOpen ? (
+          <div className="border-b border-black/10 pb-3 lg:pb-4">
+            {isDrawer ? (
+              <button
+                type="button"
+                onClick={() => setDesignOpen(!designOpen)}
+                className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-base font-semibold text-[#3f3558]"
+              >
+                Nail design
+                <SectionChevron open={designOpen} />
+              </button>
+            ) : (
+              <p className="px-0.5 py-2 text-sm font-semibold text-[#3f3558] lg:px-1 lg:text-base">Nail design</p>
+            )}
+            {showDesign ? (
               <div className={optionGrid}>
                 {nailDesigns.map((d) => {
                   const active = current.design === d;
@@ -330,16 +356,20 @@ export function ShopFilters({
           </div>
         ) : null}
 
-        <div className="border-b border-black/10 pb-2 sm:pb-3 lg:pb-4">
-          <button
-            type="button"
-            onClick={() => setPriceOpen(!priceOpen)}
-            className={`flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left font-semibold text-[#3f3558] sm:px-1 sm:py-2.5 lg:py-3 ${isDrawer ? "text-base" : "text-xs sm:text-sm"}`}
-          >
-            Price
-            <SectionChevron open={priceOpen} />
-          </button>
-          {priceOpen ? (
+        <div className="border-b border-black/10 pb-3 lg:pb-4">
+          {isDrawer ? (
+            <button
+              type="button"
+              onClick={() => setPriceOpen(!priceOpen)}
+              className="flex w-full items-center justify-between gap-1 px-0.5 py-2 text-left text-base font-semibold text-[#3f3558]"
+            >
+              Price
+              <SectionChevron open={priceOpen} />
+            </button>
+          ) : (
+            <p className="px-0.5 py-2 text-sm font-semibold text-[#3f3558] lg:px-1 lg:text-base">Price</p>
+          )}
+          {showPrice ? (
             <div className="px-0.5 pt-2 sm:px-1">
               <ShopPriceRangeFilter
                 variant={isDrawer ? "drawer" : "default"}

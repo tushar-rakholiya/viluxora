@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import Image from "next/image";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
@@ -25,6 +26,11 @@ export function HomeSocialTilesAdminClient({ initial }: { initial: AdminHomeSoci
   }, [initial]);
 
   const [tiles, setTiles] = useState<AdminHomeSocialTile[]>(merged);
+  const adminQ = useAdminSearchQuery();
+  const visibleTiles = useMemo(
+    () => filterByAdminSearch(tiles, adminQ, (t) => [t.alt, String(t.slot)]),
+    [tiles, adminQ],
+  );
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -94,7 +100,7 @@ export function HomeSocialTilesAdminClient({ initial }: { initial: AdminHomeSoci
         </div>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {tiles.map((t) => (
+          {visibleTiles.map((t) => (
             <div key={t.slot} className="space-y-3">
               <div className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
                 Tile {t.slot}

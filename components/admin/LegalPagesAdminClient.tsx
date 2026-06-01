@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { LegalPageSlug } from "@/lib/site-legal-pages";
 
@@ -148,6 +149,12 @@ function EditorBlock({ row }: { row: LegalPageAdminRow }) {
 }
 
 export function LegalPagesAdminClient({ initial }: { initial: LegalPageAdminRow[] }) {
+  const adminQ = useAdminSearchQuery();
+  const visible = useMemo(
+    () => filterByAdminSearch(initial, adminQ, (r) => [r.title, r.slug]),
+    [initial, adminQ],
+  );
+
   return (
     <div className="mt-8 space-y-10">
       <p className="max-w-2xl text-sm leading-relaxed text-white/70">
@@ -155,7 +162,7 @@ export function LegalPagesAdminClient({ initial }: { initial: LegalPageAdminRow[
         step). Use plain paragraphs and line breaks.
       </p>
       <div className="space-y-10">
-        {initial.map((row) => (
+        {visible.map((row) => (
           <EditorBlock key={row.slug} row={row} />
         ))}
       </div>

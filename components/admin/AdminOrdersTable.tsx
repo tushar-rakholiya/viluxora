@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { formatInr } from "@/lib/format";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
@@ -46,6 +47,17 @@ type Props = {
 };
 
 export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Props) {
+  const adminQ = useAdminSearchQuery();
+  const visibleOrders = useMemo(
+    () =>
+      filterByAdminSearch(orders, adminQ, (o) => [
+        o._id,
+        o.email,
+        o.shippingAddress?.fullName,
+        ...(o.items?.map((i) => i.name) ?? []),
+      ]),
+    [orders, adminQ],
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [shipDraft, setShipDraft] = useState<{ id: string; awb: string } | null>(null);
@@ -218,7 +230,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
               </td>
             </tr>
           ) : (
-            orders.map((o) => {
+            visibleOrders.map((o) => {
               const expanded = expandedId === o._id;
               const shipping = shipDraft?.id === o._id;
               const awb = awbFromTrackingUrl(o.trackingUrl);

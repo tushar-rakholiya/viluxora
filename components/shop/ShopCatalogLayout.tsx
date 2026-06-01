@@ -57,7 +57,7 @@ export function ShopCatalogLayout({
   return (
     <ShopFilterMobileProvider value={{ toolbar: mobileToolbar, closeDrawer }}>
       <div className="mt-4 lg:mt-6 lg:flex lg:flex-row lg:items-start lg:gap-10">
-        <aside className="hidden shrink-0 lg:block lg:w-72">{filters}</aside>
+        <aside className="hidden shrink-0 lg:block lg:w-80 xl:w-[22rem]">{filters}</aside>
 
         <div className="min-w-0 w-full flex-1">{children}</div>
       </div>

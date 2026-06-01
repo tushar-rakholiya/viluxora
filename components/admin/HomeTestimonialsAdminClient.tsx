@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import Image from "next/image";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
@@ -15,6 +16,11 @@ export type AdminHomeTestimonialRow = {
 
 export function HomeTestimonialsAdminClient({ initial }: { initial: AdminHomeTestimonialRow[] }) {
   const [rows, setRows] = useState(initial);
+  const adminQ = useAdminSearchQuery();
+  const visibleRows = useMemo(
+    () => filterByAdminSearch(rows, adminQ, (r) => [r.author, r.quote]),
+    [rows, adminQ],
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [quote, setQuote] = useState("");
   const [author, setAuthor] = useState("");
@@ -195,7 +201,7 @@ export function HomeTestimonialsAdminClient({ initial }: { initial: AdminHomeTes
       <GlassPanel className="border-white/15 p-6">
         <h2 className="text-lg font-semibold text-white">Current ({rows.length})</h2>
         <ul className="mt-4 space-y-6">
-          {rows.map((row) => (
+          {visibleRows.map((row) => (
             <li
               key={row._id}
               className="flex flex-col gap-4 border-b border-white/10 pb-6 last:border-0 sm:flex-row sm:items-start"

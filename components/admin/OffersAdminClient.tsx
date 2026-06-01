@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
 export type AdminOfferRow = {
@@ -123,15 +124,15 @@ export function OffersAdminClient({ initial }: { initial: AdminOfferRow[] }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const sortedRows = useMemo(
-    () =>
-      [...rows].sort((a, b) => {
-        if (a.placement !== b.placement) return a.placement.localeCompare(b.placement);
-        if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-        return a.id.localeCompare(b.id);
-      }),
-    [rows]
-  );
+  const adminQ = useAdminSearchQuery();
+  const sortedRows = useMemo(() => {
+    const filtered = filterByAdminSearch(rows, adminQ, (r) => [r.text, r.href]);
+    return [...filtered].sort((a, b) => {
+      if (a.placement !== b.placement) return a.placement.localeCompare(b.placement);
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return a.id.localeCompare(b.id);
+    });
+  }, [rows, adminQ]);
 
   const top = sortedRows.filter((r) => r.placement === "TOP");
   const secondary = sortedRows.filter((r) => r.placement === "SECONDARY");

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminCreditTag } from "@/components/admin/AdminCreditTag";
+import { AdminSearchBar } from "@/components/admin/AdminSearchBar";
+import { AdminSearchProvider } from "@/components/admin/admin-search-context";
 
 export type AdminNavItem = { href: string; label: string };
 
@@ -82,7 +84,10 @@ export function AdminShell({
             </div>
           </header>
 
-          <div className="flex-1 bg-black p-4 text-white sm:p-8">{children}</div>
+          <AdminSearchProvider>
+            <AdminSearchBar />
+            <div className="flex-1 bg-black p-4 text-white sm:p-8">{children}</div>
+          </AdminSearchProvider>
         </div>
       </div>
     </div>

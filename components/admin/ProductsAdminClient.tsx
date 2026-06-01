@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { formatInr } from "@/lib/format";
 
 export type AdminProductRow = {
@@ -17,7 +18,11 @@ export function ProductsAdminClient({ initial }: { initial: AdminProductRow[] })
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const sorted = useMemo(() => rows, [rows]);
+  const adminQ = useAdminSearchQuery();
+  const sorted = useMemo(
+    () => filterByAdminSearch(rows, adminQ, (p) => [p.name, p.slug, p.category]),
+    [rows, adminQ],
+  );
 
   async function remove(id: string) {
     if (!confirm("Delete this product?")) return;
@@ -56,7 +61,9 @@ export function ProductsAdminClient({ initial }: { initial: AdminProductRow[] })
           {sorted.length === 0 ? (
             <tr>
               <td colSpan={4} className="px-4 py-8 text-center text-white/50">
-                No products yet. Add your first product.
+                {adminQ.trim()
+                  ? `No products match “${adminQ.trim()}”.`
+                  : "No products yet. Add your first product."}
               </td>
             </tr>
           ) : (

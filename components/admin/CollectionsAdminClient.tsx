@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 
 export type AdminCollectionRow = {
@@ -19,6 +20,11 @@ export type AdminCollectionRow = {
 
 export function CollectionsAdminClient({ initial }: { initial: AdminCollectionRow[] }) {
   const [rows, setRows] = useState(initial);
+  const adminQ = useAdminSearchQuery();
+  const visibleRows = useMemo(
+    () => filterByAdminSearch(rows, adminQ, (r) => [r.title, r.slug, r.shopCategory]),
+    [rows, adminQ],
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [imageMain, setImageMain] = useState("");
@@ -283,7 +289,7 @@ export function CollectionsAdminClient({ initial }: { initial: AdminCollectionRo
       </GlassPanel>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {rows
+        {visibleRows
           .slice()
           .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title))
           .map((c) => {

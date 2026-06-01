@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
+import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/admin-search-context";
 import { formatInr } from "@/lib/format";
 
 export type BestSellerRow = {
@@ -14,7 +15,7 @@ export type BestSellerRow = {
 
 export function BestSellersAdminClient({ initial }: { initial: BestSellerRow[] }) {
   const [rows, setRows] = useState<BestSellerRow[]>(initial);
-  const [filter, setFilter] = useState("");
+  const adminQ = useAdminSearchQuery();
   const [selected, setSelected] = useState<Set<string>>(() => {
     const s = new Set<string>();
     for (const r of initial) {
@@ -28,13 +29,10 @@ export function BestSellersAdminClient({ initial }: { initial: BestSellerRow[] }
 
   const selectedCount = selected.size;
 
-  const filteredRows = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
-      (r) => r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q)
-    );
-  }, [rows, filter]);
+  const filteredRows = useMemo(
+    () => filterByAdminSearch(rows, adminQ, (r) => [r.name, r.slug]),
+    [rows, adminQ],
+  );
 
   const toggle = useCallback((id: string) => {
     setSelected((prev) => {
@@ -128,22 +126,6 @@ export function BestSellersAdminClient({ initial }: { initial: BestSellerRow[] }
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
       {message ? <p className="text-sm text-emerald-300/95">{message}</p> : null}
 
-      {rows.length > 0 ? (
-        <div className="max-w-md">
-          <label className="block text-xs font-medium uppercase tracking-wide text-white/50" htmlFor="best-seller-filter">
-            Search products
-          </label>
-          <input
-            id="best-seller-filter"
-            type="search"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter by name or slug…"
-            className="mt-1.5 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-pink-400/50 focus:outline-none focus:ring-1 focus:ring-pink-400/30"
-          />
-        </div>
-      ) : null}
-
       <div className="overflow-x-auto rounded-xl border border-white/10">
         <table className="w-full min-w-[640px] text-left text-sm text-white">
           <thead className="border-b border-white/15 bg-white/[0.07] text-xs uppercase tracking-wide text-white/75">
@@ -168,7 +150,7 @@ export function BestSellersAdminClient({ initial }: { initial: BestSellerRow[] }
             ) : filteredRows.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-4 py-10 text-center text-white/50">
-                  No products match “{filter.trim()}”. Clear the search box to see all.
+                  No products match “{adminQ.trim()}”. Clear the top search bar to see all.
                 </td>
               </tr>
             ) : (
