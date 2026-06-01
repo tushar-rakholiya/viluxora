@@ -105,6 +105,12 @@ export function ProductCard({
   const { requireLogin } = useRequireLogin();
   const reduce = useReducedMotion();
   const imgs = product.images ?? [];
+  /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
+  const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
+  const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
+  const primaryUnopt = isProductImageUnoptimized(primary);
+  const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
+
   const [wishPulse, setWishPulse] = useState(false);
   const [wishSaved, setWishSaved] = useState(false);
   const [wishLoading, setWishLoading] = useState(false);
@@ -188,12 +194,6 @@ export function ProductCard({
       if (altTimerRef.current) clearTimeout(altTimerRef.current);
     };
   }, [actionsRevealed, secondary, touchUi, reduce, variant]);
-
-  /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
-  const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
-  const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
-  const primaryUnopt = isProductImageUnoptimized(primary);
-  const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
   const showAltImage =
     Boolean(secondary) &&
