@@ -91,10 +91,8 @@ export function ProductCard({
   const [eyePulse, setEyePulse] = useState(false);
   const revealCtx = useProductCardReveal();
   const [localRevealed, setLocalRevealed] = useState(false);
-  const [mobileAltImage, setMobileAltImage] = useState(false);
   const [touchUi, setTouchUi] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-  const touchRef = useRef({ x: 0, y: 0, moved: false });
 
   const actionsRevealed = revealCtx ? revealCtx.activeId === product._id : localRevealed;
 
@@ -124,12 +122,11 @@ export function ProductCard({
     const onPointerDown = (e: PointerEvent) => {
       if (!cardRef.current?.contains(e.target as Node)) {
         setRevealed(false);
-        if (touchUi) setMobileAltImage(false);
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [actionsRevealed, variant, setRevealed, touchUi]);
+  }, [actionsRevealed, variant, setRevealed]);
 
   /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
   const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
@@ -137,46 +134,17 @@ export function ProductCard({
   const primaryUnopt = isProductImageUnoptimized(primary);
   const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
-  const showSecondImage = Boolean(secondary) && (touchUi ? mobileAltImage : false);
-
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (variant === "list" || !touchUi) return;
-      const t = e.touches[0];
-      if (!t) return;
-      touchRef.current = { x: t.clientX, y: t.clientY, moved: false };
-    },
-    [variant, touchUi],
-  );
-
-  const handleTouchMove = useCallback(
-    (e: React.TouchEvent) => {
-      if (variant === "list" || !touchUi) return;
-      const t = e.touches[0];
-      if (!t) return;
-      const dx = Math.abs(t.clientX - touchRef.current.x);
-      const dy = Math.abs(t.clientY - touchRef.current.y);
-      if (dx > 14 || dy > 14) touchRef.current.moved = true;
-    },
-    [variant, touchUi],
-  );
-
-  const handleTouchEnd = useCallback(() => {
-    if (variant === "list" || !touchUi) return;
-    if (!touchRef.current.moved && secondary) {
-      setMobileAltImage(true);
-      setRevealed(true);
-    } else if (touchRef.current.moved) {
-      setMobileAltImage(false);
-    }
-  }, [variant, touchUi, secondary, setRevealed]);
+  /** Desktop hover only — no second image swap or overlays on touch / mobile. */
+  const desktopHover = !touchUi;
 
   const overlayActionClass =
     reduce || variant === "list"
       ? actionVisible
       : actionsRevealed
         ? actionVisible
-        : `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`;
+        : desktopHover
+          ? `${actionHidden} lg:group-hover/card:pointer-events-auto lg:group-hover/card:opacity-100 lg:group-hover/card:translate-y-0 lg:group-hover/card:scale-100`
+          : actionHidden;
 
   async function toggleWishlist(e: React.MouseEvent) {
     e.preventDefault();
@@ -220,12 +188,12 @@ export function ProductCard({
   }
 
   const showBadge = product.badge?.trim();
-  const showOverlayActions = variant !== "list";
+  const showOverlayActions = variant !== "list" && desktopHover;
 
   const mediaWishlistClasses =
     "relative w-full shrink-0 overflow-hidden rounded-2xl bg-transparent shadow-none ring-0 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:shadow-[0_18px_44px_rgba(255,79,160,0.14)] aspect-square w-full group-hover/card:scale-[1.02]";
 
-  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:shadow-[0_22px_52px_rgba(0,0,0,0.1)] group-hover/card:ring-[#FFD6E8]/90 ${
+  const mediaDefaultClasses = `relative w-full shrink-0 overflow-hidden rounded-[20px] bg-[#FFF3F8] shadow-[0_10px_30px_rgba(0,0,0,0.05)] ring-1 ring-[#F0F0F0] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] max-lg:shadow-[0_8px_24px_rgba(0,0,0,0.04)] lg:group-hover/card:shadow-[0_22px_52px_rgba(0,0,0,0.1)] lg:group-hover/card:ring-[#FFD6E8]/90 ${
     variant === "list"
       ? "mx-auto aspect-square max-w-[min(280px,100%)] sm:mx-0 sm:max-w-none sm:w-64 lg:w-[280px]"
       : "aspect-square w-full rounded-[20px]"
@@ -241,11 +209,7 @@ export function ProductCard({
               alt={product.name}
               fill
               className={`object-cover transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                secondary
-                  ? showSecondImage
-                    ? "opacity-0"
-                    : "group-hover/img:opacity-0"
-                  : "group-hover/card:scale-[1.05]"
+                secondary ? "lg:group-hover/img:opacity-0" : "lg:group-hover/card:scale-[1.05]"
               }`}
               sizes={
                 variant === "list"
@@ -262,7 +226,7 @@ export function ProductCard({
               alt=""
               fill
               className={`absolute inset-0 object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                showSecondImage ? "opacity-100" : "opacity-0 group-hover/img:opacity-100"
+                "opacity-0 lg:group-hover/img:opacity-100"
               }`}
               sizes={
                 variant === "list"
@@ -408,7 +372,9 @@ export function ProductCard({
   );
 
   const hoverClass =
-    variant !== "list" && !reduce && !disableHoverMotion ? "vx-product-card-hover" : "";
+    variant !== "list" && !reduce && !disableHoverMotion && desktopHover
+      ? "vx-product-card-hover"
+      : "";
 
   return (
     <div className={`${variant === "list" ? "w-full" : ""} ${hoverClass}`.trim() || undefined}>
@@ -419,16 +385,9 @@ export function ProductCard({
             ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
             : "group/card flex flex-col"
         }
-        onPointerEnter={() => variant !== "list" && !touchUi && setRevealed(true)}
+        onPointerEnter={() => variant !== "list" && desktopHover && setRevealed(true)}
         onPointerLeave={(e) => {
           if (variant !== "list" && e.pointerType === "mouse") setRevealed(false);
-        }}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={() => {
-          touchRef.current.moved = true;
-          setMobileAltImage(false);
         }}
       >
         {variant === "list" ? (

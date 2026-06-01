@@ -43,26 +43,27 @@ export function CustomizeNailsSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: LUX_EASE_OUT }}
         >
-          <div className="relative aspect-[5/4] w-full min-h-[240px] bg-[#f5f2ec]">
-            <AnimatePresence mode="wait" initial={false}>
+          {/* Both nail promo images on top — cropped to the product (right side of artwork) */}
+          <div className="grid grid-cols-2 gap-2 bg-[#f5f2ec] p-2.5">
+            {slides.map((slide, i) => (
               <motion.div
-                key={active.src}
-                initial={reduce ? { opacity: 1 } : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduce ? { opacity: 1 } : { opacity: 0 }}
-                transition={{ duration: 0.55, ease: LUX_EASE_OUT }}
-                className="absolute inset-0"
+                key={slide.src}
+                className="relative aspect-[4/5] min-h-[168px] overflow-hidden rounded-xl bg-[#ebe6dc] ring-1 ring-black/[0.06]"
+                initial={reduce ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: i * 0.12, ease: LUX_EASE_OUT }}
               >
                 <Image
-                  src={active.src}
-                  alt={active.alt}
+                  src={slide.src}
+                  alt={slide.alt}
                   fill
-                  className="object-cover object-[65%_center]"
-                  sizes="100vw"
-                  priority
+                  className="object-cover object-[88%_center]"
+                  sizes="50vw"
+                  priority={i === 0}
                 />
               </motion.div>
-            </AnimatePresence>
+            ))}
           </div>
 
           <div className="px-4 py-5 text-center">
