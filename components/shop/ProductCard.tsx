@@ -73,6 +73,11 @@ const actionHiddenTouch =
 const actionVisible =
   "pointer-events-auto opacity-100 translate-y-0 scale-100 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
 
+/** Mobile: keep primary visible briefly, then crossfade to image 2 (ms). */
+const MOBILE_PRIMARY_HOLD_MS = 520;
+const MOBILE_ALT_FADE_MS = 780;
+const MOBILE_SCROLL_CANCEL_PX = 18;
+
 function overlayActionClass(
   revealed: boolean,
   touch: boolean,
@@ -109,6 +114,9 @@ export function ProductCard({
   const [touchUi, setTouchUi] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef({ x: 0, y: 0, moved: false });
+  const altTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blockLinkNavRef = useRef(false);
+  const [altImageVisible, setAltImageVisible] = useState(false);
 
   const actionsRevealed = revealCtx ? revealCtx.activeId === product._id : localRevealed;
 
@@ -144,13 +152,66 @@ export function ProductCard({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [actionsRevealed, variant, setRevealed]);
 
+  useEffect(() => {
+    if (altTimerRef.current) {
+      clearTimeout(altTimerRef.current);
+      altTimerRef.current = null;
+    }
+
+    if (!secondary || variant === "list") {
+      setAltImageVisible(false);
+      return;
+    }
+
+    if (reduce) {
+      setAltImageVisible(actionsRevealed);
+      return;
+    }
+
+    if (!touchUi) {
+      setAltImageVisible(actionsRevealed);
+      return;
+    }
+
+    if (actionsRevealed) {
+      setAltImageVisible(false);
+      altTimerRef.current = setTimeout(() => {
+        setAltImageVisible(true);
+      }, MOBILE_PRIMARY_HOLD_MS);
+      return () => {
+        if (altTimerRef.current) clearTimeout(altTimerRef.current);
+      };
+    }
+
+    altTimerRef.current = setTimeout(() => setAltImageVisible(false), 120);
+    return () => {
+      if (altTimerRef.current) clearTimeout(altTimerRef.current);
+    };
+  }, [actionsRevealed, secondary, touchUi, reduce, variant]);
+
   /** Cards: image 1 = main; image 2 = hover swap only (full gallery on product page zoom). */
   const primary = imgs[0]?.trim() || "/logo-viluxora.svg";
   const secondary = imgs.length > 1 ? imgs[1]!.trim() : undefined;
   const primaryUnopt = isProductImageUnoptimized(primary);
   const secondaryUnopt = secondary ? isProductImageUnoptimized(secondary) : false;
 
-  const showAltImage = Boolean(secondary) && actionsRevealed;
+  const showAltImage =
+    Boolean(secondary) &&
+    (touchUi && !reduce ? altImageVisible : actionsRevealed);
+
+  const imageFadeClass =
+    "ease-[cubic-bezier(0.22,1,0.36,1)] max-lg:transition-opacity max-lg:duration-[780ms] lg:transition-[opacity,transform] lg:duration-500";
+
+  const preventMobileLinkNav = useCallback(
+    (e: React.MouseEvent) => {
+      if (touchUi && blockLinkNavRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    [touchUi],
+  );
+
   const overlayCls = overlayActionClass(
     actionsRevealed,
     touchUi,
@@ -164,9 +225,8 @@ export function ProductCard({
       const t = e.touches[0];
       if (!t) return;
       touchRef.current = { x: t.clientX, y: t.clientY, moved: false };
-      setRevealed(true);
     },
-    [variant, touchUi, setRevealed],
+    [variant, touchUi],
   );
 
   const handleTouchMove = useCallback(
@@ -176,17 +236,24 @@ export function ProductCard({
       if (!t) return;
       const dx = Math.abs(t.clientX - touchRef.current.x);
       const dy = Math.abs(t.clientY - touchRef.current.y);
-      if (dx > 10 || dy > 10) {
+      if (dx > MOBILE_SCROLL_CANCEL_PX || dy > MOBILE_SCROLL_CANCEL_PX) {
         touchRef.current.moved = true;
-        setRevealed(false);
       }
     },
-    [variant, touchUi, setRevealed],
+    [variant, touchUi],
   );
 
   const handleTouchEnd = useCallback(() => {
     if (variant === "list" || !touchUi) return;
-    if (touchRef.current.moved) setRevealed(false);
+    if (touchRef.current.moved) {
+      setRevealed(false);
+      return;
+    }
+    setRevealed(true);
+    blockLinkNavRef.current = true;
+    window.setTimeout(() => {
+      blockLinkNavRef.current = false;
+    }, MOBILE_PRIMARY_HOLD_MS + MOBILE_ALT_FADE_MS + 200);
   }, [variant, touchUi, setRevealed]);
 
   async function toggleWishlist(e: React.MouseEvent) {
@@ -244,18 +311,22 @@ export function ProductCard({
 
   const media = (
     <div className={variant === "wishlist" ? mediaWishlistClasses : mediaDefaultClasses}>
-      <Link href={productHref} className="group/img absolute inset-0 z-0 block">
+      <Link
+        href={productHref}
+        className="group/img absolute inset-0 z-0 block"
+        onClick={preventMobileLinkNav}
+      >
         <div className="relative h-full w-full">
           <div className="absolute inset-0">
             <Image
               src={primary}
               alt={product.name}
               fill
-              className={`object-cover transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`object-cover ${imageFadeClass} ${
                 secondary
                   ? showAltImage
                     ? "opacity-0"
-                    : "opacity-100 max-lg:group-data-[revealed=true]/card:opacity-0 lg:group-hover/img:opacity-0"
+                    : "opacity-100 lg:group-hover/img:opacity-0"
                   : "lg:group-hover/card:scale-[1.05]"
               }`}
               sizes={
@@ -272,10 +343,8 @@ export function ProductCard({
               src={secondary}
               alt=""
               fill
-              className={`absolute inset-0 z-[1] object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                showAltImage
-                  ? "opacity-100"
-                  : "opacity-0 max-lg:group-data-[revealed=true]/card:opacity-100 lg:group-hover/img:opacity-100"
+              className={`absolute inset-0 z-[1] object-cover ${imageFadeClass} ${
+                showAltImage ? "opacity-100" : "opacity-0 lg:group-hover/img:opacity-100"
               }`}
               sizes={
                 variant === "list"
@@ -359,7 +428,11 @@ export function ProductCard({
           : "flex flex-col items-center px-1 pt-4 text-center"
       }
     >
-      <Link href={productHref} className={variant === "list" ? "block" : "block w-full"}>
+      <Link
+        href={productHref}
+        className={variant === "list" ? "block" : "block w-full"}
+        onClick={preventMobileLinkNav}
+      >
         <h3
           className={`font-[family-name:var(--font-display)] font-medium leading-snug tracking-tight text-[#111111] line-clamp-2 transition group-hover/card:text-[#FF3E6C] ${
             variant === "list" ? "text-lg sm:text-xl" : "text-base sm:text-lg"
@@ -434,6 +507,7 @@ export function ProductCard({
             : "group/card flex flex-col"
         }
         data-revealed={actionsRevealed ? "true" : "false"}
+        data-alt-visible={showAltImage ? "true" : "false"}
         onPointerEnter={() => variant !== "list" && !touchUi && setRevealed(true)}
         onPointerLeave={(e) => {
           if (variant !== "list" && e.pointerType === "mouse") setRevealed(false);
@@ -443,6 +517,7 @@ export function ProductCard({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => {
           touchRef.current.moved = true;
+          setRevealed(false);
         }}
       >
         {variant === "list" ? (
