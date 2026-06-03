@@ -17,7 +17,7 @@ const nav: AdminNavItem[] = [
   { href: "/admin/legal-pages", label: "Legal pages" },
   { href: "/admin/beauty-say", label: "Beauty testimonials" },
   { href: "/admin/social-proof", label: "Home social tiles" },
-  { href: "/admin/customize-nails", label: "Customize nails (home)" },
+  { href: "/admin/custom-design-requests", label: "Custom design requests" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/contact-messages", label: "Contact messages" },
 ];
