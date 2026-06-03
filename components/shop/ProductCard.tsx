@@ -115,7 +115,8 @@ export function ProductCard({
   const [localRevealed, setLocalRevealed] = useState(false);
   const [touchUi, setTouchUi] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [scrollInView, setScrollInView] = useState(false);
+  const altTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [altImageVisible, setAltImageVisible] = useState(false);
 
   const actionsRevealed = revealCtx ? revealCtx.activeId === product._id : localRevealed;
 
@@ -151,26 +152,40 @@ export function ProductCard({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [actionsRevealed, variant, setRevealed, touchUi]);
 
-  /** Mobile: swap to image 2 while the card is on screen (scroll), not on tap. */
+  /** Mobile: quick crossfade to image 2 when finger is on card (scroll-hover). */
   useEffect(() => {
-    if (!touchUi || !secondary || variant === "list" || reduce) {
-      setScrollInView(false);
+    if (altTimerRef.current) {
+      clearTimeout(altTimerRef.current);
+      altTimerRef.current = null;
+    }
+
+    if (!secondary || variant === "list") {
+      setAltImageVisible(false);
       return;
     }
-    const el = cardRef.current;
-    if (!el) return;
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setScrollInView(entry.isIntersecting && entry.intersectionRatio >= 0.2);
-      },
-      { threshold: [0, 0.2, 0.4, 0.6], rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [touchUi, secondary, variant, reduce]);
+    if (reduce) {
+      setAltImageVisible(actionsRevealed);
+      return;
+    }
 
-  const showAltImage = Boolean(secondary) && (touchUi ? scrollInView : actionsRevealed);
+    if (!touchUi) {
+      setAltImageVisible(actionsRevealed);
+      return;
+    }
+
+    if (actionsRevealed) {
+      altTimerRef.current = setTimeout(() => setAltImageVisible(true), 80);
+      return () => {
+        if (altTimerRef.current) clearTimeout(altTimerRef.current);
+      };
+    }
+
+    setAltImageVisible(false);
+  }, [actionsRevealed, secondary, touchUi, reduce, variant]);
+
+  const showAltImage =
+    Boolean(secondary) && (touchUi && !reduce ? altImageVisible : actionsRevealed);
 
   const imageFadeClass =
     "ease-[cubic-bezier(0.22,1,0.36,1)] max-lg:transition-opacity max-lg:duration-300 lg:transition-[opacity,transform] lg:duration-500";
@@ -286,7 +301,7 @@ export function ProductCard({
       ) : null}
       {showOverlayActions ? (
         <>
-          <div className="absolute right-2 top-2 z-20 hidden flex-col gap-1.5 lg:flex sm:right-3 sm:top-3 sm:gap-2">
+          <div className="absolute right-2 top-2 z-20 flex flex-col gap-1.5 sm:right-3 sm:top-3 sm:gap-2">
             <motion.button
               type="button"
               onClick={toggleWishlist}
@@ -330,7 +345,7 @@ export function ProductCard({
           </div>
           <Link
             href={productHref}
-            className={`absolute inset-x-2 bottom-2 z-30 hidden sm:inset-x-0 sm:bottom-0 lg:block ${overlayCls} motion-safe:delay-100`}
+            className={`absolute inset-x-2 bottom-2 z-30 sm:inset-x-0 sm:bottom-0 ${overlayCls} motion-safe:delay-100`}
             onClick={(e) => e.stopPropagation()}
           >
             <span className="vx-product-action-blink pointer-events-auto mx-auto block w-full max-w-[18rem] rounded-[12px] border border-[#F0F0F0] bg-white px-3 py-2.5 text-center text-xs font-semibold text-[#111111] shadow-[0_10px_28px_rgba(255,79,160,0.15)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-gradient-to-r hover:from-[#FF3E6C] hover:to-[#FF3E6C] hover:text-white hover:shadow-[0_12px_32px_rgba(255,79,160,0.35)] sm:mb-3 sm:rounded-[14px] sm:px-5 sm:py-2.5 sm:text-sm">
@@ -419,6 +434,7 @@ export function ProductCard({
     <div className={`${variant === "list" ? "w-full" : ""} ${hoverClass}`.trim() || undefined}>
       <div
         ref={cardRef}
+        data-product-card={variant === "list" ? undefined : product._id}
         className={
           variant === "list"
             ? "group/card flex flex-col gap-5 p-0 sm:flex-row sm:items-center sm:gap-8"
