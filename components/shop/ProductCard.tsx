@@ -69,9 +69,9 @@ const actionHidden =
   "pointer-events-none opacity-0 translate-y-5 scale-[0.94] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:pointer-events-auto motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:scale-100";
 /** Mobile: no translate-y — bottom “Select options” was clipped by overflow-hidden. */
 const actionHiddenTouch =
-  "pointer-events-none opacity-0 scale-[0.96] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
+  "pointer-events-none opacity-0 scale-[0.96] max-lg:transition-all max-lg:duration-200 max-lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
 const actionVisible =
-  "pointer-events-auto opacity-100 translate-y-0 scale-100 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
+  "pointer-events-auto opacity-100 translate-y-0 scale-100 max-lg:transition-all max-lg:duration-200 max-lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 
 function overlayActionClass(
@@ -174,14 +174,15 @@ export function ProductCard({
       return;
     }
 
-    if (actionsRevealed) {
-      altTimerRef.current = setTimeout(() => setAltImageVisible(true), 80);
-      return () => {
-        if (altTimerRef.current) clearTimeout(altTimerRef.current);
-      };
+    if (!actionsRevealed) {
+      setAltImageVisible(false);
+      return;
     }
 
-    setAltImageVisible(false);
+    altTimerRef.current = setTimeout(() => setAltImageVisible(true), 50);
+    return () => {
+      if (altTimerRef.current) clearTimeout(altTimerRef.current);
+    };
   }, [actionsRevealed, secondary, touchUi, reduce, variant]);
 
   const showAltImage =
