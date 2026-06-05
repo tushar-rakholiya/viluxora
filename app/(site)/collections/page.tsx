@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { CollectionCard } from "@/components/collections/CollectionCard";
+import { CollectionsGrid } from "@/components/collections/CollectionsGrid";
 import { collectionImageList } from "@/lib/collection-images";
 import { vxPageShell } from "@/lib/storefront-classes";
 
@@ -50,18 +50,7 @@ export default async function CollectionsPage() {
             No collections yet — add them under Admin → Collections.
           </p>
         ) : (
-          <div className="mt-12 grid gap-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3 lg:gap-12">
-            {items.map((c) => (
-              <CollectionCard
-                key={c._id}
-                title={c.title}
-                image={c.image}
-                hoverImage={c.hoverImage}
-                count={c.count}
-                href={`/collections/${encodeURIComponent(c.slug)}`}
-              />
-            ))}
-          </div>
+          <CollectionsGrid items={items} />
         )}
       </div>
     </div>
