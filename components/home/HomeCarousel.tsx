@@ -34,9 +34,11 @@ function Chevron({ dir }: { dir: "l" | "r" }) {
 const arrowBtnClass =
   "absolute top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#F0F0F0] bg-white/95 text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#FFD6E8] hover:bg-[#FFF3F8] hover:text-[#FF3E6C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3E6C]/30";
 
-/** Auto-rotate hero on mobile + desktop (7s interval, animated crossfade). */
-const AUTO_ADVANCE_MS = 7_000;
-const CROSSFADE_MS = 850;
+/** Auto-rotate hero — mobile advances a bit faster with a snappier crossfade. */
+const AUTO_ADVANCE_MS_DESKTOP = 7_000;
+const AUTO_ADVANCE_MS_MOBILE = 5_200;
+const CROSSFADE_MS_DESKTOP = 850;
+const CROSSFADE_MS_MOBILE = 680;
 const SLIDE2_PRELOAD_MS = 2_500;
 
 export function HomeCarousel({
@@ -56,6 +58,7 @@ export function HomeCarousel({
   const [transitioning, setTransitioning] = useState(false);
   const [ready, setReady] = useState<Record<string, true>>({});
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const transitioningRef = useRef(false);
@@ -66,11 +69,22 @@ export function HomeCarousel({
 
   useEffect(() => {
     const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduceMotion(mqReduce.matches);
+    const mqMobile = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setReduceMotion(mqReduce.matches);
+      setIsMobile(mqMobile.matches);
+    };
     sync();
     mqReduce.addEventListener("change", sync);
-    return () => mqReduce.removeEventListener("change", sync);
+    mqMobile.addEventListener("change", sync);
+    return () => {
+      mqReduce.removeEventListener("change", sync);
+      mqMobile.removeEventListener("change", sync);
+    };
   }, []);
+
+  const autoAdvanceMs = isMobile ? AUTO_ADVANCE_MS_MOBILE : AUTO_ADVANCE_MS_DESKTOP;
+  const crossfadeMs = isMobile ? CROSSFADE_MS_MOBILE : CROSSFADE_MS_DESKTOP;
 
   /** Preload slide 2 before first auto-advance so mobile/desktop crossfade stays smooth. */
   useEffect(() => {
@@ -115,9 +129,9 @@ export function HomeCarousel({
         setPrevI(null);
         setTransitioning(false);
         transitioningRef.current = false;
-      }, reduceMotion ? 120 : CROSSFADE_MS);
+      }, reduceMotion ? 120 : crossfadeMs);
     },
-    [slides.length, reduceMotion],
+    [slides.length, reduceMotion, crossfadeMs],
   );
 
   const goTo = useCallback(
@@ -149,7 +163,7 @@ export function HomeCarousel({
 
     const start = () => {
       if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = setInterval(tick, AUTO_ADVANCE_MS);
+      timerRef.current = setInterval(tick, autoAdvanceMs);
     };
 
     const stop = () => {
@@ -169,7 +183,7 @@ export function HomeCarousel({
       document.removeEventListener("visibilitychange", onVis);
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
     };
-  }, [slides.length, beginTransition]);
+  }, [slides.length, beginTransition, autoAdvanceMs]);
 
   if (slides.length === 0) return null;
 
@@ -198,8 +212,8 @@ export function HomeCarousel({
         className={[
           "absolute inset-0 overflow-hidden",
           layer === "base" ? "z-[1]" : layer === "incoming" ? "z-[2]" : "z-[1]",
-          layer === "incoming" && useHeroFade ? "hero-slide-in" : "",
-          layer === "outgoing" && useHeroFade ? "hero-slide-out" : "",
+          layer === "incoming" && useHeroFade ? (isMobile ? "hero-slide-in hero-slide-in-mobile" : "hero-slide-in") : "",
+          layer === "outgoing" && useHeroFade ? (isMobile ? "hero-slide-out hero-slide-out-mobile" : "hero-slide-out") : "",
           layer === "incoming" && !useHeroFade ? "opacity-100" : "",
           layer === "outgoing" && !useHeroFade ? "opacity-0 transition-opacity duration-300" : "",
         ]
@@ -296,7 +310,7 @@ export function HomeCarousel({
           <>
             <button
               type="button"
-              className={`${arrowBtnClass} left-3 md:left-6`}
+              className={`${arrowBtnClass} left-3 hidden md:flex md:left-6`}
               aria-label="Previous slide"
               onClick={() => go(-1)}
             >
@@ -304,7 +318,7 @@ export function HomeCarousel({
             </button>
             <button
               type="button"
-              className={`${arrowBtnClass} right-3 md:right-6`}
+              className={`${arrowBtnClass} right-3 hidden md:flex md:right-6`}
               aria-label="Next slide"
               onClick={() => go(1)}
             >

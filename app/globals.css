@@ -664,9 +664,19 @@ body {
   animation: hero-slide-out-kf 0.85s cubic-bezier(0.33, 0, 0.2, 1) forwards;
   will-change: opacity, transform;
 }
+.hero-slide-in-mobile {
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-slide-out-mobile {
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-slide-in,
-  .hero-slide-out {
+  .hero-slide-out,
+  .hero-slide-in-mobile,
+  .hero-slide-out-mobile {
     animation: none;
   }
 }
