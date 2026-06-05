@@ -25,7 +25,6 @@ export function ProductQuickView() {
   const [error, setError] = useState<string | null>(null);
   const [imgIdx, setImgIdx] = useState(0);
   const [imgDir, setImgDir] = useState(1);
-  const [hoverNav, setHoverNav] = useState(false);
 
   useEffect(() => {
     if (!slug) {
@@ -172,11 +171,7 @@ export function ProductQuickView() {
             transition={{ duration: dur + 0.04, ease }}
           >
             <div className="grid max-h-[88vh] md:grid-cols-2 md:gap-0">
-              <div
-                className="group/qv relative aspect-square bg-[#FDEEF4] md:aspect-auto md:min-h-[420px]"
-                onMouseEnter={() => setHoverNav(true)}
-                onMouseLeave={() => setHoverNav(false)}
-              >
+              <div className="group/qv relative aspect-square bg-[#FDEEF4] md:aspect-auto md:min-h-[420px]">
                 {loading ? (
                   <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#F8C8DC]/40 to-white/80" />
                 ) : mainImg ? (
@@ -209,9 +204,7 @@ export function ProductQuickView() {
                   <>
                     <button
                       type="button"
-                      className={`absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-lg text-white shadow-lg shadow-pink-500/20 transition ${
-                        hoverNav ? "opacity-100" : "pointer-events-none opacity-0"
-                      }`}
+                      className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-lg text-white shadow-lg shadow-pink-500/20 transition hover:brightness-110"
                       aria-label="Previous image"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -223,9 +216,7 @@ export function ProductQuickView() {
                     </button>
                     <button
                       type="button"
-                      className={`absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-lg text-white shadow-lg shadow-pink-500/20 transition ${
-                        hoverNav ? "opacity-100" : "pointer-events-none opacity-0"
-                      }`}
+                      className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF3E6C] text-lg text-white shadow-lg shadow-pink-500/20 transition hover:brightness-110"
                       aria-label="Next image"
                       onClick={(e) => {
                         e.stopPropagation();
