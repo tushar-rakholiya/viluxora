@@ -40,6 +40,8 @@ const AUTO_ADVANCE_MS_MOBILE = 5_200;
 const CROSSFADE_MS_DESKTOP = 850;
 const CROSSFADE_MS_MOBILE = 680;
 const SLIDE2_PRELOAD_MS = 2_500;
+/** Minimum horizontal movement (px) to count as a swipe on mobile. */
+const SWIPE_THRESHOLD_PX = 36;
 
 export function HomeCarousel({
   slides,
@@ -62,6 +64,9 @@ export function HomeCarousel({
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const transitioningRef = useRef(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didSwipeRef = useRef(false);
 
   const markReady = useCallback((src: string) => {
     setReady((r) => (r[src] ? r : { ...r, [src]: true }));
@@ -185,6 +190,50 @@ export function HomeCarousel({
     };
   }, [slides.length, beginTransition, autoAdvanceMs]);
 
+  useEffect(() => {
+    if (!isMobile || slides.length < 2) return;
+    const el = carouselRef.current;
+    if (!el) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0]!;
+      touchStartRef.current = { x: t.clientX, y: t.clientY };
+      didSwipeRef.current = false;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || e.changedTouches.length !== 1) return;
+
+      const t = e.changedTouches[0]!;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) <= Math.abs(dy)) return;
+
+      didSwipeRef.current = true;
+      go(dx < 0 ? 1 : -1);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true, capture: true });
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart, true);
+      el.removeEventListener("touchend", onTouchEnd, true);
+      el.removeEventListener("touchcancel", onTouchEnd, true);
+    };
+  }, [isMobile, slides.length, go]);
+
+  const blockShopTapAfterSwipe = (e: React.MouseEvent) => {
+    if (didSwipeRef.current) {
+      e.preventDefault();
+      didSwipeRef.current = false;
+    }
+  };
+
   if (slides.length === 0) return null;
 
   const slide = slides[i]!;
@@ -254,7 +303,10 @@ export function HomeCarousel({
 
   return (
     <div className={wrapClass}>
-      <div className={`relative w-full bg-white ${aspectBoxClass}`}>
+      <div
+        ref={carouselRef}
+        className={`relative w-full bg-white max-md:touch-pan-y ${aspectBoxClass}`}
+      >
         {renderSlide(slide, i, transitioning && prevSlide ? "incoming" : "base")}
         {transitioning && prevSlide ? renderSlide(prevSlide, prevI!, "outgoing") : null}
 
@@ -299,11 +351,21 @@ export function HomeCarousel({
             </div>
           </div>
         ) : (
-          <a href="/shop" className="absolute inset-0 z-10 md:hidden" aria-label="Shop all" />
+          <a
+            href="/shop"
+            className="absolute inset-0 z-10 md:hidden"
+            aria-label="Shop all"
+            onClick={blockShopTapAfterSwipe}
+          />
         )}
 
         {variant === "full" && !premiumOverlay ? (
-          <a href="/shop" className="absolute inset-0 z-10" aria-label="Shop all" />
+          <a
+            href="/shop"
+            className="absolute inset-0 z-10"
+            aria-label="Shop all"
+            onClick={blockShopTapAfterSwipe}
+          />
         ) : null}
 
         {slides.length > 1 ? (
