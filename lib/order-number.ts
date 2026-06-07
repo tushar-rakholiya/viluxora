@@ -58,11 +58,11 @@ export async function backfillMissingOrderNumbers(db: Db = defaultPrisma): Promi
 }
 
 /** Resolve by numeric order number or internal cuid. */
-export async function findOrderByIdOrNumber(
+export async function findOrderByIdOrNumber<I extends Prisma.OrderInclude>(
   value: string,
-  db: Db = defaultPrisma,
-  include?: Prisma.OrderInclude,
-) {
+  db: Db,
+  include: I,
+): Promise<Prisma.OrderGetPayload<{ include: I }> | null> {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
