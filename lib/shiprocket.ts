@@ -153,14 +153,24 @@ export function normalizeShiprocketAdhocCreateResponse(
 
 /** Track shipment by AWB (requires Shiprocket credentials). */
 export async function shiprocketTrackByAwb(awb: string): Promise<Record<string, unknown>> {
+  const trimmed = awb.trim();
   const token = await getToken();
   const res = await fetch(
-    `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(awb.trim())}`,
-    { headers: { Authorization: `Bearer ${token}` } }
+    `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(trimmed)}`,
+    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
   );
   const text = await res.text();
   try {
-    return JSON.parse(text) as Record<string, unknown>;
+    const json = JSON.parse(text) as Record<string, unknown>;
+    if (!res.ok) {
+      return {
+        ...json,
+        api_error: true,
+        status: res.status,
+        message: typeof json.message === "string" ? json.message : text.slice(0, 200),
+      };
+    }
+    return json;
   } catch {
     return { parse_error: true, raw: text, status: res.status };
   }

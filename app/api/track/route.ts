@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { shiprocketTrackByAwb } from "@/lib/shiprocket";
 import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
-import { parseShiprocketTrackPayload } from "@/lib/parse-shiprocket-track";
+import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
+import { fetchShiprocketTrack } from "@/lib/fetch-shiprocket-track";
 import { mapOrderItems, type TrackOrderSuccess } from "@/lib/track-order-api";
 
 type ShippingAddr = {
@@ -15,22 +15,10 @@ type ShippingAddr = {
   country?: string;
 };
 
-async function fetchShiprocketTrack(awb: string) {
-  const raw = await shiprocketTrackByAwb(awb);
-  if (raw.parse_error) return undefined;
-  const parsed = parseShiprocketTrackPayload(raw);
-  return {
-    currentStatus: parsed.currentStatus,
-    etd: parsed.etd,
-    trackUrl: parsed.trackUrl,
-    activities: parsed.activities,
-  };
-}
-
 function orderBelongsToUser(
   order: { userId: string | null; email: string | null },
   userId: string,
-  userEmail?: string | null
+  userEmail?: string | null,
 ): boolean {
   if (order.userId && order.userId === userId) return true;
   const oe = order.email?.toLowerCase().trim();
@@ -64,28 +52,16 @@ export async function POST(req: NextRequest) {
 
   if (mode === "awb") {
     const awb = value.trim();
-    try {
-      const shiprocket = await fetchShiprocketTrack(awb);
-      if (!shiprocket) {
-        return NextResponse.json(
-          { error: "Could not load courier tracking. Try again later." },
-          { status: 503 }
-        );
-      }
-      return NextResponse.json({
-        ok: true,
-        mode: "awb",
-        awb,
-        shiprocket,
-        trackingUrl: shiprocket.trackUrl ?? `https://shiprocket.co/tracking/${awb}`,
-      });
-    } catch (e) {
-      console.error("[track] awb", e);
-      return NextResponse.json(
-        { error: "Courier tracking is unavailable. Check the AWB or try your order ID." },
-        { status: 503 }
-      );
-    }
+    const trackingUrl = shiprocketTrackingUrlFromAwb(awb);
+    const shiprocket = await fetchShiprocketTrack(awb);
+
+    return NextResponse.json({
+      ok: true,
+      mode: "awb",
+      awb,
+      shiprocket: shiprocket ?? { trackUrl: trackingUrl, activities: [] },
+      trackingUrl: shiprocket?.trackUrl ?? trackingUrl,
+    });
   }
 
   if (mode === "order" || mode === "orderId" || !mode) {
@@ -98,13 +74,12 @@ export async function POST(req: NextRequest) {
     if (!order) {
       return NextResponse.json(
         { error: "Order not found. Use the order ID from your Vi.Luxora confirmation email." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const owned =
-      sessionUserId &&
-      orderBelongsToUser(order, sessionUserId, sessionEmail);
+      sessionUserId && orderBelongsToUser(order, sessionUserId, sessionEmail);
 
     const emailNorm = email?.toLowerCase().trim();
     const orderEmail = order.email?.toLowerCase().trim();
@@ -116,13 +91,13 @@ export async function POST(req: NextRequest) {
             error:
               "Enter the email used at checkout to view this order, or sign in to your account.",
           },
-          { status: 403 }
+          { status: 403 },
         );
       }
       if (!orderEmail || orderEmail !== emailNorm) {
         return NextResponse.json(
           { error: "Order ID and email do not match our records." },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }
@@ -158,16 +133,10 @@ export async function POST(req: NextRequest) {
     };
 
     if (resolvedAwb) {
-      try {
-        const shiprocket = await fetchShiprocketTrack(resolvedAwb);
-        if (shiprocket) {
-          payload.shiprocket = shiprocket;
-          if (shiprocket.trackUrl && !payload.order.trackingUrl) {
-            payload.order.trackingUrl = shiprocket.trackUrl;
-          }
-        }
-      } catch (e) {
-        console.error("[track] order shiprocket", orderId, e);
+      const shiprocket = await fetchShiprocketTrack(resolvedAwb);
+      if (shiprocket) {
+        payload.shiprocket = shiprocket;
+        payload.order.trackingUrl = shiprocket.trackUrl ?? payload.order.trackingUrl;
       }
     }
 

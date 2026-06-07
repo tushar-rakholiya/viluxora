@@ -1,4 +1,4 @@
-/** Payment + fulfillment timeline (server component). */
+/** Payment + fulfillment timeline — Placed → Shipped → Paid → Delivered (admin-linked). */
 export function OrderStatusTimeline({
   paymentStatus,
   orderStatus,
@@ -13,8 +13,8 @@ export function OrderStatusTimeline({
 
   const steps = [
     { key: "placed", label: "Placed", done: true },
-    { key: "paid", label: "Paid", done: paid && !failed },
     { key: "shipped", label: "Shipped", done: shipped },
+    { key: "paid", label: "Paid", done: paid && !failed },
     { key: "delivered", label: "Delivered", done: delivered },
   ] as const;
 

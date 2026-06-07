@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 import { formatInr } from "@/lib/format";
+import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
 import { vxPageShell } from "@/lib/storefront-classes";
 import { OrderStatusTimeline } from "@/components/profile/OrderStatusTimeline";
 import type { OrderItem } from "@prisma/client";
@@ -136,7 +137,13 @@ export default async function ProfilePage() {
             </p>
           ) : (
             <ul className="mt-8 space-y-8">
-              {orders.map((o) => (
+              {orders.map((o) => {
+                const awb = awbFromTrackingUrl(o.trackingUrl);
+                const trackHref = awb
+                  ? `/track-order?orderId=${encodeURIComponent(o._id)}&awb=${encodeURIComponent(awb)}`
+                  : `/track-order?orderId=${encodeURIComponent(o._id)}`;
+
+                return (
                 <li
                   key={o._id}
                   className="overflow-hidden rounded-2xl border border-[#ece8f4] bg-white"
@@ -144,13 +151,23 @@ export default async function ProfilePage() {
                   <div className="border-b border-[#f5f2fa] bg-gradient-to-r from-[#fff8fb] to-white px-5 py-4 sm:flex sm:items-start sm:justify-between sm:px-6">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9a92b0]">
-                        Order
+                        Order ID
                       </p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-[#3f3558]">
-                        {shortOrderRef(o._id)}
+                      <p className="mt-1 font-mono text-sm font-semibold text-[#3f3558] break-all">
+                        {o._id}
                       </p>
-                      <p className="mt-0.5 font-mono text-[10px] text-[#9a92b0] break-all">{o._id}</p>
+                      <p className="mt-1 font-mono text-[10px] text-[#9a92b0]">
+                        Ref {shortOrderRef(o._id)}
+                      </p>
                       <p className="mt-2 text-xs text-[#5b5470]/75">{formatOrderedAt(o.createdAt)}</p>
+                      {awb ? (
+                        <p className="mt-3 text-xs text-[#5b5470]/85">
+                          <span className="font-semibold uppercase tracking-wider text-[#7c6aa0]">
+                            AWB{" "}
+                          </span>
+                          <span className="font-mono font-semibold text-[#3f3558]">{awb}</span>
+                        </p>
+                      ) : null}
                     </div>
                     <div className="mt-4 text-left sm:mt-0 sm:text-right">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9a92b0]">Total</p>
@@ -234,25 +251,26 @@ export default async function ProfilePage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-[#f5f2fa] bg-[#faf8fc]/80 px-5 py-4 sm:px-6">
+                    <Link
+                      href={trackHref}
+                      className="inline-flex items-center justify-center rounded-full bg-[#FF3E6C] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-pink-500/20 transition hover:brightness-105"
+                    >
+                      {awb ? "Track with AWB" : "Track this order"}
+                    </Link>
                     {o.trackingUrl ? (
                       <a
                         href={o.trackingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-full bg-[#FF3E6C] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-pink-500/20 transition hover:brightness-105"
+                        className="text-sm font-semibold text-[#FF3E6C] underline-offset-4 hover:underline"
                       >
-                        Track shipment
+                        Shiprocket →
                       </a>
                     ) : null}
-                    <Link
-                      href={`/track-order?orderId=${encodeURIComponent(o._id)}`}
-                      className="text-sm font-semibold text-[#FF3E6C] underline-offset-4 hover:underline"
-                    >
-                      Track this order →
-                    </Link>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </section>

@@ -26,9 +26,24 @@ function arr(v: unknown): unknown[] {
  */
 export function parseShiprocketTrackPayload(raw: Record<string, unknown>): ParsedShiprocketTrack {
   const root = raw as Record<string, unknown>;
+
+  if (root.api_error) {
+    return {
+      trackUrl: undefined,
+      activities: [],
+      awb: str(root.awb),
+    };
+  }
+
+  const dataRow = arr(root.data)[0];
   const tracking =
     (root.tracking_data as Record<string, unknown> | undefined) ??
-    (arr(root.data)[0] as Record<string, unknown> | undefined)?.tracking_data ??
+    (dataRow && typeof dataRow === "object"
+      ? ((dataRow as Record<string, unknown>).tracking_data as Record<string, unknown> | undefined)
+      : undefined) ??
+    (typeof dataRow === "object" && dataRow !== null && !Array.isArray(dataRow)
+      ? (dataRow as Record<string, unknown>)
+      : undefined) ??
     root;
 
   const trackingObj =

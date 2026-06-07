@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { formatInr } from "@/lib/format";
 import { vxPageShell } from "@/lib/storefront-classes";
+import { ShiprocketTrackPanel } from "@/components/track/ShiprocketTrackPanel";
+import { OrderStatusTimeline } from "@/components/profile/OrderStatusTimeline";
 import type { TrackOrderSuccess } from "@/lib/track-order-api";
 
 type AwbResult = {
@@ -51,53 +53,9 @@ function StatusPill({ label, tone }: { label: string; tone: "paid" | "pending" |
   );
 }
 
-function TrackingTimeline({
-  activities,
-  currentStatus,
-}: {
-  activities: NonNullable<TrackOrderSuccess["shiprocket"]>["activities"];
-  currentStatus?: string;
-}) {
-  if (!activities.length && !currentStatus) {
-    return (
-      <p className="text-sm text-[#3f3558]/65">
-        Courier updates will appear here once Shiprocket registers scan events.
-      </p>
-    );
-  }
-
-  return (
-    <ul className="space-y-0">
-      {currentStatus ? (
-        <li className="border-l-2 border-[#FF3E6C] pl-5 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FF3E6C]">Current</p>
-          <p className="mt-1 text-sm font-medium text-[#3f3558]">{currentStatus}</p>
-        </li>
-      ) : null}
-      {activities.map((a, i) => (
-        <li
-          key={`${a.date}-${i}`}
-          className="relative border-l-2 border-[#e8e4ef] pl-5 pb-6 last:pb-0"
-        >
-          <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-[#d4cfe8]" />
-          <p className="text-[11px] font-medium uppercase tracking-wide text-[#9a92b0]">
-            {a.date || "Update"}
-          </p>
-          <p className="mt-1 text-sm font-medium text-[#3f3558]">{a.activity}</p>
-          {a.location ? <p className="mt-0.5 text-xs text-[#5b5470]/80">{a.location}</p> : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
   const { order, shiprocket } = data;
   const paid = order.paymentStatus === "Paid";
-  const trackHref =
-    order.trackingUrl ??
-    shiprocket?.trackUrl ??
-    (order.awb ? `https://shiprocket.co/tracking/${order.awb}` : undefined);
 
   return (
     <motion.div
@@ -107,18 +65,20 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
       className="mt-14 space-y-10 border-t border-[#3f3558]/10 pt-12"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">
-              Your order
-            </p>
-            <p className="mt-2 break-all font-mono text-sm text-[#3f3558]">{order.id}</p>
-            <p className="mt-1 text-sm text-[#3f3558]/65">Placed {formatDate(order.createdAt)}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <StatusPill label={order.paymentStatus} tone={paid ? "paid" : "pending"} />
-            <StatusPill label={order.orderStatus} tone="ship" />
-          </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">
+            Order ID
+          </p>
+          <p className="mt-2 break-all font-mono text-sm font-semibold text-[#3f3558]">{order.id}</p>
+          <p className="mt-1 text-sm text-[#3f3558]/65">Placed {formatDate(order.createdAt)}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <StatusPill label={order.paymentStatus} tone={paid ? "paid" : "pending"} />
+          <StatusPill label={order.orderStatus} tone="ship" />
+        </div>
+      </div>
+
+      <OrderStatusTimeline paymentStatus={order.paymentStatus} orderStatus={order.orderStatus} />
 
       <div className="grid gap-10 md:grid-cols-2">
         <section>
@@ -127,7 +87,7 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
             {order.items.map((item, i) => (
               <li key={i} className="flex justify-between gap-4 py-3 text-sm">
                 <span className="text-[#3f3558]">
-                  {item.name} <span className="text-[#9a92b0]">Ã— {item.quantity}</span>
+                  {item.name} <span className="text-[#9a92b0]">× {item.quantity}</span>
                 </span>
                 <span className="shrink-0 font-medium text-[#3f3558]">
                   {formatInr(item.price * item.quantity)}
@@ -159,90 +119,46 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
                 <dd className="mt-0.5 font-mono text-xs">{order.shiprocketOrderId}</dd>
               </div>
             ) : null}
-            {order.shipmentId ? (
-              <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#9a92b0]">
-                  Shipment ID
-                </dt>
-                <dd className="mt-0.5 font-mono text-xs">{order.shipmentId}</dd>
-              </div>
-            ) : null}
-            {order.awb ? (
-              <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#9a92b0]">
-                  AWB
-                </dt>
-                <dd className="mt-0.5 font-mono text-xs">{order.awb}</dd>
-              </div>
-            ) : null}
           </dl>
-          {trackHref ? (
-            <a
-              href={trackHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex text-sm font-semibold text-[#FF3E6C] underline-offset-4 hover:underline"
-            >
-              Open live tracking on Shiprocket â†’
-            </a>
-          ) : (
-            <p className="mt-4 text-sm text-[#3f3558]/60">
-              AWB will appear here once your parcel is booked (see your confirmation email).
-            </p>
-          )}
         </section>
       </div>
 
-      {shiprocket ? (
+      {order.awb ? (
         <section className="border-t border-[#3f3558]/8 pt-10">
-          <h2 className="text-sm font-semibold text-[#3f3558]">Courier journey</h2>
-          {shiprocket.etd ? (
-            <p className="mt-2 text-sm text-[#5b5470]/85">Estimated delivery: {shiprocket.etd}</p>
-          ) : null}
+          <h2 className="text-sm font-semibold text-[#3f3558]">Shipment tracking</h2>
           <div className="mt-6">
-            <TrackingTimeline
-              activities={shiprocket.activities}
-              currentStatus={shiprocket.currentStatus}
+            <ShiprocketTrackPanel
+              awb={order.awb}
+              shiprocket={shiprocket}
+              trackingUrl={order.trackingUrl}
             />
           </div>
         </section>
-      ) : null}
+      ) : (
+        <p className="text-sm text-[#3f3558]/60">
+          AWB will appear here once your parcel is booked. Check your email after admin ships your order.
+        </p>
+      )}
     </motion.div>
   );
 }
 
 function AwbTrackResult({ data }: { data: AwbResult }) {
-  const href = data.trackingUrl ?? `https://shiprocket.co/tracking/${data.awb}`;
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeIn}
-      className="mt-14 space-y-8 border-t border-[#3f3558]/10 pt-12"
+      className="mt-14 border-t border-[#3f3558]/10 pt-12"
     >
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">AWB</p>
-        <p className="mt-2 font-mono text-lg text-[#3f3558]">{data.awb}</p>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex text-sm font-semibold text-[#FF3E6C] underline-offset-4 hover:underline"
-        >
-          View on Shiprocket â†’
-        </a>
+      <h2 className="text-sm font-semibold text-[#3f3558]">Track by AWB</h2>
+      <div className="mt-6">
+        <ShiprocketTrackPanel
+          awb={data.awb}
+          shiprocket={data.shiprocket}
+          trackingUrl={data.trackingUrl}
+        />
       </div>
-      {data.shiprocket ? (
-        <section>
-          <h2 className="text-sm font-semibold text-[#3f3558]">Courier journey</h2>
-          <div className="mt-6">
-              <TrackingTimeline
-                activities={data.shiprocket.activities}
-                currentStatus={data.shiprocket.currentStatus}
-              />
-            </div>
-        </section>
-      ) : null}
     </motion.div>
   );
 }
@@ -263,38 +179,20 @@ export function TrackOrderClient() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<TrackResult | null>(null);
+  const autoTrackedRef = useRef(false);
 
-  useEffect(() => {
-    const id = searchParams.get("orderId")?.trim();
-    if (id) {
-      setMode("order");
-      setOrderId(id);
-    }
-    const awbParam = searchParams.get("awb")?.trim();
-    if (awbParam) {
-      setMode("awb");
-      setAwb(awbParam);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (accountEmail && !email) {
-      setEmail(accountEmail);
-    }
-  }, [accountEmail, email]);
-
-  const submit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
+  const runTrack = useCallback(
+    async (trackMode: "order" | "awb", trackValue: string, trackEmail?: string) => {
       setErr(null);
       setResult(null);
       setLoading(true);
       try {
-        const value = mode === "order" ? orderId.trim() : awb.trim();
-        const body: { mode: string; value: string; email?: string } = { mode, value };
-        const trackEmail = (email.trim() || accountEmail).toLowerCase();
-        if (mode === "order" && trackEmail) {
-          body.email = trackEmail;
+        const body: { mode: string; value: string; email?: string } = {
+          mode: trackMode,
+          value: trackValue.trim(),
+        };
+        if (trackMode === "order" && trackEmail) {
+          body.email = trackEmail.toLowerCase();
         }
         const res = await fetch("/api/track", {
           method: "POST",
@@ -313,7 +211,56 @@ export function TrackOrderClient() {
         setLoading(false);
       }
     },
-    [mode, orderId, awb, email, accountEmail]
+    [],
+  );
+
+  useEffect(() => {
+    const id = searchParams.get("orderId")?.trim();
+    const awbParam = searchParams.get("awb")?.trim();
+    if (id) {
+      setMode("order");
+      setOrderId(id);
+    }
+    if (awbParam) {
+      setMode("awb");
+      setAwb(awbParam);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (autoTrackedRef.current) return;
+    const id = searchParams.get("orderId")?.trim();
+    const awbParam = searchParams.get("awb")?.trim();
+    const trackEmail = (email.trim() || accountEmail).toLowerCase();
+
+    if (id && (signedIn || trackEmail)) {
+      autoTrackedRef.current = true;
+      void runTrack("order", id, trackEmail || undefined);
+      return;
+    }
+    if (awbParam) {
+      autoTrackedRef.current = true;
+      void runTrack("awb", awbParam);
+    }
+  }, [searchParams, signedIn, accountEmail, email, runTrack]);
+
+  useEffect(() => {
+    if (accountEmail && !email) {
+      setEmail(accountEmail);
+    }
+  }, [accountEmail, email]);
+
+  const submit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const trackEmail = (email.trim() || accountEmail).toLowerCase();
+      if (mode === "order") {
+        await runTrack("order", orderId, trackEmail || undefined);
+      } else {
+        await runTrack("awb", awb);
+      }
+    },
+    [mode, orderId, awb, email, accountEmail, runTrack],
   );
 
   return (
