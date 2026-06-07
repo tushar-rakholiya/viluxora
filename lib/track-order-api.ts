@@ -31,8 +31,15 @@ export type TrackOrderPayload = {
 
 export type TrackShiprocketPayload = {
   currentStatus?: string;
+  statusCode?: number;
   etd?: string;
   trackUrl?: string;
+  courierName?: string;
+  origin?: string;
+  destination?: string;
+  pickupDate?: string;
+  deliveredDate?: string;
+  lastLocation?: string;
   activities: Array<{
     date: string;
     activity: string;

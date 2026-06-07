@@ -22,8 +22,15 @@ export async function fetchShiprocketTrack(awb: string): Promise<TrackShiprocket
     const parsed = parseShiprocketTrackPayload(raw);
     return {
       currentStatus: parsed.currentStatus,
+      statusCode: parsed.statusCode,
       etd: parsed.etd,
       trackUrl: parsed.trackUrl ?? fallbackUrl,
+      courierName: parsed.courierName,
+      origin: parsed.origin,
+      destination: parsed.destination,
+      pickupDate: parsed.pickupDate,
+      deliveredDate: parsed.deliveredDate,
+      lastLocation: parsed.lastLocation,
       activities: parsed.activities,
     };
   } catch (e) {

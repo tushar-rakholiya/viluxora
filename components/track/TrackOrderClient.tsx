@@ -130,12 +130,23 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
 
       {order.awb ? (
         <section className="border-t border-[#3f3558]/8 pt-10">
-          <h2 className="text-sm font-semibold text-[#3f3558]">Shipment tracking</h2>
-          <div className="mt-6">
+          <div className="mt-2">
             <ShiprocketTrackPanel
               awb={order.awb}
               shiprocket={shiprocket}
               trackingUrl={order.trackingUrl}
+              orderMeta={{
+                orderNumber: order.orderNumber,
+                placedAt: formatDate(order.createdAt),
+                destinationCity: order.shipping?.city,
+              }}
+              fallbackStatus={
+                order.orderStatus === "Shipped"
+                  ? "Shipped — pickup generated"
+                  : order.orderStatus === "Delivered"
+                    ? "Delivered"
+                    : undefined
+              }
             />
           </div>
         </section>
@@ -156,14 +167,11 @@ function AwbTrackResult({ data }: { data: AwbResult }) {
       variants={fadeIn}
       className="mt-14 border-t border-[#3f3558]/10 pt-12"
     >
-      <h2 className="text-sm font-semibold text-[#3f3558]">Track by AWB</h2>
-      <div className="mt-6">
-        <ShiprocketTrackPanel
-          awb={data.awb}
-          shiprocket={data.shiprocket}
-          trackingUrl={data.trackingUrl}
-        />
-      </div>
+      <ShiprocketTrackPanel
+        awb={data.awb}
+        shiprocket={data.shiprocket}
+        trackingUrl={data.trackingUrl}
+      />
     </motion.div>
   );
 }
@@ -270,7 +278,7 @@ export function TrackOrderClient() {
 
   return (
     <div className={`${vxPageShell} py-14 sm:py-20`} data-skip-auto-reveal>
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <motion.header
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
