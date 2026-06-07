@@ -58,7 +58,29 @@ type StoredProductTemplate = {
   prepaidOfferText?: string;
   extraShapesText?: string;
   extraSizesText?: string;
+  enabledShapes?: string[];
+  enabledSizes?: string[];
+  removedShapeSlugs?: string[];
+  removedSizeSlugs?: string[];
+  relatedIdsText?: string;
+  highlightCod?: boolean;
+  highlightReusableChip?: boolean;
+  highlightPrepaidLine?: boolean;
+  highlightEasyReplace?: boolean;
+  highlightFreeDelivery?: boolean;
+  highlightSalonQuality?: boolean;
 };
+
+function computeRemovedSlugs(
+  mergeFn: (extras: string[]) => { slug: string }[],
+  extras: string[],
+  enabled: string[] | undefined,
+): Set<string> {
+  const merged = mergeFn(extras);
+  if (!enabled || enabled.length === 0) return new Set<string>();
+  const enabledSet = new Set(enabled);
+  return new Set(merged.filter((o) => !enabledSet.has(o.slug)).map((o) => o.slug));
+}
 
 function packEnabled(selected: string[], allSlugs: string[]): string[] {
   if (allSlugs.length === 0) return [];
@@ -129,55 +151,93 @@ export function ProductForm({ productId, initial }: Props) {
     () => (initial?.extraSizes ?? []).join("\n")
   );
 
+  const [removedShapeSlugs, setRemovedShapeSlugs] = useState<Set<string>>(() =>
+    computeRemovedSlugs(
+      (extras) => mergeShapeOptions(extras),
+      initial?.extraShapes ?? [],
+      initial?.enabledShapes,
+    ),
+  );
+
+  const [removedSizeSlugs, setRemovedSizeSlugs] = useState<Set<string>>(() =>
+    computeRemovedSlugs(
+      (extras) => mergeSizeOptions(extras),
+      initial?.extraSizes ?? [],
+      initial?.enabledSizes,
+    ),
+  );
+
   const shapeOpts = useMemo(() => {
     const lines = extraShapesText
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
-    return mergeShapeOptions(lines);
-  }, [extraShapesText]);
+    return mergeShapeOptions(lines).filter((o) => !removedShapeSlugs.has(o.slug));
+  }, [extraShapesText, removedShapeSlugs]);
 
   const sizeOpts = useMemo(() => {
     const lines = extraSizesText
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
-    return mergeSizeOptions(lines);
-  }, [extraSizesText]);
+    return mergeSizeOptions(lines).filter((o) => !removedSizeSlugs.has(o.slug));
+  }, [extraSizesText, removedSizeSlugs]);
+
+  const addableShapes = useMemo(
+    () => NAIL_SHAPES.filter((s) => removedShapeSlugs.has(s.slug)),
+    [removedShapeSlugs],
+  );
+
+  const addableSizes = useMemo(
+    () => NAIL_SIZES.filter((s) => removedSizeSlugs.has(s.slug)),
+    [removedSizeSlugs],
+  );
 
   const [enabledShapes, setEnabledShapes] = useState<string[]>(() => {
     const en = initial?.enabledShapes ?? [];
-    const all = mergeShapeOptions(initial?.extraShapes ?? []).map((o) => o.slug);
+    const all = mergeShapeOptions(initial?.extraShapes ?? [])
+      .filter((o) => !computeRemovedSlugs(
+        (extras) => mergeShapeOptions(extras),
+        initial?.extraShapes ?? [],
+        initial?.enabledShapes,
+      ).has(o.slug))
+      .map((o) => o.slug);
     if (en.length === 0) return all;
     return en.filter((s) => all.includes(s));
   });
 
   const [enabledSizes, setEnabledSizes] = useState<string[]>(() => {
     const en = initial?.enabledSizes ?? [];
-    const all = mergeSizeOptions(initial?.extraSizes ?? []).map((o) => o.slug);
+    const all = mergeSizeOptions(initial?.extraSizes ?? [])
+      .filter((o) => !computeRemovedSlugs(
+        (extras) => mergeSizeOptions(extras),
+        initial?.extraSizes ?? [],
+        initial?.enabledSizes,
+      ).has(o.slug))
+      .map((o) => o.slug);
     if (en.length === 0) return all;
     return en.filter((s) => all.includes(s));
   });
 
   useEffect(() => {
-    const allSlugs = shapeOpts.map((o) => o.slug);
+    const catalogSlugs = shapeOpts.map((o) => o.slug);
     setEnabledShapes((prev) => {
-      const kept = prev.filter((s) => allSlugs.includes(s));
-      for (const s of allSlugs) {
-        if (!kept.includes(s)) kept.push(s);
+      const next = prev.filter((s) => catalogSlugs.includes(s));
+      for (const s of catalogSlugs) {
+        if (!next.includes(s)) next.push(s);
       }
-      return kept;
+      return next;
     });
   }, [shapeOpts]);
 
   useEffect(() => {
-    const allSlugs = sizeOpts.map((o) => o.slug);
+    const catalogSlugs = sizeOpts.map((o) => o.slug);
     setEnabledSizes((prev) => {
-      const kept = prev.filter((s) => allSlugs.includes(s));
-      for (const s of allSlugs) {
-        if (!kept.includes(s)) kept.push(s);
+      const next = prev.filter((s) => catalogSlugs.includes(s));
+      for (const s of catalogSlugs) {
+        if (!next.includes(s)) next.push(s);
       }
-      return kept;
+      return next;
     });
   }, [sizeOpts]);
 
@@ -268,6 +328,17 @@ export function ProductForm({ productId, initial }: Props) {
       if (typeof t.prepaidOfferText === "string") setPrepaidOfferText(t.prepaidOfferText);
       if (typeof t.extraShapesText === "string") setExtraShapesText(t.extraShapesText);
       if (typeof t.extraSizesText === "string") setExtraSizesText(t.extraSizesText);
+      if (typeof t.relatedIdsText === "string") setRelatedIdsText(t.relatedIdsText);
+      if (Array.isArray(t.removedShapeSlugs)) setRemovedShapeSlugs(new Set(t.removedShapeSlugs));
+      if (Array.isArray(t.removedSizeSlugs)) setRemovedSizeSlugs(new Set(t.removedSizeSlugs));
+      if (Array.isArray(t.enabledShapes)) setEnabledShapes(t.enabledShapes);
+      if (Array.isArray(t.enabledSizes)) setEnabledSizes(t.enabledSizes);
+      if (typeof t.highlightCod === "boolean") setHighlightCod(t.highlightCod);
+      if (typeof t.highlightReusableChip === "boolean") setHighlightReusableChip(t.highlightReusableChip);
+      if (typeof t.highlightPrepaidLine === "boolean") setHighlightPrepaidLine(t.highlightPrepaidLine);
+      if (typeof t.highlightEasyReplace === "boolean") setHighlightEasyReplace(t.highlightEasyReplace);
+      if (typeof t.highlightFreeDelivery === "boolean") setHighlightFreeDelivery(t.highlightFreeDelivery);
+      if (typeof t.highlightSalonQuality === "boolean") setHighlightSalonQuality(t.highlightSalonQuality);
     } catch {
       /* ignore */
     }
@@ -318,7 +389,7 @@ export function ProductForm({ productId, initial }: Props) {
   }
 
   function removeShapeOption(opt: { slug: string; label: string }) {
-    setEnabledShapes((prev) => prev.filter((s) => s !== opt.slug));
+    setRemovedShapeSlugs((prev) => new Set(prev).add(opt.slug));
     if (!DEFAULT_SHAPE_SLUGS.has(opt.slug)) {
       setExtraShapesText((prev) =>
         prev
@@ -334,7 +405,7 @@ export function ProductForm({ productId, initial }: Props) {
   }
 
   function removeSizeOption(opt: { slug: string; label: string }) {
-    setEnabledSizes((prev) => prev.filter((s) => s !== opt.slug));
+    setRemovedSizeSlugs((prev) => new Set(prev).add(opt.slug));
     if (!DEFAULT_SIZE_SLUGS.has(opt.slug)) {
       setExtraSizesText((prev) =>
         prev
@@ -346,6 +417,52 @@ export function ProductForm({ productId, initial }: Props) {
           })
           .join("\n"),
       );
+    }
+  }
+
+  function restoreShape(slug: string) {
+    setRemovedShapeSlugs((prev) => {
+      const next = new Set(prev);
+      next.delete(slug);
+      return next;
+    });
+  }
+
+  function restoreSize(slug: string) {
+    setRemovedSizeSlugs((prev) => {
+      const next = new Set(prev);
+      next.delete(slug);
+      return next;
+    });
+  }
+
+  function persistProductTemplate() {
+    try {
+      const tmpl: StoredProductTemplate = {
+        description,
+        category,
+        careContent,
+        longLastingContent,
+        reusableAccordionContent,
+        shippingContent,
+        prepaidOfferText,
+        extraShapesText,
+        extraSizesText,
+        enabledShapes,
+        enabledSizes,
+        removedShapeSlugs: [...removedShapeSlugs],
+        removedSizeSlugs: [...removedSizeSlugs],
+        relatedIdsText,
+        highlightCod,
+        highlightReusableChip,
+        highlightPrepaidLine,
+        highlightEasyReplace,
+        highlightFreeDelivery,
+        highlightSalonQuality,
+      };
+      localStorage.setItem(ADMIN_PRODUCT_TEMPLATE_KEY, JSON.stringify(tmpl));
+    } catch {
+      /* ignore */
     }
   }
 
@@ -475,24 +592,7 @@ export function ProductForm({ productId, initial }: Props) {
         return;
       }
 
-      if (!productId) {
-        try {
-          const tmpl: StoredProductTemplate = {
-            description,
-            category,
-            careContent,
-            longLastingContent,
-            reusableAccordionContent,
-            shippingContent,
-            prepaidOfferText,
-            extraShapesText,
-            extraSizesText,
-          };
-          localStorage.setItem(ADMIN_PRODUCT_TEMPLATE_KEY, JSON.stringify(tmpl));
-        } catch {
-          /* ignore */
-        }
-      }
+      persistProductTemplate();
 
       router.push("/admin/products");
       router.refresh();
@@ -520,7 +620,7 @@ export function ProductForm({ productId, initial }: Props) {
         Product page content is driven by these fields: gallery URLs (main, hover, then extra hover /
         gallery), variant shapes and sizes, shop filters (category + colours), highlights, accordions,
         and related product IDs for &quot;You might also like&quot;. Empty price defaults to ₹99; empty
-        name becomes &quot;New product&quot;. Shared copy is remembered in this browser after each successful{" "}
+        name becomes &quot;New product&quot;. Shape, size, and text fields from your last saved product are remembered in this browser for each new{" "}
         <strong className="text-white/80">create</strong>.
       </p>
       <form onSubmit={submit} className="space-y-4">
@@ -670,7 +770,8 @@ export function ProductForm({ productId, initial }: Props) {
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
           <p className="text-sm font-medium text-white/90">Nail shapes</p>
           <p className="mt-1 text-xs text-white/50">
-            One label per line (merged with defaults). Uncheck to hide on the storefront, or Remove to delete custom shapes.
+            One custom label per line. Remove deletes a shape from this product. Uncheck to hide on the storefront.
+            New products copy shapes from your last saved product.
           </p>
           <textarea
             rows={3}
@@ -706,10 +807,34 @@ export function ProductForm({ productId, initial }: Props) {
               </div>
             ))}
           </div>
+          {addableShapes.length > 0 ? (
+            <label className="mt-3 block text-xs text-white/55">
+              Add shape back
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  if (slug) restoreShape(slug);
+                  e.target.value = "";
+                }}
+                className="mt-1 block w-full max-w-xs rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white"
+              >
+                <option value="">Choose shape…</option>
+                {addableShapes.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
 
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
           <p className="text-sm font-medium text-white/90">Nail sizes</p>
+          <p className="mt-1 text-xs text-white/50">
+            Optional extra sizes, one per line. Remove deletes a size from this product.
+          </p>
           <textarea
             rows={2}
             value={extraSizesText}
@@ -744,6 +869,27 @@ export function ProductForm({ productId, initial }: Props) {
               </div>
             ))}
           </div>
+          {addableSizes.length > 0 ? (
+            <label className="mt-3 block text-xs text-white/55">
+              Add size back
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  if (slug) restoreSize(slug);
+                  e.target.value = "";
+                }}
+                className="mt-1 block w-full max-w-xs rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white"
+              >
+                <option value="">Choose size…</option>
+                {addableSizes.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
 
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
