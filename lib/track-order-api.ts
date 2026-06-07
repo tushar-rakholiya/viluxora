@@ -29,6 +29,21 @@ export type TrackOrderPayload = {
   };
 };
 
+export type TrackMapPoint = {
+  lat: number;
+  lng: number;
+  label: string;
+  kind: "origin" | "checkpoint" | "destination" | "current";
+};
+
+export type TrackMapRoute = {
+  polyline: Array<[number, number]>;
+  currentIndex: number;
+  center: { lat: number; lng: number };
+  zoom: number;
+  points: TrackMapPoint[];
+};
+
 export type TrackShiprocketPayload = {
   currentStatus?: string;
   statusCode?: number;
@@ -40,6 +55,7 @@ export type TrackShiprocketPayload = {
   pickupDate?: string;
   deliveredDate?: string;
   lastLocation?: string;
+  mapRoute?: TrackMapRoute;
   activities: Array<{
     date: string;
     activity: string;

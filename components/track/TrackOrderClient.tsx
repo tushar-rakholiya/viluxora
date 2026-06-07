@@ -139,6 +139,8 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
                 orderNumber: order.orderNumber,
                 placedAt: formatDate(order.createdAt),
                 destinationCity: order.shipping?.city,
+                pincode: order.shipping?.pincode,
+                state: order.shipping?.state,
               }}
               fallbackStatus={
                 order.orderStatus === "Shipped"

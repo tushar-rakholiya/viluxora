@@ -1,14 +1,29 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import type { TrackShiprocketPayload } from "@/lib/track-order-api";
 import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
 import { shipmentStatusTone } from "@/lib/shiprocket-status-labels";
 
+const LiveDeliveryMap = dynamic(
+  () => import("@/components/track/LiveDeliveryMap").then((m) => m.LiveDeliveryMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[min(340px,55vh)] min-h-[280px] items-center justify-center rounded-2xl bg-[#eef1f6] text-sm text-[#5b5470]">
+        Loading live map…
+      </div>
+    ),
+  },
+);
+
 type OrderMeta = {
   orderNumber?: string;
   placedAt?: string;
   destinationCity?: string;
+  pincode?: string;
+  state?: string;
 };
 
 const toneStyles = {
@@ -155,7 +170,13 @@ export function ShiprocketTrackPanel({
       const res = await fetch("/api/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "awb", value: awb.trim() }),
+        body: JSON.stringify({
+          mode: "awb",
+          value: awb.trim(),
+          pincode: orderMeta?.pincode,
+          city: orderMeta?.destinationCity,
+          state: orderMeta?.state,
+        }),
       });
       const data = (await res.json()) as { shiprocket?: TrackShiprocketPayload; ok?: boolean };
       if (res.ok && data.shiprocket) {
@@ -255,36 +276,33 @@ export function ShiprocketTrackPanel({
             </div>
           </div>
 
-          {/* Map / location card */}
-          <div className="relative min-h-[220px] border-t border-[#ece8f4] bg-[#eef1f6] lg:border-l lg:border-t-0">
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-90"
-              style={{
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(63,53,88,0.08) 100%), radial-gradient(circle at 30% 40%, #dfe8f3 0%, #cfd9e6 35%, #b8c4d4 100%)",
-              }}
-            />
-            <div className="relative flex h-full flex-col justify-between p-6">
-              <div>
+          {/* Live map with moving courier */}
+          <div className="relative min-h-[280px] border-t border-[#ece8f4] lg:border-l lg:border-t-0">
+            <div className="p-4 sm:p-5">
+              <LiveDeliveryMap
+                route={shiprocket?.mapRoute}
+                courierName={shiprocket?.courierName}
+                mapsUrl={mapUrl}
+                locationLabel={
+                  shiprocket?.lastLocation ?? shiprocket?.destination ?? orderMeta?.destinationCity
+                }
+                isDelivered={tone === "delivered"}
+              />
+              <div className="mt-4 px-1">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5b5470]/70">
                   Latest location
                 </p>
-                <p className="mt-2 text-lg font-semibold text-[#3f3558]">
+                <p className="mt-1 text-base font-semibold text-[#3f3558]">
                   {shiprocket?.lastLocation ?? shiprocket?.destination ?? "Awaiting courier scan"}
                 </p>
                 {shiprocket?.courierName ? (
-                  <p className="mt-1 text-sm text-[#5b5470]/80">via {shiprocket.courierName}</p>
+                  <p className="mt-0.5 text-sm text-[#5b5470]/80">via {shiprocket.courierName}</p>
                 ) : null}
+                <p className="mt-2 text-[11px] leading-relaxed text-[#9a92b0]">
+                  Courier moves along Shiprocket scan points on the map. Couriers do not share exact
+                  GPS like food apps — the marker follows each hub update.
+                </p>
               </div>
-              <a
-                href={mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-white/90 px-4 py-2.5 text-sm font-semibold text-[#3f3558] shadow-sm ring-1 ring-[#ece8f4] transition hover:text-[#FF3E6C]"
-              >
-                <span aria-hidden>📍</span>
-                Open in Maps
-              </a>
             </div>
           </div>
         </div>

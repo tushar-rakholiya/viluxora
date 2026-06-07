@@ -53,6 +53,14 @@ function pickTrackingRoot(raw: Record<string, unknown>): Record<string, unknown>
   return raw;
 }
 
+/** First shipment_track row from raw Shiprocket JSON (for lat/lng). */
+export function getShiprocketFirstTrack(raw: Record<string, unknown>): Record<string, unknown> | undefined {
+  const trackingObj = pickTrackingRoot(raw);
+  const trackRows = arr(trackingObj.shipment_track);
+  const row = trackRows[0];
+  return row && typeof row === "object" ? (row as Record<string, unknown>) : undefined;
+}
+
 /**
  * Normalizes Shiprocket track/awb API JSON into a stable shape for the storefront.
  */

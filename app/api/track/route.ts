@@ -35,10 +35,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { mode, value, email } = body as {
+  const { mode, value, email, pincode, city, state } = body as {
     mode?: string;
     value?: string;
     email?: string;
+    pincode?: string;
+    city?: string;
+    state?: string;
   };
 
   if (!value?.trim()) {
@@ -51,10 +54,14 @@ export async function POST(req: NextRequest) {
   const sessionEmail =
     typeof token?.email === "string" ? token.email.toLowerCase().trim() : undefined;
 
-  if (mode === "awb") {
+    if (mode === "awb") {
     const awb = value.trim();
     const trackingUrl = shiprocketTrackingUrlFromAwb(awb);
-    const shiprocket = await fetchShiprocketTrack(awb);
+    const shiprocket = await fetchShiprocketTrack(awb, {
+      pincode: pincode?.trim(),
+      city: city?.trim(),
+      state: state?.trim(),
+    });
 
     return NextResponse.json({
       ok: true,
@@ -132,7 +139,11 @@ export async function POST(req: NextRequest) {
     };
 
     if (resolvedAwb) {
-      const shiprocket = await fetchShiprocketTrack(resolvedAwb);
+      const shiprocket = await fetchShiprocketTrack(resolvedAwb, {
+        city: addr?.city,
+        state: addr?.state,
+        pincode: addr?.pincode,
+      });
       if (shiprocket) {
         payload.shiprocket = shiprocket;
         payload.order.trackingUrl = shiprocket.trackUrl ?? payload.order.trackingUrl;
