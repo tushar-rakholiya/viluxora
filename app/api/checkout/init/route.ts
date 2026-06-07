@@ -7,6 +7,9 @@ import type { Prisma } from "@prisma/client";
 import { validateCartVariants } from "@/lib/checkout-variants";
 import { computeCheckoutPricing } from "@/lib/checkout-pricing";
 import { allocateOrderNumber } from "@/lib/order-number";
+import { pushOrderToShiprocket } from "@/lib/push-order-to-shiprocket";
+import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
+import { deliverShiprocketBookingEmailOnce } from "@/lib/deliver-shiprocket-booking-email-once";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -118,6 +121,13 @@ export async function POST(req: Request) {
         },
       },
     });
+
+    const sr = await pushOrderToShiprocket(order.id);
+    if (!sr.ok) {
+      console.error("Shiprocket COD sync failed:", sr.reason);
+    }
+    await deliverOrderConfirmationEmailOnce(order.id);
+    await deliverShiprocketBookingEmailOnce(order.id);
 
     return NextResponse.json({
       ok: true,

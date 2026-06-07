@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { razorpayVerifySchema } from "@/lib/validators";
 import { verifyRazorpaySignature } from "@/lib/payment-verify";
-import { shiprocketCreateOrder } from "@/lib/shiprocket";
 import { GENERIC_SERVER_ERROR } from "@/lib/api-errors";
 import { deliverOrderConfirmationEmailOnce } from "@/lib/deliver-order-confirmation-email-once";
 import { deliverShiprocketBookingEmailOnce } from "@/lib/deliver-shiprocket-booking-email-once";
+import { pushOrderToShiprocket } from "@/lib/push-order-to-shiprocket";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -67,58 +67,9 @@ export async function POST(req: Request) {
     },
   });
 
-  try {
-    const addr = order.shippingAddress as unknown as {
-      fullName: string;
-      addressLine1: string;
-      addressLine2?: string;
-      city: string;
-      state: string;
-      pincode: string;
-      country: string;
-      phone: string;
-    };
-    const pickup = process.env.SHIPROCKET_PICKUP_LOCATION || "Primary";
-    const sr = await shiprocketCreateOrder({
-      orderId: order.orderNumber ?? order.id,
-      orderDate: new Date().toISOString().slice(0, 19).replace("T", " "),
-      pickupLocation: pickup,
-      billing_customer_name: addr.fullName.split(" ")[0] || addr.fullName,
-      billing_last_name: addr.fullName.split(" ").slice(1).join(" ") || "Customer",
-      billing_address: addr.addressLine1,
-      billing_address_2: addr.addressLine2,
-      billing_city: addr.city,
-      billing_pincode: addr.pincode,
-      billing_state: addr.state,
-      billing_country: addr.country,
-      billing_phone: addr.phone,
-      billing_email: order.email || "orders@viluxora.in",
-      order_items: order.items.map((i) => ({
-        name: i.name,
-        sku: i.productId ?? undefined,
-        units: i.quantity,
-        selling_price: i.price,
-      })),
-      payment_method: "Prepaid",
-      sub_total: order.totalAmount,
-      weight: 0.2,
-      length: 20,
-      breadth: 15,
-      height: 3,
-    });
-
-    await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        shiprocketOrderId: sr.order_id != null ? String(sr.order_id) : undefined,
-        shippingId: sr.shipment_id != null ? String(sr.shipment_id) : undefined,
-        trackingUrl: sr.awb_code
-          ? `https://shiprocket.co/tracking/${sr.awb_code}`
-          : undefined,
-      },
-    });
-  } catch (e) {
-    console.error("Shiprocket error (order still paid):", e);
+  const sr = await pushOrderToShiprocket(order.id);
+  if (!sr.ok) {
+    console.error("Shiprocket sync failed (order still paid):", sr.reason);
   }
 
   await deliverOrderConfirmationEmailOnce(order.id);

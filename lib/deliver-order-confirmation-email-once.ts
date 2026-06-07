@@ -10,7 +10,7 @@ export async function deliverOrderConfirmationEmailOnce(orderId: string): Promis
     where: {
       id: orderId,
       confirmationEmailSentAt: null,
-      paymentStatus: "Paid",
+      paymentStatus: { in: ["Paid", "COD"] },
     },
     data: { confirmationEmailSentAt: new Date() },
   });

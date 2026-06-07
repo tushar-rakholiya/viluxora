@@ -58,6 +58,11 @@ export async function sendOrderPaidConfirmationEmail(
   const successUrl = `${site}/order-success?orderId=${encodeURIComponent(publicId)}`;
   const trackPageUrl = `${site}/track-order?orderId=${encodeURIComponent(publicId)}`;
 
+  const isCod = order.paymentStatus === "COD";
+  const paidLine = isCod
+    ? "Thank you for your order at Vi.Luxora. Your cash on delivery order is confirmed."
+    : "Thank you for your order at Vi.Luxora. Payment is confirmed.";
+
   const rowsHtml = order.items
     .map(
       (i) =>
@@ -81,7 +86,7 @@ export async function sendOrderPaidConfirmationEmail(
   const html = `
   <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#3f3558;max-width:520px">
     <p>Hi${addr.fullName ? ` ${escapeHtml(addr.fullName.split(" ")[0] || addr.fullName)}` : ""},</p>
-    <p>Thank you for your order at Vi.Luxora. Payment is confirmed.</p>
+    <p>${paidLine}</p>
     <p style="font-size:15px"><strong>Order number:</strong> ${escapeHtml(publicId)}</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
       <thead><tr>
@@ -106,7 +111,7 @@ export async function sendOrderPaidConfirmationEmail(
   </div>`;
 
   const lines: string[] = [
-    `Thank you for your order at Vi.Luxora. Payment is confirmed.`,
+    paidLine,
     ``,
     `Order number: ${publicId}`,
     ``,
