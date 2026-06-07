@@ -1,15 +1,30 @@
 /**
  * Shiprocket REST helpers — token cached in-memory per runtime.
  * Docs: https://apidocs.shiprocket.in/
+ *
+ * Credentials: create an API User in Shiprocket (Settings → API → Configure).
+ * Use that email/password in env — NOT your main Shiprocket panel login.
  */
+
+import { formatShiprocketAuthError } from "@/lib/shiprocket-auth-errors";
 
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
+function trimEnv(v: string | undefined): string | undefined {
+  if (!v) return undefined;
+  return v.trim().replace(/^["']|["']$/g, "");
+}
+
 async function getToken(): Promise<string> {
-  const email = process.env.SHIPROCKET_EMAIL;
-  const password = process.env.SHIPROCKET_PASSWORD;
+  const staticToken = trimEnv(process.env.SHIPROCKET_API_TOKEN);
+  if (staticToken) return staticToken;
+
+  const email = trimEnv(process.env.SHIPROCKET_EMAIL);
+  const password = trimEnv(process.env.SHIPROCKET_PASSWORD);
   if (!email || !password) {
-    throw new Error("SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD must be set");
+    throw new Error(
+      "SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD must be set (Shiprocket API User — see Settings → API in Shiprocket panel)",
+    );
   }
   const now = Date.now();
   if (cachedToken && cachedToken.expiresAt > now + 60_000) {
@@ -20,13 +35,18 @@ async function getToken(): Promise<string> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
+  const text = await res.text();
   if (!res.ok) {
-    const t = await res.text();
-    throw new Error(`Shiprocket auth failed: ${res.status} ${t}`);
+    throw new Error(formatShiprocketAuthError(res.status, text));
   }
-  const data = (await res.json()) as { token?: string; message?: string };
+  let data: { token?: string; message?: string };
+  try {
+    data = JSON.parse(text) as { token?: string; message?: string };
+  } catch {
+    throw new Error(`Shiprocket auth invalid response: ${text.slice(0, 200)}`);
+  }
   if (!data.token) {
-    throw new Error(data.message || "Shiprocket: no token");
+    throw new Error(data.message || "Shiprocket: no token in response");
   }
   cachedToken = { token: data.token, expiresAt: now + 9 * 24 * 60 * 60 * 1000 };
   return data.token;

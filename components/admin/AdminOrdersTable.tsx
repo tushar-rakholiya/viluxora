@@ -251,7 +251,11 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
           {successMsg}
         </p>
       ) : null}
-      {error ? <p className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">{error}</p> : null}
+      {error ? (
+        <p className="whitespace-pre-wrap border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
+          {error}
+        </p>
+      ) : null}
       <table className="w-full min-w-[960px] text-left text-sm text-white/90">
         <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/50">
           <tr>
@@ -369,6 +373,25 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
                           </p>
                           {o.orderNumber ? (
                             <CopyTextButton value={o.orderNumber} label="Copy order #" className="mt-2" />
+                          ) : null}
+                          {o.shiprocketOrderId ? (
+                            <div className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-200/80">
+                                Shiprocket order ID
+                              </p>
+                              <p className="mt-1 font-mono text-base font-semibold text-emerald-100">
+                                {o.shiprocketOrderId}
+                              </p>
+                              <CopyTextButton
+                                value={o.shiprocketOrderId}
+                                label="Copy SR ID"
+                                className="mt-2"
+                              />
+                              <p className="mt-2 text-[11px] leading-relaxed text-emerald-100/70">
+                                AWB is created in Shiprocket when you book courier (Generate AWB). Paste
+                                AWB here when marking order Shipped.
+                              </p>
+                            </div>
                           ) : null}
                           <p className="mt-3 text-[10px] uppercase tracking-wide text-white/40">Internal ID</p>
                           <p className="mt-1 break-all font-mono text-xs text-white/55">{o._id}</p>

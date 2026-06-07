@@ -110,7 +110,8 @@ export async function pushOrderToShiprocket(
   if (!process.env.SHIPROCKET_EMAIL?.trim() || !process.env.SHIPROCKET_PASSWORD?.trim()) {
     return {
       ok: false,
-      reason: "Shiprocket not configured — set SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD on Vercel",
+      reason:
+        "Shiprocket not configured on Vercel. Add SHIPROCKET_EMAIL + SHIPROCKET_PASSWORD (API User from Shiprocket → Settings → API, not panel login).",
     };
   }
 
