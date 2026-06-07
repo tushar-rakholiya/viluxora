@@ -275,7 +275,9 @@ export function Header() {
         title="Bag"
       >
         <IconBag />
-        {count > 0 ? <span className="vx-header-badge">{count > 99 ? "99+" : count}</span> : null}
+        {session?.user && count > 0 ? (
+          <span className="vx-header-badge">{count > 99 ? "99+" : count}</span>
+        ) : null}
       </button>
     </>
   );

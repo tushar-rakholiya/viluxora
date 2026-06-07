@@ -57,7 +57,7 @@ export function WishlistCount() {
     prevRef.current = n;
   }, [n]);
 
-  if (n < 1) return null;
+  if (status !== "authenticated" || n < 1) return null;
   return (
     <span className={`vx-header-badge ${pop && !reduce ? "vx-badge-pop" : ""}`}>
       {n > 99 ? "99+" : n}

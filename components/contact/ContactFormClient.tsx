@@ -87,19 +87,21 @@ export function ContactFormClient() {
         <p className="mt-4 text-sm leading-relaxed text-[#3f3558]/90">
           An admin will read your message and answer you via your email. Thank you for your patience.
         </p>
-        <button
-          type="button"
-          onClick={() => setDone(false)}
-          className="mt-8 rounded-full bg-[#FF3E6C] px-8 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105"
-        >
-          Send another message
-        </button>
-        <Link
-          href="/shop"
-          className="ml-4 inline-flex rounded-full border border-[#FF3E6C]/35 bg-white px-6 py-2.5 text-sm font-semibold text-[#3f3558] transition hover:bg-white/90"
-        >
-          Continue shopping
-        </Link>
+        <div className="mt-8 flex flex-col gap-3 max-sm:items-stretch sm:flex-row sm:flex-wrap sm:items-center">
+          <button
+            type="button"
+            onClick={() => setDone(false)}
+            className="rounded-full bg-[#FF3E6C] px-8 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-105 max-sm:w-full max-sm:text-center sm:w-auto"
+          >
+            Send another message
+          </button>
+          <Link
+            href="/shop"
+            className="inline-flex items-center justify-center rounded-full border border-[#FF3E6C]/35 bg-white px-6 py-2.5 text-sm font-semibold text-[#3f3558] transition hover:bg-white/90 max-sm:w-full sm:ml-4 sm:w-auto"
+          >
+            Continue shopping
+          </Link>
+        </div>
       </div>
     );
   }

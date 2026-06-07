@@ -92,3 +92,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Could not save your request. Please try again." }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAdminFromRequest(req);
+  if (auth.error === "ServerError") {
+    return NextResponse.json({ error: "Cannot verify login." }, { status: 503 });
+  }
+  if (auth.error === "Forbidden" || auth.error === "Unauthorized") {
+    return NextResponse.json(
+      { error: auth.error === "Forbidden" ? "Forbidden" : "Not signed in." },
+      { status: auth.error === "Forbidden" ? 403 : 401 },
+    );
+  }
+
+  const id = new URL(req.url).searchParams.get("id")?.trim();
+  if (!id) {
+    return NextResponse.json({ error: "Missing id" }, { status: 400 });
+  }
+
+  try {
+    await prisma.customNailDesignRequest.delete({ where: { id } });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    return NextResponse.json({ error: "Failed to delete" }, { status: 500 });
+  }
+}

@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
-import { mergeShapeOptions, mergeSizeOptions } from "@/lib/nail-variants";
+import { mergeShapeOptions, mergeSizeOptions, NAIL_SHAPES, NAIL_SIZES } from "@/lib/nail-variants";
+import { slugify } from "@/lib/slug";
 
 type ColorOpt = { _id: string; name: string; slug: string; hex: string; active: boolean };
 type OccasionOpt = { _id: string; name: string; slug: string };
@@ -65,6 +66,9 @@ function packEnabled(selected: string[], allSlugs: string[]): string[] {
     selected.length === allSlugs.length && allSlugs.every((s) => selected.includes(s));
   return ok ? [] : selected.filter((s) => allSlugs.includes(s));
 }
+
+const DEFAULT_SHAPE_SLUGS = new Set(NAIL_SHAPES.map((s) => s.slug));
+const DEFAULT_SIZE_SLUGS = new Set(NAIL_SIZES.map((s) => s.slug));
 
 function formatApiFieldErrors(payload: {
   error?: unknown;
@@ -311,6 +315,38 @@ export function ProductForm({ productId, initial }: Props) {
     setEnabledSizes((prev) =>
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
     );
+  }
+
+  function removeShapeOption(opt: { slug: string; label: string }) {
+    setEnabledShapes((prev) => prev.filter((s) => s !== opt.slug));
+    if (!DEFAULT_SHAPE_SLUGS.has(opt.slug)) {
+      setExtraShapesText((prev) =>
+        prev
+          .split("\n")
+          .filter((line) => {
+            const t = line.trim();
+            if (!t) return false;
+            return slugify(t) !== opt.slug && t !== opt.label;
+          })
+          .join("\n"),
+      );
+    }
+  }
+
+  function removeSizeOption(opt: { slug: string; label: string }) {
+    setEnabledSizes((prev) => prev.filter((s) => s !== opt.slug));
+    if (!DEFAULT_SIZE_SLUGS.has(opt.slug)) {
+      setExtraSizesText((prev) =>
+        prev
+          .split("\n")
+          .filter((line) => {
+            const t = line.trim();
+            if (!t) return false;
+            return slugify(t) !== opt.slug && t !== opt.label;
+          })
+          .join("\n"),
+      );
+    }
   }
 
   function addGalleryRow() {
@@ -634,7 +670,7 @@ export function ProductForm({ productId, initial }: Props) {
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
           <p className="text-sm font-medium text-white/90">Nail shapes</p>
           <p className="mt-1 text-xs text-white/50">
-            One label per line (merged with defaults). Uncheck to hide a shape on this product.
+            One label per line (merged with defaults). Uncheck to hide on the storefront, or Remove to delete custom shapes.
           </p>
           <textarea
             rows={3}
@@ -645,18 +681,29 @@ export function ProductForm({ productId, initial }: Props) {
           />
           <div className="mt-3 flex flex-wrap gap-2">
             {shapeOpts.map((o) => (
-              <label
+              <div
                 key={o.slug}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white/90"
+                className="flex items-stretch overflow-hidden rounded-lg border border-white/20 bg-black/20"
               >
-                <input
-                  type="checkbox"
-                  checked={enabledShapes.includes(o.slug)}
-                  onChange={() => toggleShape(o.slug)}
-                  className="rounded border-white/30"
-                />
-                {o.label}
-              </label>
+                <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-white/90">
+                  <input
+                    type="checkbox"
+                    checked={enabledShapes.includes(o.slug)}
+                    onChange={() => toggleShape(o.slug)}
+                    className="rounded border-white/30"
+                  />
+                  {o.label}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => removeShapeOption(o)}
+                  className="border-l border-white/15 px-2.5 py-2 text-xs font-semibold text-white/55 transition hover:bg-red-500/20 hover:text-red-200"
+                  aria-label={`Remove ${o.label}`}
+                  title="Remove shape"
+                >
+                  Remove
+                </button>
+              </div>
             ))}
           </div>
         </div>
@@ -672,18 +719,29 @@ export function ProductForm({ productId, initial }: Props) {
           />
           <div className="mt-3 flex flex-wrap gap-2">
             {sizeOpts.map((o) => (
-              <label
+              <div
                 key={o.slug}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm text-white/90"
+                className="flex items-stretch overflow-hidden rounded-lg border border-white/20 bg-black/20"
               >
-                <input
-                  type="checkbox"
-                  checked={enabledSizes.includes(o.slug)}
-                  onChange={() => toggleSize(o.slug)}
-                  className="rounded border-white/30"
-                />
-                {o.label}
-              </label>
+                <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-white/90">
+                  <input
+                    type="checkbox"
+                    checked={enabledSizes.includes(o.slug)}
+                    onChange={() => toggleSize(o.slug)}
+                    className="rounded border-white/30"
+                  />
+                  {o.label}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => removeSizeOption(o)}
+                  className="border-l border-white/15 px-2.5 py-2 text-xs font-semibold text-white/55 transition hover:bg-red-500/20 hover:text-red-200"
+                  aria-label={`Remove ${o.label}`}
+                  title="Remove size"
+                >
+                  Remove
+                </button>
+              </div>
             ))}
           </div>
         </div>

@@ -10,7 +10,7 @@ import { formatInr } from "@/lib/format";
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import type { ClientProduct } from "@/lib/serialize";
 import {
-  isSlugEnabled,
+  enabledVariantOptions,
   mergeShapeOptions,
   mergeSizeOptions,
 } from "@/lib/nail-variants";
@@ -105,27 +105,32 @@ export function ProductQuickView() {
 
   const shapeRows = useMemo(() => {
     if (!product) return [];
-    const en = product.enabledShapes ?? [];
-    return shapeOpts.map((o) => ({
-      ...o,
-      available: isSlugEnabled(en, o.slug),
-    }));
+    return enabledVariantOptions(shapeOpts, product.enabledShapes ?? []);
   }, [product, shapeOpts]);
 
   const sizeRows = useMemo(() => {
     if (!product) return [];
-    const en = product.enabledSizes ?? [];
-    return sizeOpts.map((o) => ({
-      ...o,
-      available: isSlugEnabled(en, o.slug),
-    }));
+    return enabledVariantOptions(sizeOpts, product.enabledSizes ?? []);
   }, [product, sizeOpts]);
+
+  useEffect(() => {
+    if (shapeRows.length === 0) return;
+    if (!shapeRows.some((s) => s.slug === shape)) {
+      setShape(shapeRows[0]!.slug);
+    }
+  }, [shapeRows, shape]);
+
+  useEffect(() => {
+    if (sizeRows.length === 0) return;
+    if (!sizeRows.some((s) => s.slug === size)) {
+      setSize(sizeRows[0]!.slug);
+    }
+  }, [sizeRows, size]);
 
   const canAdd = useMemo(() => {
     if (!product) return false;
-    const shOk =
-      shapeRows.length === 0 || shapeRows.some((s) => s.slug === shape && s.available);
-    const szOk = sizeRows.length === 0 || sizeRows.some((s) => s.slug === size && s.available);
+    const shOk = shapeRows.length === 0 || shapeRows.some((s) => s.slug === shape);
+    const szOk = sizeRows.length === 0 || sizeRows.some((s) => s.slug === size);
     return shOk && szOk && !!mainImg;
   }, [product, shapeRows, sizeRows, shape, size, mainImg]);
 
@@ -289,14 +294,11 @@ export function ProductQuickView() {
                         <button
                           key={o.slug}
                           type="button"
-                          disabled={!o.available}
-                          onClick={() => o.available && setShape(o.slug)}
+                          onClick={() => setShape(o.slug)}
                           className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                             o.slug === shape
                               ? "bg-[#FF3E6C] text-white"
-                              : o.available
-                                ? "bg-white/70 text-[#2B2B2B] ring-1 ring-[#F8C8DC]/70"
-                                : "cursor-not-allowed bg-[#eee] text-[#999] line-through"
+                              : "bg-white/70 text-[#2B2B2B] ring-1 ring-[#F8C8DC]/70"
                           }`}
                         >
                           {o.label}
@@ -319,14 +321,11 @@ export function ProductQuickView() {
                         <button
                           key={o.slug}
                           type="button"
-                          disabled={!o.available}
-                          onClick={() => o.available && setSize(o.slug)}
+                          onClick={() => setSize(o.slug)}
                           className={`min-w-[2.25rem] rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                             o.slug === size
                               ? "bg-[#FF3E6C] text-white"
-                              : o.available
-                                ? "bg-white/70 text-[#2B2B2B] ring-1 ring-[#F8C8DC]/70"
-                                : "cursor-not-allowed bg-[#eee] text-[#999] line-through"
+                              : "bg-white/70 text-[#2B2B2B] ring-1 ring-[#F8C8DC]/70"
                           }`}
                         >
                           {o.label}

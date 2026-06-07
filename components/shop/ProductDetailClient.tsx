@@ -11,7 +11,7 @@ import { useCart } from "@/context/cart-context";
 import type { ClientProduct } from "@/lib/serialize";
 import { formatRsInr } from "@/lib/format";
 import { ProductGallery } from "@/components/shop/ProductGallery";
-import { isSlugEnabled, mergeShapeOptions, mergeSizeOptions } from "@/lib/nail-variants";
+import { enabledVariantOptions, mergeShapeOptions, mergeSizeOptions } from "@/lib/nail-variants";
 import { defaultNailSelections } from "@/lib/product-default-variants";
 import { ProductReviews, type ReviewDto } from "@/components/shop/ProductReviews";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
@@ -154,29 +154,37 @@ export function ProductDetailClient({
   const [size, setSize] = useState(defaults.nailSize ?? sizeOpts[0]?.slug ?? "");
   const [qty, setQty] = useState(1);
 
-  const shapeRows = useMemo(() => {
-    const enSh = product.enabledShapes ?? [];
-    return shapeOpts.map((o) => ({
-      ...o,
-      available: isSlugEnabled(enSh, o.slug),
-    }));
-  }, [shapeOpts, product.enabledShapes]);
+  const shapeRows = useMemo(
+    () => enabledVariantOptions(shapeOpts, product.enabledShapes ?? []),
+    [shapeOpts, product.enabledShapes],
+  );
 
-  const sizeRows = useMemo(() => {
-    const enSz = product.enabledSizes ?? [];
-    return sizeOpts.map((o) => ({
-      ...o,
-      available: isSlugEnabled(enSz, o.slug),
-    }));
-  }, [sizeOpts, product.enabledSizes]);
+  const sizeRows = useMemo(
+    () => enabledVariantOptions(sizeOpts, product.enabledSizes ?? []),
+    [sizeOpts, product.enabledSizes],
+  );
+
+  useEffect(() => {
+    if (shapeRows.length === 0) return;
+    if (!shapeRows.some((s) => s.slug === shape)) {
+      setShape(shapeRows[0]!.slug);
+    }
+  }, [shapeRows, shape]);
+
+  useEffect(() => {
+    if (sizeRows.length === 0) return;
+    if (!sizeRows.some((s) => s.slug === size)) {
+      setSize(sizeRows[0]!.slug);
+    }
+  }, [sizeRows, size]);
 
   const hl = useMemo(() => readHighlights(product), [product]);
 
   const mainImg = product.images[0] ?? "";
 
   const canAdd = useMemo(() => {
-    const shOk = shapeRows.length === 0 || shapeRows.some((s) => s.slug === shape && s.available);
-    const szOk = sizeRows.length === 0 || sizeRows.some((s) => s.slug === size && s.available);
+    const shOk = shapeRows.length === 0 || shapeRows.some((s) => s.slug === shape);
+    const szOk = sizeRows.length === 0 || sizeRows.some((s) => s.slug === size);
     return shOk && szOk && qty >= 1 && !!mainImg;
   }, [shapeRows, sizeRows, shape, size, qty, mainImg]);
 
@@ -271,18 +279,15 @@ export function ProductDetailClient({
     if (rightShown[i]) highlightTiles.push(rightShown[i]);
   }
 
-  const chipCls = (active: boolean, avail: boolean) =>
+  const chipCls = (active: boolean) =>
     [
       "rounded-xl border px-3 py-2 text-sm font-medium transition duration-300",
-      avail
-        ? active
-          ? "border-[#FF3E6C] bg-[#FF3E6C] text-white shadow-[0_8px_24px_rgba(255,62,108,0.25)]"
-          : "border-[#FF3E6C]/45 bg-white text-[#111111] hover:border-[#FF3E6C]"
-        : "cursor-not-allowed border-black/10 bg-[#f3f3f3] text-[#111]/35 line-through",
+      active
+        ? "border-[#FF3E6C] bg-[#FF3E6C] text-white shadow-[0_8px_24px_rgba(255,62,108,0.25)]"
+        : "border-[#FF3E6C]/45 bg-white text-[#111111] hover:border-[#FF3E6C]",
     ].join(" ");
 
-  const sizeChipCls = (active: boolean, avail: boolean) =>
-    `${chipCls(active, avail)} min-w-[2.75rem] text-center`;
+  const sizeChipCls = (active: boolean) => `${chipCls(active)} min-w-[2.75rem] text-center`;
 
   return (
     <>
@@ -327,9 +332,8 @@ export function ProductDetailClient({
                     <button
                       key={o.slug}
                       type="button"
-                      disabled={!o.available}
-                      onClick={() => o.available && setShape(o.slug)}
-                      className={chipCls(o.slug === shape, o.available)}
+                      onClick={() => setShape(o.slug)}
+                      className={chipCls(o.slug === shape)}
                     >
                       {o.label}
                     </button>
@@ -351,9 +355,8 @@ export function ProductDetailClient({
                     <button
                       key={o.slug}
                       type="button"
-                      disabled={!o.available}
-                      onClick={() => o.available && setSize(o.slug)}
-                      className={sizeChipCls(o.slug === size, o.available)}
+                      onClick={() => setSize(o.slug)}
+                      className={sizeChipCls(o.slug === size)}
                     >
                       {o.label}
                     </button>

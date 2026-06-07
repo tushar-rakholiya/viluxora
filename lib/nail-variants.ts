@@ -55,6 +55,11 @@ export function isSlugEnabled(enabledSlugs: string[], slug: string): boolean {
   return enabledSlugs.includes(slug);
 }
 
+/** Storefront: only options the admin enabled for this product. */
+export function enabledVariantOptions(opts: VariantOpt[], enabledSlugs: string[]): VariantOpt[] {
+  return opts.filter((o) => isSlugEnabled(enabledSlugs, o.slug));
+}
+
 export function defaultFeatureLabels(): string[] {
   return [
     "For all nail types",
