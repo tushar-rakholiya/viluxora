@@ -9,6 +9,7 @@ export type TrackOrderItem = {
 
 export type TrackOrderPayload = {
   id: string;
+  orderNumber?: string;
   paymentStatus: string;
   orderStatus: string;
   totalAmount: number;

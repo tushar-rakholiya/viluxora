@@ -69,7 +69,12 @@ function OrderTrackResult({ data }: { data: TrackOrderSuccess }) {
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7c6aa0]">
             Order ID
           </p>
-          <p className="mt-2 break-all font-mono text-sm font-semibold text-[#3f3558]">{order.id}</p>
+          <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#3f3558]">
+            {order.orderNumber ?? order.id}
+          </p>
+          {order.orderNumber ? (
+            <p className="mt-1 text-xs text-[#5b5470]/65">Digits-only order number for Shiprocket tracking</p>
+          ) : null}
           <p className="mt-1 text-sm text-[#3f3558]/65">Placed {formatDate(order.createdAt)}</p>
         </div>
         <div className="flex flex-wrap gap-2">

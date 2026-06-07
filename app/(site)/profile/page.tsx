@@ -7,6 +7,7 @@ import { formatInr } from "@/lib/format";
 import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
 import { vxPageShell } from "@/lib/storefront-classes";
 import { OrderStatusTimeline } from "@/components/profile/OrderStatusTimeline";
+import { backfillMissingOrderNumbers } from "@/lib/order-number";
 import type { OrderItem } from "@prisma/client";
 
 type ShippingAddr = {
@@ -22,6 +23,7 @@ type ShippingAddr = {
 
 type OrderRow = {
   _id: string;
+  orderNumber?: string;
   totalAmount: number;
   paymentStatus: string;
   orderStatus: string;
@@ -34,6 +36,10 @@ type OrderRow = {
 function shortOrderRef(id: string) {
   if (id.length <= 10) return id;
   return `…${id.slice(-8)}`;
+}
+
+function customerOrderId(o: { _id: string; orderNumber?: string }) {
+  return o.orderNumber?.trim() || o._id;
 }
 
 function formatOrderedAt(d: Date) {
@@ -52,6 +58,7 @@ export default async function ProfilePage() {
   let orders: OrderRow[] = [];
 
   try {
+    await backfillMissingOrderNumbers();
     const email = session.user.email?.toLowerCase();
     const raw = await prisma.order.findMany({
       where: {
@@ -77,6 +84,7 @@ export default async function ProfilePage() {
       const addr = o.shippingAddress as ShippingAddr | null;
       return {
         _id: o.id,
+        orderNumber: o.orderNumber ?? undefined,
         totalAmount: o.totalAmount,
         paymentStatus: o.paymentStatus,
         orderStatus: o.orderStatus,
@@ -139,9 +147,10 @@ export default async function ProfilePage() {
             <ul className="mt-8 space-y-8">
               {orders.map((o) => {
                 const awb = awbFromTrackingUrl(o.trackingUrl);
+                const publicOrderId = customerOrderId(o);
                 const trackHref = awb
-                  ? `/track-order?orderId=${encodeURIComponent(o._id)}&awb=${encodeURIComponent(awb)}`
-                  : `/track-order?orderId=${encodeURIComponent(o._id)}`;
+                  ? `/track-order?orderId=${encodeURIComponent(publicOrderId)}&awb=${encodeURIComponent(awb)}`
+                  : `/track-order?orderId=${encodeURIComponent(publicOrderId)}`;
 
                 return (
                 <li
@@ -153,12 +162,18 @@ export default async function ProfilePage() {
                       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9a92b0]">
                         Order ID
                       </p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-[#3f3558] break-all">
-                        {o._id}
+                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#3f3558]">
+                        {publicOrderId}
                       </p>
-                      <p className="mt-1 font-mono text-[10px] text-[#9a92b0]">
-                        Ref {shortOrderRef(o._id)}
-                      </p>
+                      {o.orderNumber ? (
+                        <p className="mt-1 text-[10px] text-[#9a92b0]">
+                          Use this number on Shiprocket and when tracking your order.
+                        </p>
+                      ) : (
+                        <p className="mt-1 font-mono text-[10px] text-[#9a92b0]">
+                          Ref {shortOrderRef(o._id)}
+                        </p>
+                      )}
                       <p className="mt-2 text-xs text-[#5b5470]/75">{formatOrderedAt(o.createdAt)}</p>
                       {awb ? (
                         <p className="mt-3 text-xs text-[#5b5470]/85">

@@ -47,6 +47,7 @@ export function orderToClient(o: PrismaOrder & { items: OrderItem[] }) {
   return {
     id: o.id,
     _id: o.id,
+    orderNumber: o.orderNumber ?? undefined,
     userId: o.userId ?? undefined,
     email: o.email ?? undefined,
     totalAmount: o.totalAmount,

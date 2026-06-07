@@ -6,6 +6,7 @@ import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
 import { shiprocketTrackingUrlFromAwb } from "@/lib/shiprocket-tracking-url";
 import { fetchShiprocketTrack } from "@/lib/fetch-shiprocket-track";
 import { mapOrderItems, type TrackOrderSuccess } from "@/lib/track-order-api";
+import { findOrderByIdOrNumber } from "@/lib/order-number";
 
 type ShippingAddr = {
   fullName?: string;
@@ -66,14 +67,11 @@ export async function POST(req: NextRequest) {
 
   if (mode === "order" || mode === "orderId" || !mode) {
     const orderId = value.trim();
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
+    const order = await findOrderByIdOrNumber(orderId, prisma, { items: true });
 
     if (!order) {
       return NextResponse.json(
-        { error: "Order not found. Use the order ID from your Vi.Luxora confirmation email." },
+        { error: "Order not found. Use the numeric order ID from your Vi.Luxora confirmation email." },
         { status: 404 },
       );
     }
@@ -109,6 +107,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       order: {
         id: order.id,
+        orderNumber: order.orderNumber ?? undefined,
         paymentStatus: order.paymentStatus,
         orderStatus: order.orderStatus,
         totalAmount: order.totalAmount,

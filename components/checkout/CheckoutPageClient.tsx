@@ -252,11 +252,12 @@ export function CheckoutPageClient() {
         }
 
         const orderId = initData.orderId as string;
+        const publicOrderId = (initData.orderNumber as string | undefined) ?? orderId;
 
         if (paymentMethod === "cod") {
           setCodConfirmOpen(false);
           clear();
-          router.push(`/order-success?orderId=${encodeURIComponent(orderId)}&cod=1`);
+          router.push(`/order-success?orderId=${encodeURIComponent(publicOrderId)}&cod=1`);
           return;
         }
 
@@ -294,7 +295,7 @@ export function CheckoutPageClient() {
               return;
             }
             clear();
-            router.push(`/order-success?orderId=${encodeURIComponent(orderId)}`);
+            router.push(`/order-success?orderId=${encodeURIComponent(publicOrderId)}`);
           },
           modal: { ondismiss: () => setLoading(false) },
           prefill: {

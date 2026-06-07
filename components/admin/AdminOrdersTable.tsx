@@ -5,9 +5,11 @@ import { filterByAdminSearch, useAdminSearchQuery } from "@/components/admin/adm
 import { formatInr } from "@/lib/format";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
+import { CopyTextButton } from "@/components/admin/CopyTextButton";
 
 export type AdminOrderRow = {
   _id: string;
+  orderNumber?: string;
   totalAmount: number;
   paymentStatus: string;
   orderStatus: string;
@@ -52,6 +54,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
     () =>
       filterByAdminSearch(orders, adminQ, (o) => [
         o._id,
+        o.orderNumber,
         o.email,
         o.shippingAddress?.fullName,
         ...(o.items?.map((i) => i.name) ?? []),
@@ -213,7 +216,7 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
         <thead className="border-b border-white/10 bg-white/5 text-xs uppercase text-white/50">
           <tr>
             <th className="px-3 py-3 w-8" />
-            <th className="px-3 py-3">ID</th>
+            <th className="px-3 py-3">Order ID</th>
             <th className="px-3 py-3">Customer</th>
             <th className="px-3 py-3">Amount</th>
             <th className="px-3 py-3">Payment</th>
@@ -248,8 +251,31 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
                         {expanded ? "▼" : "▶"}
                       </button>
                     </td>
-                    <td className="max-w-[100px] truncate px-3 py-3 font-mono text-xs text-white/60">
-                      {o._id}
+                    <td className="min-w-[140px] px-3 py-3">
+                      <div className="space-y-2">
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-white/45">
+                            Order #
+                          </p>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-sm font-semibold tabular-nums text-white">
+                              {o.orderNumber ?? "—"}
+                            </span>
+                            {o.orderNumber ? (
+                              <CopyTextButton value={o.orderNumber} label="Copy" />
+                            ) : null}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wide text-white/45">
+                            Internal ID
+                          </p>
+                          <p className="mt-0.5 break-all font-mono text-[10px] leading-relaxed text-white/55">
+                            {o._id}
+                          </p>
+                          <CopyTextButton value={o._id} label="Copy ID" className="mt-1" />
+                        </div>
+                      </div>
                     </td>
                     <td className="px-3 py-3 text-white/80">
                       {o.shippingAddress?.fullName ?? "—"}
@@ -294,6 +320,21 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
                   {expanded ? (
                     <tr className="border-b border-white/10 bg-white/[0.03]">
                       <td colSpan={8} className="px-4 py-4">
+                        <div className="mb-6 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-white/45">
+                            Order reference (Shiprocket / customer)
+                          </h3>
+                          <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#F8C8DC]">
+                            {o.orderNumber ?? "Pending assignment — refresh page"}
+                          </p>
+                          {o.orderNumber ? (
+                            <CopyTextButton value={o.orderNumber} label="Copy order #" className="mt-2" />
+                          ) : null}
+                          <p className="mt-3 text-[10px] uppercase tracking-wide text-white/40">Internal ID</p>
+                          <p className="mt-1 break-all font-mono text-xs text-white/55">{o._id}</p>
+                          <CopyTextButton value={o._id} label="Copy internal ID" className="mt-2" />
+                        </div>
+
                         <div className="grid gap-6 md:grid-cols-2">
                           <section>
                             <h3 className="text-xs font-semibold uppercase tracking-wide text-white/45">

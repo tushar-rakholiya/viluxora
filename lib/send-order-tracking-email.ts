@@ -6,6 +6,7 @@ import type { Order } from "@prisma/client";
 import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import { awbFromTrackingUrl } from "@/lib/awb-from-tracking-url";
+import { displayOrderId } from "@/lib/order-number";
 
 export type OrderTrackingEmailVariant = "shipped" | "awb_updated";
 
@@ -35,7 +36,8 @@ export async function sendOrderTrackingEmail(
   if (!key) return { ok: false, reason: "missing_key" };
 
   const site = getSiteBaseUrl();
-  const trackOnSite = `${site}/track-order?orderId=${encodeURIComponent(order.id)}${awb ? `&awb=${encodeURIComponent(awb)}` : ""}`;
+  const publicId = displayOrderId(order);
+  const trackOnSite = `${site}/track-order?orderId=${encodeURIComponent(publicId)}${awb ? `&awb=${encodeURIComponent(awb)}` : ""}`;
   const shiprocketTrack = order.trackingUrl ?? (awb ? `https://shiprocket.co/tracking/${awb}` : undefined);
 
   const isUpdate = variant === "awb_updated";
@@ -50,7 +52,7 @@ export async function sendOrderTrackingEmail(
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.65;color:#3f3558;max-width:520px">
       <p>Hi,</p>
       <p>${intro}</p>
-      <p style="font-size:15px"><strong>Order number:</strong> ${escapeHtml(order.id)}</p>
+      <p style="font-size:15px"><strong>Order number:</strong> ${escapeHtml(publicId)}</p>
       <div style="margin:20px 0;padding:16px;background:#f7f4fb;border-radius:8px">
         ${awb ? `<p style="margin:6px 0"><strong>AWB:</strong> <span style="font-family:monospace">${escapeHtml(awb)}</span></p>` : ""}
         ${shiprocketTrack ? `<p style="margin:6px 0"><a href="${escapeHtml(shiprocketTrack)}" style="color:#6b3fa0">Track on Shiprocket</a></p>` : ""}
@@ -71,7 +73,7 @@ export async function sendOrderTrackingEmail(
     "",
     textIntro,
     "",
-    `Order number: ${order.id}`,
+    `Order number: ${publicId}`,
     awb ? `AWB: ${awb}` : "",
     shiprocketTrack ? `Shiprocket track: ${shiprocketTrack}` : "",
     "",

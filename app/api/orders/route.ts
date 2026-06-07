@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, requireAdmin } from "@/lib/auth-helpers";
 import { orderToClient } from "@/lib/serialize";
+import { backfillMissingOrderNumbers } from "@/lib/order-number";
 
 export async function GET() {
   try {
     const admin = await requireAdmin();
     if (!admin.error) {
+      await backfillMissingOrderNumbers().catch((e) =>
+        console.error("[GET /api/orders] orderNumber backfill", e),
+      );
       const orders = await prisma.order.findMany({
         include: { items: true },
         orderBy: { createdAt: "desc" },
@@ -36,7 +40,7 @@ export async function GET() {
     const msg = e instanceof Error ? e.message : "Unknown error";
     console.error("[GET /api/orders]", msg);
     const hint =
-      msg.includes("shippedEmailSentAt") || msg.includes("Unknown column")
+      msg.includes("shippedEmailSentAt") || msg.includes("orderNumber") || msg.includes("Unknown column")
         ? "Database is missing new columns. Run: npx prisma db push (against production DATABASE_URL) or add shippedEmailSentAt on Railway."
         : "Failed to load orders";
     return NextResponse.json({ error: hint }, { status: 500 });

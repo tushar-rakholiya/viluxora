@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import type { Prisma } from "@prisma/client";
 import { validateCartVariants } from "@/lib/checkout-variants";
 import { computeCheckoutPricing } from "@/lib/checkout-pricing";
+import { allocateOrderNumber } from "@/lib/order-number";
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -94,8 +95,10 @@ export async function POST(req: Request) {
   };
 
   if (paymentMethod === "cod") {
+    const orderNumber = await allocateOrderNumber();
     const order = await prisma.order.create({
       data: {
+        orderNumber,
         userId: session!.user.id,
         email,
         totalAmount,
@@ -119,13 +122,16 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       orderId: order.id,
+      orderNumber: order.orderNumber,
       paymentMethod: "cod",
       pricing,
     });
   }
 
+  const orderNumber = await allocateOrderNumber();
   const order = await prisma.order.create({
     data: {
+      orderNumber,
       userId: session!.user.id,
       email,
       totalAmount,
@@ -175,6 +181,7 @@ export async function POST(req: Request) {
 
   return NextResponse.json({
     orderId: order.id,
+    orderNumber: order.orderNumber,
     razorpayOrderId,
     amount: amountPaise,
     currency: "INR",

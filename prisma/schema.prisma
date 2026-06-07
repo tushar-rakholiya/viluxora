@@ -197,6 +197,8 @@ model CollectionProduct {
 
 model Order {
   id                String   @id @default(cuid())
+  /// Customer-facing numeric order ID (e.g. 100001) — digits only, for Shiprocket & tracking.
+  orderNumber       String?  @unique
   userId            String?
   user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   email             String?

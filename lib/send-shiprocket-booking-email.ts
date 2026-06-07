@@ -1,6 +1,7 @@
 import type { Order } from "@prisma/client";
 import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
 import { getSiteBaseUrl } from "@/lib/site-url";
+import { displayOrderId } from "@/lib/order-number";
 
 function escapeHtml(s: string): string {
   return s
@@ -53,12 +54,13 @@ export async function sendShiprocketBookingNoticeEmail(
 
   const awb = awbFromTrackingUrl(order.trackingUrl);
   const site = getSiteBaseUrl();
-  const successUrl = `${site}/order-success?orderId=${encodeURIComponent(order.id)}`;
+  const publicId = displayOrderId(order);
+  const successUrl = `${site}/order-success?orderId=${encodeURIComponent(publicId)}`;
 
   const lines: string[] = [
     `Your Vi.Luxora order is booked for dispatch.`,
     ``,
-    `Order reference: ${order.id}`,
+    `Order reference: ${publicId}`,
   ];
   if (order.shiprocketOrderId) lines.push(`Shiprocket order ID: ${order.shiprocketOrderId}`);
   if (order.shippingId) lines.push(`Shipment ID: ${order.shippingId}`);
@@ -70,7 +72,7 @@ export async function sendShiprocketBookingNoticeEmail(
   <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#3f3558;max-width:520px">
     <p>Hi,</p>
     <p>Your <strong>Vi.Luxora</strong> order is booked for dispatch with our shipping partner.</p>
-    <p style="font-size:15px"><strong>Order reference:</strong> ${escapeHtml(order.id)}</p>
+    <p style="font-size:15px"><strong>Order reference:</strong> ${escapeHtml(publicId)}</p>
     <div style="margin:20px 0;padding:16px;background:#f7f4fb;border-radius:8px">
       ${order.shiprocketOrderId ? `<p style="margin:6px 0"><strong>Shiprocket order ID:</strong> ${escapeHtml(order.shiprocketOrderId)}</p>` : ""}
       ${order.shippingId ? `<p style="margin:6px 0"><strong>Shipment ID:</strong> ${escapeHtml(order.shippingId)}</p>` : ""}
@@ -90,7 +92,7 @@ export async function sendShiprocketBookingNoticeEmail(
     body: JSON.stringify({
       from,
       to: [to],
-      subject: `Your order is on the way — Vi.Luxora (${order.id.slice(0, 8)}…)`,
+      subject: `Your order is on the way — Vi.Luxora (#${publicId})`,
       html,
       text: lines.join("\n"),
     }),

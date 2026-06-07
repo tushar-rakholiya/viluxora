@@ -1,6 +1,7 @@
 import type { Order, OrderItem } from "@prisma/client";
 import { getResendApiKey, getResendFromForOtp } from "@/lib/resend-key";
 import { getSiteBaseUrl } from "@/lib/site-url";
+import { displayOrderId } from "@/lib/order-number";
 
 function escapeHtml(s: string): string {
   return s
@@ -53,8 +54,9 @@ export async function sendOrderPaidConfirmationEmail(
 
   const awb = awbFromTrackingUrl(order.trackingUrl);
   const site = getSiteBaseUrl();
-  const successUrl = `${site}/order-success?orderId=${encodeURIComponent(order.id)}`;
-  const trackPageUrl = `${site}/track-order?orderId=${encodeURIComponent(order.id)}`;
+  const publicId = displayOrderId(order);
+  const successUrl = `${site}/order-success?orderId=${encodeURIComponent(publicId)}`;
+  const trackPageUrl = `${site}/track-order?orderId=${encodeURIComponent(publicId)}`;
 
   const rowsHtml = order.items
     .map(
@@ -80,7 +82,7 @@ export async function sendOrderPaidConfirmationEmail(
   <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#3f3558;max-width:520px">
     <p>Hi${addr.fullName ? ` ${escapeHtml(addr.fullName.split(" ")[0] || addr.fullName)}` : ""},</p>
     <p>Thank you for your order at Vi.Luxora. Payment is confirmed.</p>
-    <p style="font-size:15px"><strong>Order number:</strong> ${escapeHtml(order.id)}</p>
+    <p style="font-size:15px"><strong>Order number:</strong> ${escapeHtml(publicId)}</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
       <thead><tr>
         <th style="text-align:left;padding:8px 0;border-bottom:2px solid #6b3fa0">Item</th>
@@ -106,7 +108,7 @@ export async function sendOrderPaidConfirmationEmail(
   const lines: string[] = [
     `Thank you for your order at Vi.Luxora. Payment is confirmed.`,
     ``,
-    `Order number: ${order.id}`,
+    `Order number: ${publicId}`,
     ``,
     ...order.items.map(
       (i) => `- ${i.name} x${i.quantity}  ₹${(i.price * i.quantity).toFixed(2)}`
@@ -141,7 +143,7 @@ export async function sendOrderPaidConfirmationEmail(
     body: JSON.stringify({
       from,
       to: [to],
-      subject: `Order confirmed — Vi.Luxora (${order.id.slice(0, 8)}…)`,
+      subject: `Order confirmed — Vi.Luxora (#${publicId})`,
       html,
       text,
     }),

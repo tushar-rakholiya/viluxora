@@ -79,7 +79,7 @@ export async function POST(req: Request) {
           };
           const pickup = process.env.SHIPROCKET_PICKUP_LOCATION || "Primary";
           const sr = await shiprocketCreateOrder({
-            orderId: order.id,
+            orderId: order.orderNumber ?? order.id,
             orderDate: new Date().toISOString().slice(0, 19).replace("T", " "),
             pickupLocation: pickup,
             billing_customer_name: addr.fullName.split(" ")[0] || addr.fullName,
