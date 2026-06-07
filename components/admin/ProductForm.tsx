@@ -67,8 +67,8 @@ function packEnabled(selected: string[], allSlugs: string[]): string[] {
   return ok ? [] : selected.filter((s) => allSlugs.includes(s));
 }
 
-const DEFAULT_SHAPE_SLUGS = new Set(NAIL_SHAPES.map((s) => s.slug));
-const DEFAULT_SIZE_SLUGS = new Set(NAIL_SIZES.map((s) => s.slug));
+const DEFAULT_SHAPE_SLUGS = new Set<string>(NAIL_SHAPES.map((s) => s.slug));
+const DEFAULT_SIZE_SLUGS = new Set<string>(NAIL_SIZES.map((s) => s.slug));
 
 function formatApiFieldErrors(payload: {
   error?: unknown;
