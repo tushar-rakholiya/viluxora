@@ -48,12 +48,13 @@ export interface CreateShipmentInput {
   billing_phone: string;
   order_items: Array<{
     name: string;
-    sku?: string;
+    sku: string;
     units: number;
     selling_price: number;
   }>;
   payment_method: "Prepaid" | "COD";
   sub_total: number;
+  total_discount?: number;
   length?: number;
   breadth?: number;
   height?: number;
@@ -79,6 +80,7 @@ export async function shiprocketCreateOrder(
     billing_country: body.billing_country || "India",
     billing_email: body.billing_email,
     billing_phone: body.billing_phone,
+    billing_isd_code: "+91",
     shipping_is_billing: true,
     shipping_customer_name: body.billing_customer_name,
     shipping_last_name: body.billing_last_name,
@@ -93,6 +95,10 @@ export async function shiprocketCreateOrder(
     order_items: body.order_items,
     payment_method: body.payment_method,
     sub_total: body.sub_total,
+    total_discount: body.total_discount ?? 0,
+    shipping_charges: 0,
+    giftwrap_charges: 0,
+    transaction_charges: 0,
     length: body.length ?? 20,
     breadth: body.breadth ?? 15,
     height: body.height ?? 3,
@@ -115,11 +121,55 @@ export async function shiprocketCreateOrder(
     throw new Error(`Shiprocket create order invalid JSON: ${text}`);
   }
   if (!res.ok) {
-    throw new Error(
-      `Shiprocket create order failed: ${res.status} ${json.message || text}`
-    );
+    const msg =
+      typeof json.message === "string"
+        ? json.message
+        : typeof json.error === "string"
+          ? json.error
+          : text.slice(0, 400);
+    throw new Error(`Shiprocket create order failed: ${res.status} ${msg}`);
   }
+
+  if (json.status_code != null && Number(json.status_code) >= 400) {
+    const msg = typeof json.message === "string" ? json.message : text.slice(0, 400);
+    throw new Error(`Shiprocket create order rejected: ${msg}`);
+  }
+
   return normalizeShiprocketAdhocCreateResponse(json);
+}
+
+/** List pickup location names configured in Shiprocket account. */
+export async function shiprocketListPickupLocations(): Promise<string[]> {
+  const token = await getToken();
+  const res = await fetch("https://apiv2.shiprocket.in/v1/external/settings/company/pickup", {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  const text = await res.text();
+  let json: Record<string, unknown>;
+  try {
+    json = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new Error(`Shiprocket pickup list invalid JSON: ${text.slice(0, 200)}`);
+  }
+  if (!res.ok) {
+    throw new Error(`Shiprocket pickup list failed: ${res.status} ${json.message ?? text.slice(0, 200)}`);
+  }
+
+  const data = json.data;
+  const rows = Array.isArray(data)
+    ? data
+    : data && typeof data === "object" && Array.isArray((data as Record<string, unknown>).shipping_address)
+      ? ((data as Record<string, unknown>).shipping_address as unknown[])
+      : [];
+
+  const names: string[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue;
+    const name = (row as Record<string, unknown>).pickup_location;
+    if (typeof name === "string" && name.trim()) names.push(name.trim());
+  }
+  return names;
 }
 
 /** Shiprocket sometimes nests ids under `payload` / `data` / `order`. */

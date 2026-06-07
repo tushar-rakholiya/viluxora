@@ -66,6 +66,46 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
   const [shipDraft, setShipDraft] = useState<{ id: string; awb: string } | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  async function syncShiprocket(id: string) {
+    setBusyId(id);
+    onError(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}/shiprocket-sync`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        shiprocketOrderId?: string;
+        order?: AdminOrderRow;
+      } | null;
+      if (!res.ok || !data?.ok) {
+        onError(data?.error ?? "Could not send order to Shiprocket");
+        return;
+      }
+      if (data.order) {
+        const next = {
+          ...data.order,
+          _id: String(data.order._id),
+          createdAt:
+            typeof data.order.createdAt === "string"
+              ? data.order.createdAt
+              : new Date(data.order.createdAt as unknown as Date).toISOString(),
+        };
+        onOrdersChange(orders.map((o) => (o._id === id ? { ...o, ...next } : o)));
+      }
+      setSuccessMsg(
+        `Order sent to Shiprocket${data.shiprocketOrderId ? ` (SR #${data.shiprocketOrderId})` : ""}. Check Shiprocket → Orders → New.`,
+      );
+    } catch {
+      onError("Network error sending to Shiprocket");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function patchOrder(
     id: string,
     body: { orderStatus?: string; paymentStatus?: string; awb?: string }
@@ -355,6 +395,18 @@ export function AdminOrdersTable({ orders, onOrdersChange, error, onError }: Pro
                                 SR {o.shiprocketOrderId ?? "—"}
                                 {o.shippingId ? ` · ${o.shippingId}` : ""}
                               </p>
+                            ) : (o.paymentStatus === "COD" || o.paymentStatus === "Paid") ? (
+                              <div className="mt-3">
+                                <p className="text-xs text-amber-200/90">Not in Shiprocket yet</p>
+                                <button
+                                  type="button"
+                                  disabled={busyId === o._id}
+                                  onClick={() => void syncShiprocket(o._id)}
+                                  className="mt-2 rounded-full border border-[#F8C8DC]/40 px-3 py-1.5 text-xs font-semibold text-[#F8C8DC] hover:bg-[#F8C8DC]/10 disabled:opacity-50"
+                                >
+                                  {busyId === o._id ? "Sending…" : "Send to Shiprocket"}
+                                </button>
+                              </div>
                             ) : null}
                             {o.trackingUrl ? (
                               <a

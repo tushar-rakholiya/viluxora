@@ -135,6 +135,8 @@ export async function POST(req: Request) {
       orderNumber: order.orderNumber,
       paymentMethod: "cod",
       pricing,
+      shiprocketSynced: sr.ok,
+      shiprocketError: sr.ok ? undefined : sr.reason,
     });
   }
 
