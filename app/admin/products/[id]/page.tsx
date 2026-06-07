@@ -45,6 +45,8 @@ export default async function EditProductPage({ params }: Props) {
             typeSlugs: client.typeSlugs ?? [],
             enabledShapes: client.enabledShapes ?? [],
             enabledSizes: client.enabledSizes ?? [],
+            excludedShapeSlugs: client.excludedShapeSlugs ?? [],
+            excludedSizeSlugs: client.excludedSizeSlugs ?? [],
             extraShapes: client.extraShapes ?? [],
             extraSizes: client.extraSizes ?? [],
             relatedProductIds: client.relatedProductIds ?? [],

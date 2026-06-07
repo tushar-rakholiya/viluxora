@@ -7,7 +7,9 @@ export default function NewProductPage() {
         New product
       </h1>
       <p className="mt-2 text-sm text-white/60">
-        Use HTTPS image URLs (e.g. from your CDN) or paths under <code className="font-mono">/public</code>.
+        Fields from your last <strong className="text-white/80">created</strong> product (shapes, sizes, text)
+        are copied here. Each saved product keeps its own data — editing an old product does not change others.
+        Use HTTPS image URLs or paths under <code className="font-mono">/public</code>.
       </p>
       <div className="mt-8 max-w-2xl">
         <ProductForm />

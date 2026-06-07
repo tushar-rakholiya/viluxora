@@ -1,10 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { normalizeAdminImageUrl } from "@/lib/admin-image-url";
-import { mergeShapeOptions, mergeSizeOptions, NAIL_SHAPES, NAIL_SIZES } from "@/lib/nail-variants";
+import {
+  mergeShapeOptions,
+  mergeSizeOptions,
+  NAIL_SHAPES,
+  NAIL_SIZES,
+  removedVariantOptions,
+} from "@/lib/nail-variants";
 import { slugify } from "@/lib/slug";
 
 type ColorOpt = { _id: string; name: string; slug: string; hex: string; active: boolean };
@@ -23,6 +29,8 @@ export type ProductFormInitial = {
   typeSlugs?: string[];
   enabledShapes?: string[];
   enabledSizes?: string[];
+  excludedShapeSlugs?: string[];
+  excludedSizeSlugs?: string[];
   extraShapes?: string[];
   extraSizes?: string[];
   relatedProductIds?: string[];
@@ -92,6 +100,28 @@ function packEnabled(selected: string[], allSlugs: string[]): string[] {
 const DEFAULT_SHAPE_SLUGS = new Set<string>(NAIL_SHAPES.map((s) => s.slug));
 const DEFAULT_SIZE_SLUGS = new Set<string>(NAIL_SIZES.map((s) => s.slug));
 
+function readStoredTemplate(): StoredProductTemplate | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(ADMIN_PRODUCT_TEMPLATE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredProductTemplate;
+  } catch {
+    return null;
+  }
+}
+
+function initialCatalogSlugs(
+  mergeFn: (extras: string[]) => { slug: string }[],
+  extras: string[],
+  excluded: string[] | undefined,
+): string[] {
+  const ex = new Set(excluded ?? []);
+  return mergeFn(extras)
+    .filter((o) => !ex.has(o.slug))
+    .map((o) => o.slug);
+}
+
 function formatApiFieldErrors(payload: {
   error?: unknown;
   fieldErrors?: Record<string, string[] | undefined>;
@@ -151,79 +181,97 @@ export function ProductForm({ productId, initial }: Props) {
     () => (initial?.extraSizes ?? []).join("\n")
   );
 
-  const [removedShapeSlugs, setRemovedShapeSlugs] = useState<Set<string>>(() =>
-    computeRemovedSlugs(
+  const [removedShapeSlugs, setRemovedShapeSlugs] = useState<Set<string>>(() => {
+    if (initial?.excludedShapeSlugs?.length) return new Set(initial.excludedShapeSlugs);
+    return computeRemovedSlugs(
       (extras) => mergeShapeOptions(extras),
       initial?.extraShapes ?? [],
       initial?.enabledShapes,
-    ),
-  );
+    );
+  });
 
-  const [removedSizeSlugs, setRemovedSizeSlugs] = useState<Set<string>>(() =>
-    computeRemovedSlugs(
+  const [removedSizeSlugs, setRemovedSizeSlugs] = useState<Set<string>>(() => {
+    if (initial?.excludedSizeSlugs?.length) return new Set(initial.excludedSizeSlugs);
+    return computeRemovedSlugs(
       (extras) => mergeSizeOptions(extras),
       initial?.extraSizes ?? [],
       initial?.enabledSizes,
-    ),
+    );
+  });
+
+  const shapeExtraLines = useMemo(
+    () =>
+      extraShapesText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [extraShapesText],
+  );
+
+  const sizeExtraLines = useMemo(
+    () =>
+      extraSizesText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [extraSizesText],
   );
 
   const shapeOpts = useMemo(() => {
-    const lines = extraShapesText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    return mergeShapeOptions(lines).filter((o) => !removedShapeSlugs.has(o.slug));
-  }, [extraShapesText, removedShapeSlugs]);
+    return mergeShapeOptions(shapeExtraLines).filter((o) => !removedShapeSlugs.has(o.slug));
+  }, [shapeExtraLines, removedShapeSlugs]);
 
   const sizeOpts = useMemo(() => {
-    const lines = extraSizesText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    return mergeSizeOptions(lines).filter((o) => !removedSizeSlugs.has(o.slug));
-  }, [extraSizesText, removedSizeSlugs]);
+    return mergeSizeOptions(sizeExtraLines).filter((o) => !removedSizeSlugs.has(o.slug));
+  }, [sizeExtraLines, removedSizeSlugs]);
 
   const addableShapes = useMemo(
-    () => NAIL_SHAPES.filter((s) => removedShapeSlugs.has(s.slug)),
-    [removedShapeSlugs],
+    () => removedVariantOptions(removedShapeSlugs, shapeExtraLines, "shape"),
+    [removedShapeSlugs, shapeExtraLines],
   );
 
   const addableSizes = useMemo(
-    () => NAIL_SIZES.filter((s) => removedSizeSlugs.has(s.slug)),
-    [removedSizeSlugs],
+    () => removedVariantOptions(removedSizeSlugs, sizeExtraLines, "size"),
+    [removedSizeSlugs, sizeExtraLines],
   );
 
+  const prevShapeCatalogRef = useRef<string[]>([]);
+  const prevSizeCatalogRef = useRef<string[]>([]);
+  const templateAppliedRef = useRef(false);
+
   const [enabledShapes, setEnabledShapes] = useState<string[]>(() => {
+    const catalog = initialCatalogSlugs(
+      mergeShapeOptions,
+      initial?.extraShapes ?? [],
+      initial?.excludedShapeSlugs,
+    );
     const en = initial?.enabledShapes ?? [];
-    const all = mergeShapeOptions(initial?.extraShapes ?? [])
-      .filter((o) => !computeRemovedSlugs(
-        (extras) => mergeShapeOptions(extras),
-        initial?.extraShapes ?? [],
-        initial?.enabledShapes,
-      ).has(o.slug))
-      .map((o) => o.slug);
-    if (en.length === 0) return all;
-    return en.filter((s) => all.includes(s));
+    if (catalog.length === 0 && !initial) return NAIL_SHAPES.map((s) => s.slug);
+    if (en.length === 0) return catalog;
+    return en.filter((s) => catalog.includes(s));
   });
 
   const [enabledSizes, setEnabledSizes] = useState<string[]>(() => {
+    const catalog = initialCatalogSlugs(
+      mergeSizeOptions,
+      initial?.extraSizes ?? [],
+      initial?.excludedSizeSlugs,
+    );
     const en = initial?.enabledSizes ?? [];
-    const all = mergeSizeOptions(initial?.extraSizes ?? [])
-      .filter((o) => !computeRemovedSlugs(
-        (extras) => mergeSizeOptions(extras),
-        initial?.extraSizes ?? [],
-        initial?.enabledSizes,
-      ).has(o.slug))
-      .map((o) => o.slug);
-    if (en.length === 0) return all;
-    return en.filter((s) => all.includes(s));
+    if (catalog.length === 0 && !initial) return NAIL_SIZES.map((s) => s.slug);
+    if (en.length === 0) return catalog;
+    return en.filter((s) => catalog.includes(s));
   });
 
   useEffect(() => {
     const catalogSlugs = shapeOpts.map((o) => o.slug);
-    setEnabledShapes((prev) => {
-      const next = prev.filter((s) => catalogSlugs.includes(s));
-      for (const s of catalogSlugs) {
+    const prev = prevShapeCatalogRef.current;
+    const added = catalogSlugs.filter((s) => !prev.includes(s));
+    prevShapeCatalogRef.current = catalogSlugs;
+
+    setEnabledShapes((prevEnabled) => {
+      let next = prevEnabled.filter((s) => catalogSlugs.includes(s));
+      for (const s of added) {
         if (!next.includes(s)) next.push(s);
       }
       return next;
@@ -232,9 +280,13 @@ export function ProductForm({ productId, initial }: Props) {
 
   useEffect(() => {
     const catalogSlugs = sizeOpts.map((o) => o.slug);
-    setEnabledSizes((prev) => {
-      const next = prev.filter((s) => catalogSlugs.includes(s));
-      for (const s of catalogSlugs) {
+    const prev = prevSizeCatalogRef.current;
+    const added = catalogSlugs.filter((s) => !prev.includes(s));
+    prevSizeCatalogRef.current = catalogSlugs;
+
+    setEnabledSizes((prevEnabled) => {
+      let next = prevEnabled.filter((s) => catalogSlugs.includes(s));
+      for (const s of added) {
         if (!next.includes(s)) next.push(s);
       }
       return next;
@@ -313,35 +365,31 @@ export function ProductForm({ productId, initial }: Props) {
   }, []);
 
   useEffect(() => {
-    if (productId) return;
-    try {
-      const raw = localStorage.getItem(ADMIN_PRODUCT_TEMPLATE_KEY);
-      if (!raw) return;
-      const t = JSON.parse(raw) as StoredProductTemplate;
-      if (typeof t.description === "string") setDescription(t.description);
-      if (typeof t.category === "string") setCategory(t.category);
-      if (typeof t.careContent === "string") setCareContent(t.careContent);
-      if (typeof t.longLastingContent === "string") setLongLastingContent(t.longLastingContent);
-      if (typeof t.reusableAccordionContent === "string")
-        setReusableAccordionContent(t.reusableAccordionContent);
-      if (typeof t.shippingContent === "string") setShippingContent(t.shippingContent);
-      if (typeof t.prepaidOfferText === "string") setPrepaidOfferText(t.prepaidOfferText);
-      if (typeof t.extraShapesText === "string") setExtraShapesText(t.extraShapesText);
-      if (typeof t.extraSizesText === "string") setExtraSizesText(t.extraSizesText);
-      if (typeof t.relatedIdsText === "string") setRelatedIdsText(t.relatedIdsText);
-      if (Array.isArray(t.removedShapeSlugs)) setRemovedShapeSlugs(new Set(t.removedShapeSlugs));
-      if (Array.isArray(t.removedSizeSlugs)) setRemovedSizeSlugs(new Set(t.removedSizeSlugs));
-      if (Array.isArray(t.enabledShapes)) setEnabledShapes(t.enabledShapes);
-      if (Array.isArray(t.enabledSizes)) setEnabledSizes(t.enabledSizes);
-      if (typeof t.highlightCod === "boolean") setHighlightCod(t.highlightCod);
-      if (typeof t.highlightReusableChip === "boolean") setHighlightReusableChip(t.highlightReusableChip);
-      if (typeof t.highlightPrepaidLine === "boolean") setHighlightPrepaidLine(t.highlightPrepaidLine);
-      if (typeof t.highlightEasyReplace === "boolean") setHighlightEasyReplace(t.highlightEasyReplace);
-      if (typeof t.highlightFreeDelivery === "boolean") setHighlightFreeDelivery(t.highlightFreeDelivery);
-      if (typeof t.highlightSalonQuality === "boolean") setHighlightSalonQuality(t.highlightSalonQuality);
-    } catch {
-      /* ignore */
-    }
+    if (productId || templateAppliedRef.current) return;
+    templateAppliedRef.current = true;
+    const t = readStoredTemplate();
+    if (!t) return;
+    if (typeof t.description === "string") setDescription(t.description);
+    if (typeof t.category === "string") setCategory(t.category);
+    if (typeof t.careContent === "string") setCareContent(t.careContent);
+    if (typeof t.longLastingContent === "string") setLongLastingContent(t.longLastingContent);
+    if (typeof t.reusableAccordionContent === "string")
+      setReusableAccordionContent(t.reusableAccordionContent);
+    if (typeof t.shippingContent === "string") setShippingContent(t.shippingContent);
+    if (typeof t.prepaidOfferText === "string") setPrepaidOfferText(t.prepaidOfferText);
+    if (typeof t.extraShapesText === "string") setExtraShapesText(t.extraShapesText);
+    if (typeof t.extraSizesText === "string") setExtraSizesText(t.extraSizesText);
+    if (typeof t.relatedIdsText === "string") setRelatedIdsText(t.relatedIdsText);
+    if (Array.isArray(t.removedShapeSlugs)) setRemovedShapeSlugs(new Set(t.removedShapeSlugs));
+    if (Array.isArray(t.removedSizeSlugs)) setRemovedSizeSlugs(new Set(t.removedSizeSlugs));
+    if (Array.isArray(t.enabledShapes)) setEnabledShapes(t.enabledShapes);
+    if (Array.isArray(t.enabledSizes)) setEnabledSizes(t.enabledSizes);
+    if (typeof t.highlightCod === "boolean") setHighlightCod(t.highlightCod);
+    if (typeof t.highlightReusableChip === "boolean") setHighlightReusableChip(t.highlightReusableChip);
+    if (typeof t.highlightPrepaidLine === "boolean") setHighlightPrepaidLine(t.highlightPrepaidLine);
+    if (typeof t.highlightEasyReplace === "boolean") setHighlightEasyReplace(t.highlightEasyReplace);
+    if (typeof t.highlightFreeDelivery === "boolean") setHighlightFreeDelivery(t.highlightFreeDelivery);
+    if (typeof t.highlightSalonQuality === "boolean") setHighlightSalonQuality(t.highlightSalonQuality);
   }, [productId]);
 
   function toggleSlug(slug: string) {
@@ -426,6 +474,7 @@ export function ProductForm({ productId, initial }: Props) {
       next.delete(slug);
       return next;
     });
+    setEnabledShapes((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
   }
 
   function restoreSize(slug: string) {
@@ -434,6 +483,7 @@ export function ProductForm({ productId, initial }: Props) {
       next.delete(slug);
       return next;
     });
+    setEnabledSizes((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
   }
 
   function persistProductTemplate() {
@@ -536,6 +586,8 @@ export function ProductForm({ productId, initial }: Props) {
         typeSlugs,
         enabledShapes: shapePayload,
         enabledSizes: sizePayload,
+        excludedShapeSlugs: [...removedShapeSlugs],
+        excludedSizeSlugs: [...removedSizeSlugs],
         extraShapes,
         extraSizes,
         relatedProductIds,
@@ -592,7 +644,9 @@ export function ProductForm({ productId, initial }: Props) {
         return;
       }
 
-      persistProductTemplate();
+      if (!productId) {
+        persistProductTemplate();
+      }
 
       router.push("/admin/products");
       router.refresh();
@@ -620,8 +674,9 @@ export function ProductForm({ productId, initial }: Props) {
         Product page content is driven by these fields: gallery URLs (main, hover, then extra hover /
         gallery), variant shapes and sizes, shop filters (category + colours), highlights, accordions,
         and related product IDs for &quot;You might also like&quot;. Empty price defaults to ₹99; empty
-        name becomes &quot;New product&quot;. Shape, size, and text fields from your last saved product are remembered in this browser for each new{" "}
-        <strong className="text-white/80">create</strong>.
+        name becomes &quot;New product&quot;. When you <strong className="text-white/80">create</strong> a
+        product, its shapes, sizes, and text fields are saved as a template for the next new product only —
+        existing products are never changed.
       </p>
       <form onSubmit={submit} className="space-y-4">
         <label className="block text-sm text-white/80">
@@ -770,8 +825,8 @@ export function ProductForm({ productId, initial }: Props) {
         <div className="rounded-xl border border-white/15 bg-black/15 p-4">
           <p className="text-sm font-medium text-white/90">Nail shapes</p>
           <p className="mt-1 text-xs text-white/50">
-            One custom label per line. Remove deletes a shape from this product. Uncheck to hide on the storefront.
-            New products copy shapes from your last saved product.
+            One custom label per line. Remove moves a shape to “Add shape back”. Uncheck hides on the storefront.
+            New products only copy the last created product — saved products stay unchanged.
           </p>
           <textarea
             rows={3}

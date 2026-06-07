@@ -10,6 +10,10 @@ export function productToClient(p: Product) {
   const typeSlugs = (p.typeSlugs as unknown as string[]) ?? [];
   const enabledShapes = (p.enabledShapes as unknown as string[]) ?? [];
   const enabledSizes = (p.enabledSizes as unknown as string[]) ?? [];
+  const excludedShapeSlugs =
+    ((p as Product & { excludedShapeSlugs?: unknown }).excludedShapeSlugs as string[] | undefined) ?? [];
+  const excludedSizeSlugs =
+    ((p as Product & { excludedSizeSlugs?: unknown }).excludedSizeSlugs as string[] | undefined) ?? [];
   const extraShapes = (p.extraShapes as unknown as string[]) ?? [];
   const extraSizes = (p.extraSizes as unknown as string[]) ?? [];
   const relatedProductIds = (p.relatedProductIds as unknown as string[]) ?? [];
@@ -26,6 +30,8 @@ export function productToClient(p: Product) {
     typeSlugs,
     enabledShapes,
     enabledSizes,
+    excludedShapeSlugs,
+    excludedSizeSlugs,
     extraShapes,
     extraSizes,
     relatedProductIds,

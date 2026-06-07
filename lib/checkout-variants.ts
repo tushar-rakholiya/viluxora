@@ -1,8 +1,8 @@
 import type { Product } from "@prisma/client";
 import {
   isSlugEnabled,
-  mergeShapeOptions,
-  mergeSizeOptions,
+  productShapeOptions,
+  productSizeOptions,
 } from "@/lib/nail-variants";
 
 export function validateCartVariants(
@@ -12,8 +12,10 @@ export function validateCartVariants(
 ): { ok: true } | { ok: false; error: string } {
   const extraSh = (product.extraShapes as unknown as string[]) ?? [];
   const extraSz = (product.extraSizes as unknown as string[]) ?? [];
-  const shapes = mergeShapeOptions(extraSh);
-  const sizes = mergeSizeOptions(extraSz);
+  const excludedSh = (product.excludedShapeSlugs as unknown as string[]) ?? [];
+  const excludedSz = (product.excludedSizeSlugs as unknown as string[]) ?? [];
+  const shapes = productShapeOptions(extraSh, excludedSh);
+  const sizes = productSizeOptions(extraSz, excludedSz);
 
   const enSh = (product.enabledShapes as unknown as string[]) ?? [];
   const enSz = (product.enabledSizes as unknown as string[]) ?? [];

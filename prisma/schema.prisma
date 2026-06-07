@@ -68,6 +68,8 @@ model Product {
   b1g1        Boolean  @default(false) // Buy 1 Get 1 — pairs cheapest free at checkout
   enabledShapes Json   @default("[]") // enabled nail shape slugs; [] = all shapes available
   enabledSizes  Json   @default("[]") // enabled size slugs; [] = all sizes available
+  excludedShapeSlugs Json @default("[]") // shape slugs removed from this product's catalog
+  excludedSizeSlugs  Json @default("[]") // size slugs removed from this product's catalog
   extraShapes     Json   @default("[]") // string[] custom labels (slugified); merged with catalog shapes
   extraSizes      Json   @default("[]") // string[] custom size labels
   saleEndsAt    DateTime?

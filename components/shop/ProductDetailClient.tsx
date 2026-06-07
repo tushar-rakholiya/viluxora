@@ -11,7 +11,7 @@ import { useCart } from "@/context/cart-context";
 import type { ClientProduct } from "@/lib/serialize";
 import { formatRsInr } from "@/lib/format";
 import { ProductGallery } from "@/components/shop/ProductGallery";
-import { enabledVariantOptions, mergeShapeOptions, mergeSizeOptions } from "@/lib/nail-variants";
+import { enabledVariantOptions, productShapeOptions, productSizeOptions } from "@/lib/nail-variants";
 import { defaultNailSelections } from "@/lib/product-default-variants";
 import { ProductReviews, type ReviewDto } from "@/components/shop/ProductReviews";
 import type { ProductCardProduct } from "@/components/shop/ProductCard";
@@ -147,8 +147,14 @@ export function ProductDetailClient({
   const ease = [0.22, 1, 0.36, 1] as const;
   const defaults = useMemo(() => defaultNailSelections(product), [product]);
 
-  const shapeOpts = useMemo(() => mergeShapeOptions(product.extraShapes ?? []), [product.extraShapes]);
-  const sizeOpts = useMemo(() => mergeSizeOptions(product.extraSizes ?? []), [product.extraSizes]);
+  const shapeOpts = useMemo(
+    () => productShapeOptions(product.extraShapes ?? [], product.excludedShapeSlugs ?? []),
+    [product.extraShapes, product.excludedShapeSlugs],
+  );
+  const sizeOpts = useMemo(
+    () => productSizeOptions(product.extraSizes ?? [], product.excludedSizeSlugs ?? []),
+    [product.extraSizes, product.excludedSizeSlugs],
+  );
 
   const [shape, setShape] = useState(defaults.nailShape ?? shapeOpts[0]?.slug ?? "");
   const [size, setSize] = useState(defaults.nailSize ?? sizeOpts[0]?.slug ?? "");

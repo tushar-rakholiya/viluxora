@@ -11,8 +11,8 @@ import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import type { ClientProduct } from "@/lib/serialize";
 import {
   enabledVariantOptions,
-  mergeShapeOptions,
-  mergeSizeOptions,
+  productShapeOptions,
+  productSizeOptions,
 } from "@/lib/nail-variants";
 import { defaultNailSelections } from "@/lib/product-default-variants";
 
@@ -69,12 +69,35 @@ export function ProductQuickView() {
   const [shape, setShape] = useState("");
   const [size, setSize] = useState("");
 
+  const imgs = product?.images ?? preview?.images ?? [];
+  const mainImg = imgs[imgIdx] ?? imgs[0] ?? "";
+  const canNav = imgs.length > 1;
+
+  const shapeOptsAll = useMemo(
+    () => (product ? productShapeOptions(product.extraShapes ?? [], product.excludedShapeSlugs ?? []) : []),
+    [product],
+  );
+  const sizeOptsAll = useMemo(
+    () => (product ? productSizeOptions(product.extraSizes ?? [], product.excludedSizeSlugs ?? []) : []),
+    [product],
+  );
+
+  const shapeRows = useMemo(() => {
+    if (!product) return [];
+    return enabledVariantOptions(shapeOptsAll, product.enabledShapes ?? []);
+  }, [product, shapeOptsAll]);
+
+  const sizeRows = useMemo(() => {
+    if (!product) return [];
+    return enabledVariantOptions(sizeOptsAll, product.enabledSizes ?? []);
+  }, [product, sizeOptsAll]);
+
   useEffect(() => {
     if (!product) return;
     const d = defaultNailSelections(product);
-    setShape(d.nailShape ?? mergeShapeOptions(product.extraShapes ?? [])[0]?.slug ?? "");
-    setSize(d.nailSize ?? mergeSizeOptions(product.extraSizes ?? [])[0]?.slug ?? "");
-  }, [product]);
+    setShape(d.nailShape ?? shapeOptsAll[0]?.slug ?? "");
+    setSize(d.nailSize ?? sizeOptsAll[0]?.slug ?? "");
+  }, [product, shapeOptsAll, sizeOptsAll]);
 
   useEffect(() => {
     if (!slug) return;
@@ -89,29 +112,6 @@ export function ProductQuickView() {
       document.body.style.overflow = prev;
     };
   }, [slug, close]);
-
-  const imgs = product?.images ?? preview?.images ?? [];
-  const mainImg = imgs[imgIdx] ?? imgs[0] ?? "";
-  const canNav = imgs.length > 1;
-
-  const shapeOpts = useMemo(
-    () => (product ? mergeShapeOptions(product.extraShapes ?? []) : []),
-    [product]
-  );
-  const sizeOpts = useMemo(
-    () => (product ? mergeSizeOptions(product.extraSizes ?? []) : []),
-    [product]
-  );
-
-  const shapeRows = useMemo(() => {
-    if (!product) return [];
-    return enabledVariantOptions(shapeOpts, product.enabledShapes ?? []);
-  }, [product, shapeOpts]);
-
-  const sizeRows = useMemo(() => {
-    if (!product) return [];
-    return enabledVariantOptions(sizeOpts, product.enabledSizes ?? []);
-  }, [product, sizeOpts]);
 
   useEffect(() => {
     if (shapeRows.length === 0) return;

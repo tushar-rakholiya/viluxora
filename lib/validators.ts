@@ -68,6 +68,8 @@ export const productCreateSchema = z.object({
   b1g1: z.boolean().optional().default(false),
   enabledShapes: z.array(z.string()).optional().default([]),
   enabledSizes: z.array(z.string()).optional().default([]),
+  excludedShapeSlugs: z.array(z.string()).optional().default([]),
+  excludedSizeSlugs: z.array(z.string()).optional().default([]),
   extraShapes: z.array(z.string()).optional().default([]),
   extraSizes: z.array(z.string()).optional().default([]),
   relatedProductIds: z.array(z.string()).optional().default([]),

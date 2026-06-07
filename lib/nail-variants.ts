@@ -60,6 +60,40 @@ export function enabledVariantOptions(opts: VariantOpt[], enabledSlugs: string[]
   return opts.filter((o) => isSlugEnabled(enabledSlugs, o.slug));
 }
 
+/** Product catalog minus shapes/sizes the admin removed for this product. */
+export function productVariantCatalog(
+  mergeFn: (extras: string[]) => VariantOpt[],
+  extras: string[],
+  excludedSlugs: string[],
+): VariantOpt[] {
+  const excluded = new Set(excludedSlugs);
+  return mergeFn(extras).filter((o) => !excluded.has(o.slug));
+}
+
+export function productShapeOptions(extraLabels: string[], excludedSlugs: string[]): VariantOpt[] {
+  return productVariantCatalog(mergeShapeOptions, extraLabels, excludedSlugs);
+}
+
+export function productSizeOptions(extraLabels: string[], excludedSlugs: string[]): VariantOpt[] {
+  return productVariantCatalog(mergeSizeOptions, extraLabels, excludedSlugs);
+}
+
+/** Labels for shapes/sizes in the “add back” pool (defaults + custom). */
+export function removedVariantOptions(
+  removedSlugs: Iterable<string>,
+  extraLabels: string[],
+  kind: "shape" | "size",
+): VariantOpt[] {
+  const labelMap = new Map<string, string>();
+  const defaults = kind === "shape" ? NAIL_SHAPES : NAIL_SIZES;
+  const mergeFn = kind === "shape" ? mergeShapeOptions : mergeSizeOptions;
+  for (const d of defaults) labelMap.set(d.slug, d.label);
+  for (const o of mergeFn(extraLabels)) labelMap.set(o.slug, o.label);
+  return [...removedSlugs]
+    .map((slug) => ({ slug, label: labelMap.get(slug) ?? slug }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
 export function defaultFeatureLabels(): string[] {
   return [
     "For all nail types",

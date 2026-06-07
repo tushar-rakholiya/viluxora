@@ -1,8 +1,8 @@
 import type { ClientProduct } from "@/lib/serialize";
 import {
   isSlugEnabled,
-  mergeShapeOptions,
-  mergeSizeOptions,
+  productShapeOptions,
+  productSizeOptions,
 } from "@/lib/nail-variants";
 
 /** First in-stock shape/size for quick-add (cards, list). */
@@ -10,8 +10,8 @@ export function defaultNailSelections(p: ClientProduct): {
   nailShape?: string;
   nailSize?: string;
 } {
-  const shapes = mergeShapeOptions(p.extraShapes ?? []);
-  const sizes = mergeSizeOptions(p.extraSizes ?? []);
+  const shapes = productShapeOptions(p.extraShapes ?? [], p.excludedShapeSlugs ?? []);
+  const sizes = productSizeOptions(p.extraSizes ?? [], p.excludedSizeSlugs ?? []);
   const enSh = p.enabledShapes ?? [];
   const enSz = p.enabledSizes ?? [];
 

@@ -78,6 +78,8 @@ export async function PUT(req: Request, { params }: Params) {
   if (u.b1g1 !== undefined) data.b1g1 = u.b1g1;
   if (u.enabledShapes !== undefined) data.enabledShapes = u.enabledShapes as Prisma.InputJsonValue;
   if (u.enabledSizes !== undefined) data.enabledSizes = u.enabledSizes as Prisma.InputJsonValue;
+  if (u.excludedShapeSlugs !== undefined) data.excludedShapeSlugs = u.excludedShapeSlugs as Prisma.InputJsonValue;
+  if (u.excludedSizeSlugs !== undefined) data.excludedSizeSlugs = u.excludedSizeSlugs as Prisma.InputJsonValue;
   if (u.extraShapes !== undefined) data.extraShapes = u.extraShapes as Prisma.InputJsonValue;
   if (u.extraSizes !== undefined) data.extraSizes = u.extraSizes as Prisma.InputJsonValue;
   if (u.relatedProductIds !== undefined) data.relatedProductIds = u.relatedProductIds as Prisma.InputJsonValue;

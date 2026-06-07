@@ -103,6 +103,8 @@ export async function POST(req: Request) {
         b1g1: data.b1g1 ?? false,
         enabledShapes: (data.enabledShapes ?? []) as Prisma.InputJsonValue,
         enabledSizes: (data.enabledSizes ?? []) as Prisma.InputJsonValue,
+        excludedShapeSlugs: (data.excludedShapeSlugs ?? []) as Prisma.InputJsonValue,
+        excludedSizeSlugs: (data.excludedSizeSlugs ?? []) as Prisma.InputJsonValue,
         extraShapes: (data.extraShapes ?? []) as Prisma.InputJsonValue,
         extraSizes: (data.extraSizes ?? []) as Prisma.InputJsonValue,
         relatedProductIds: (data.relatedProductIds ?? []) as Prisma.InputJsonValue,
