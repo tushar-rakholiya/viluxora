@@ -119,7 +119,9 @@ export function parseShiprocketTrackPayload(raw: Record<string, unknown>): Parse
     courierName: str(firstTrack?.courier_name) ?? str(firstTrack?.courier_company_name),
     origin: str(firstTrack?.origin) ?? str(firstTrack?.pickup_location),
     destination:
-      str(firstTrack?.destination) ?? str(firstTrack?.consignee_name) ?? cityState || undefined,
+      str(firstTrack?.destination) ??
+      str(firstTrack?.consignee_name) ??
+      (cityState || undefined),
     pickupDate: str(firstTrack?.pickup_date) ?? str(firstTrack?.picked_up_date),
     deliveredDate: str(firstTrack?.delivered_date),
     lastLocation,
