@@ -1,12 +1,17 @@
-import { HOME_HERO_SLIDES } from "@/lib/home-hero-slides";
+import { HOME_HERO } from "@/lib/home-hero-slides";
 
-/** LCP: preload first hero only; prefetch second after first paint. */
+/** LCP: preload mobile + desktop hero (browser picks via picture media). */
 export function HomeHeroPreload() {
-  const [first, second] = HOME_HERO_SLIDES;
   return (
     <>
-      <link rel="preload" as="image" href={first.src} fetchPriority="high" />
-      {second ? <link rel="prefetch" as="image" href={second.src} /> : null}
+      <link rel="preload" as="image" href={HOME_HERO.mobile.src} fetchPriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        href={HOME_HERO.desktop.src}
+        fetchPriority="high"
+        media="(min-width: 768px)"
+      />
     </>
   );
 }

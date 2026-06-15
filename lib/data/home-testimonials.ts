@@ -6,36 +6,39 @@ export type HomeTestimonialDTO = {
   author: string;
   image: string;
   stars: number;
+  date?: string;
 };
 
 const FALLBACK_IMAGES = {
-  a: "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=85",
+  a: "/home/reviews/sample-product.png",
   b: "https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=900&q=85",
   c: "https://images.unsplash.com/photo-1519014816548-bf6898332099?auto=format&fit=crop&w=900&q=85",
   d: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85",
 } as const;
 
-/** Used when the DB is empty or unavailable — matches previous static copy + nail imagery */
+/** Used when the DB is empty or unavailable — matches homepage mockup copy. */
 export const FALLBACK_HOME_TESTIMONIALS: HomeTestimonialDTO[] = [
   {
     id: "fallback-1",
     quote:
-      "The finish looks salon-grade on Zoom and in sunlight — I get asked where I did my nails.",
-    author: "Aanya V.",
+      "Hands Down The Best Press-On Nails I've Ever Used. Super Comfortable, Long-Lasting And Looks Like Salon Quality!",
+    author: "Mahek Shah",
+    date: "5 May, 2026",
     image: FALLBACK_IMAGES.a,
     stars: 5,
   },
   {
     id: "fallback-2",
-    quote: "Lightweight and comfortable through long event days. Packaging feels premium too.",
-    author: "Ishita R.",
+    quote:
+      "Absolutely obsessed with these nails 😍 The quality feels super premium and the finish looks exactly like salon nails. Everyone keeps asking where I got them from! 💕",
+    author: "Mahek J.",
     image: FALLBACK_IMAGES.b,
     stars: 5,
   },
   {
     id: "fallback-3",
-    quote: "Office-friendly tones without boring. Vi.Luxora is my shortcut to polished.",
-    author: "Riya M.",
+    quote: "Lightweight and comfortable through long event days. Packaging feels premium too.",
+    author: "Ishita R.",
     image: FALLBACK_IMAGES.c,
     stars: 5,
   },
@@ -48,9 +51,16 @@ export const FALLBACK_HOME_TESTIMONIALS: HomeTestimonialDTO[] = [
   },
 ];
 
+function formatReviewDate(value: Date): string {
+  return value.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export async function getHomeTestimonials(): Promise<HomeTestimonialDTO[]> {
   try {
-    /** Approved reviews appear on the homepage; `featured` boosts sort order (Admin can still pin favourites). */
     const featuredReviews = await prisma.review
       .findMany({
         where: { approved: true },
@@ -77,6 +87,7 @@ export async function getHomeTestimonials(): Promise<HomeTestimonialDTO[]> {
       author: r.anonymous ? "Anonymous" : r.displayName?.trim() || "Customer",
       image: r.image || FALLBACK_IMAGES.a,
       stars: Math.min(5, Math.max(1, r.rating)),
+      date: formatReviewDate(r.createdAt),
     }));
 
     const merged = [...fromReviews, ...fromCurated];

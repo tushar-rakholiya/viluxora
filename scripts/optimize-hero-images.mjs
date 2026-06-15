@@ -14,6 +14,8 @@ const JPEG_QUALITY = 82;
 const SOURCES = [
   { in: "home-hero.jpeg", webp: "home-hero.webp", jpeg: "home-hero-opt.jpeg" },
   { in: "home-hero-2.jpeg", webp: "home-hero-2.webp", jpeg: "home-hero-2-opt.jpeg" },
+  { in: "home-hero-desktop.png", webp: "home-hero-desktop.webp", jpeg: "home-hero-desktop-opt.jpeg" },
+  { in: "home-hero-mobile.png", webp: "home-hero-mobile.webp", jpeg: "home-hero-mobile-opt.jpeg" },
 ];
 
 for (const { in: inputName, webp, jpeg } of SOURCES) {
